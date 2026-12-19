@@ -1,0 +1,329 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/widgets/section_card.dart';
+import '../data/exercise_repository.dart';
+import '../domain/exercise.dart';
+import 'widgets/exercise_card.dart';
+import 'widgets/exercise_detail_sheet.dart';
+
+/// Explorador interactivo del Catálogo de Ejercicios con búsqueda y filtros.
+class ExerciseCatalogPage extends StatefulWidget {
+  const ExerciseCatalogPage({
+    super.key,
+    this.repository,
+    this.initialMuscle,
+    this.initialEquipment,
+  });
+
+  final ExerciseRepository? repository;
+  final MuscleGroup? initialMuscle;
+  final EquipmentType? initialEquipment;
+
+  @override
+  State<ExerciseCatalogPage> createState() => _ExerciseCatalogPageState();
+}
+
+class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
+  late final ExerciseRepository _repository;
+  final TextEditingController _searchController = TextEditingController();
+
+  MuscleGroup? _selectedMuscle;
+  EquipmentType? _selectedEquipment;
+  List<Exercise> _exercises = const <Exercise>[];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _repository = widget.repository ?? ExerciseRepository();
+    _selectedMuscle = widget.initialMuscle;
+    _selectedEquipment = widget.initialEquipment;
+    _loadExercises();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool get _hasActiveFilters =>
+      _searchController.text.trim().isNotEmpty ||
+      _selectedMuscle != null ||
+      _selectedEquipment != null;
+
+  Future<void> _loadExercises() async {
+    final results = await _repository.getExercises(
+      query: _searchController.text,
+      primaryMuscle: _selectedMuscle,
+      equipment: _selectedEquipment,
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _exercises = results;
+      _isLoading = false;
+    });
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _selectedMuscle = null;
+      _selectedEquipment = null;
+    });
+    _loadExercises();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Catálogo de ejercicios'),
+        actions: <Widget>[
+          if (!_isLoading)
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Center(
+                child: StatusPill(
+                  label: '${_exercises.length}',
+                  color: colorScheme.primary,
+                ),
+              ),
+            ),
+        ],
+      ),
+      body: Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (_) => _loadExercises(),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'Buscar ejercicio por nombre...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        tooltip: 'Limpiar búsqueda',
+                        onPressed: () {
+                          _searchController.clear();
+                          _loadExercises();
+                        },
+                        icon: const Icon(Icons.close_rounded),
+                      )
+                    : null,
+                filled: true,
+                fillColor: colorScheme.surfaceContainer,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: colorScheme.outlineVariant),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: colorScheme.outlineVariant),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+                ),
+              ),
+            ),
+          ),
+          _FilterChipRow(
+            label: 'Músculo',
+            chips: <Widget>[
+              FilterChip(
+                label: const Text('Todos'),
+                selected: _selectedMuscle == null,
+                onSelected: (_) {
+                  if (_selectedMuscle != null) {
+                    setState(() => _selectedMuscle = null);
+                    _loadExercises();
+                  }
+                },
+              ),
+              for (final muscle in MuscleGroup.values)
+                FilterChip(
+                  label: Text(muscle.label),
+                  selected: _selectedMuscle == muscle,
+                  onSelected: (selected) {
+                    setState(() {
+                      _selectedMuscle = selected ? muscle : null;
+                    });
+                    _loadExercises();
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          _FilterChipRow(
+            label: 'Equipo',
+            chips: <Widget>[
+              FilterChip(
+                label: const Text('Todos'),
+                selected: _selectedEquipment == null,
+                onSelected: (_) {
+                  if (_selectedEquipment != null) {
+                    setState(() => _selectedEquipment = null);
+                    _loadExercises();
+                  }
+                },
+              ),
+              for (final equipment in EquipmentType.values)
+                FilterChip(
+                  label: Text(equipment.label),
+                  selected: _selectedEquipment == equipment,
+                  onSelected: (selected) {
+                    setState(() {
+                      _selectedEquipment = selected ? equipment : null;
+                    });
+                    _loadExercises();
+                  },
+                ),
+            ],
+          ),
+          if (_hasActiveFilters)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+              child: Row(
+                children: <Widget>[
+                  Text(
+                    '${_exercises.length} resultados',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton.icon(
+                    onPressed: _clearFilters,
+                    icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
+                    label: const Text('Limpiar filtros'),
+                  ),
+                ],
+              ),
+            )
+          else
+            const SizedBox(height: 8),
+          const Divider(),
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _exercises.isEmpty
+                    ? _EmptyCatalogState(onClearFilters: _clearFilters)
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        itemCount: _exercises.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final exercise = _exercises[index];
+                          return ExerciseCard(
+                            exercise: exercise,
+                            onTap: () =>
+                                ExerciseDetailSheet.show(context, exercise),
+                          );
+                        },
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterChipRow extends StatelessWidget {
+  const _FilterChipRow({
+    required this.label,
+    required this.chips,
+  });
+
+  final String label;
+  final List<Widget> chips;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return SizedBox(
+      height: 40,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: <Widget>[
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+          for (var i = 0; i < chips.length; i++) ...<Widget>[
+            if (i > 0) const SizedBox(width: 8),
+            chips[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyCatalogState extends StatelessWidget {
+  const _EmptyCatalogState({required this.onClearFilters});
+
+  final VoidCallback onClearFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              Icons.search_off_rounded,
+              size: 44,
+              color: colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'No encontramos ejercicios con esos filtros',
+              style: theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Prueba con otro término de búsqueda o restablece los filtros activos.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: onClearFilters,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('Mostrar todos'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

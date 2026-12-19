@@ -171,7 +171,7 @@ class SettingsPage extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'Base ${DatabaseTables.databaseName} · esquema v${DatabaseTables.databaseVersion} '
-                        '(user_preferences, daily_checkins)',
+                        '(user_preferences, daily_checkins, exercises)',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),

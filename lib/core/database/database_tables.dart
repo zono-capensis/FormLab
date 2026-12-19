@@ -4,7 +4,7 @@
 /// manteniendo versiones controladas de migración.
 abstract final class DatabaseTables {
   static const String databaseName = 'formlab.db';
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
 
   // --- Tabla: user_preferences (clave-valor) ---
   static const String userPreferences = 'user_preferences';
@@ -49,6 +49,55 @@ abstract final class DatabaseTables {
   static const String createDailyCheckinsDateIndex = '''
     CREATE INDEX idx_daily_checkins_date
     ON $dailyCheckins ($checkinDate DESC)
+  ''';
+
+  // --- Tabla: exercises (catálogo de ejercicios y guía postural - Fase 2) ---
+  static const String exercises = 'exercises';
+  static const String exerciseId = 'id';
+  static const String exerciseName = 'name';
+  static const String exerciseDescription = 'description';
+  static const String exercisePrimaryMuscle = 'primary_muscle';
+  static const String exerciseSecondaryMuscles = 'secondary_muscles';
+  static const String exerciseMovementPattern = 'movement_pattern';
+  static const String exerciseEquipment = 'equipment';
+  static const String exerciseFatigueLevel = 'fatigue_level';
+  static const String exerciseJointFriendlyTags = 'joint_friendly_tags';
+  static const String exercisePostureCues = 'posture_cues';
+  static const String exerciseCommonMistake = 'common_mistake';
+  static const String exerciseMediaAsset = 'media_asset';
+  static const String exerciseVideoUrl = 'video_url';
+
+  static const String createExercisesTable = '''
+    CREATE TABLE IF NOT EXISTS $exercises (
+      $exerciseId TEXT PRIMARY KEY,
+      $exerciseName TEXT NOT NULL,
+      $exerciseDescription TEXT NOT NULL,
+      $exercisePrimaryMuscle TEXT NOT NULL,
+      $exerciseSecondaryMuscles TEXT NOT NULL,
+      $exerciseMovementPattern TEXT NOT NULL,
+      $exerciseEquipment TEXT NOT NULL,
+      $exerciseFatigueLevel TEXT NOT NULL,
+      $exerciseJointFriendlyTags TEXT NOT NULL,
+      $exercisePostureCues TEXT NOT NULL,
+      $exerciseCommonMistake TEXT NOT NULL,
+      $exerciseMediaAsset TEXT,
+      $exerciseVideoUrl TEXT
+    )
+  ''';
+
+  static const String createExercisesPrimaryMuscleIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_exercises_primary_muscle
+    ON $exercises ($exercisePrimaryMuscle)
+  ''';
+
+  static const String createExercisesEquipmentIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_exercises_equipment
+    ON $exercises ($exerciseEquipment)
+  ''';
+
+  static const String createExercisesPatternIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_exercises_movement_pattern
+    ON $exercises ($exerciseMovementPattern)
   ''';
 }
 

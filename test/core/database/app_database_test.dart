@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:formlab/core/database/app_database.dart';
 import 'package:formlab/core/database/database_tables.dart';
 import 'package:formlab/core/database/models/daily_checkin.dart';
+import 'package:formlab/features/workout/data/exercise_repository.dart';
+import 'package:formlab/features/workout/data/exercise_seed.dart';
+import 'package:formlab/features/workout/domain/exercise.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -60,5 +63,59 @@ void main() {
     final recent = await db.getRecentCheckins();
     expect(recent, hasLength(1));
     expect(recent.first.checkinDate, '2026-12-18');
+  });
+
+  test('auto-seeds exercises table on first open and filters properly', () async {
+    final total = await db.countExercises();
+    expect(total, initialExerciseSeed.length);
+    expect(total, greaterThanOrEqualTo(25));
+
+    final chestExercises = await db.getExercises(
+      primaryMuscle: MuscleGroup.chest,
+    );
+    expect(chestExercises, isNotEmpty);
+    expect(
+      chestExercises.every((e) => e.primaryMuscle == MuscleGroup.chest),
+      isTrue,
+    );
+
+    final cableBackExercises = await db.getExercises(
+      primaryMuscle: MuscleGroup.back,
+      equipment: EquipmentType.cable,
+    );
+    expect(cableBackExercises, isNotEmpty);
+    expect(
+      cableBackExercises.every(
+        (e) =>
+            e.primaryMuscle == MuscleGroup.back &&
+            e.equipment == EquipmentType.cable,
+      ),
+      isTrue,
+    );
+
+    final bench = await db.getExerciseById('barbell_bench_press');
+    expect(bench, isNotNull);
+    expect(bench!.postureCues.length, greaterThanOrEqualTo(3));
+    expect(bench.commonMistake, isNotEmpty);
+    expect(bench.secondaryMuscles, isNotEmpty);
+  });
+
+  test('ExerciseRepository performs accent-insensitive search', () async {
+    final repository = ExerciseRepository(database: db);
+
+    final bicepsResults = await repository.getExercises(query: 'biceps');
+    expect(bicepsResults, isNotEmpty);
+    expect(
+      bicepsResults.any((e) => e.id == 'alternating_dumbbell_curl'),
+      isTrue,
+    );
+
+    final filtered = await repository.getExercises(
+      query: 'press',
+      primaryMuscle: MuscleGroup.shoulders,
+      equipment: EquipmentType.barbell,
+    );
+    expect(filtered, hasLength(1));
+    expect(filtered.first.id, 'barbell_overhead_press');
   });
 }

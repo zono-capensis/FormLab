@@ -1,13 +1,15 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../../features/workout/data/exercise_seed.dart';
+import '../../features/workout/domain/exercise.dart';
 import 'database_tables.dart';
 import 'models/daily_checkin.dart';
 
 /// Capa de almacenamiento local offline-first basada en SQLite (`sqflite`).
 ///
-/// Gestiona el ciclo de vida de la base de datos y expone operaciones CRUD
-/// tipadas para el esquema inicial (`user_preferences` y `daily_checkins`).
+/// Gestiona el ciclo de vida de la base de datos, migraciones, carga semilla
+/// automática del catálogo de ejercicios y operaciones CRUD tipadas.
 class AppDatabase {
   AppDatabase._internal({
     this._databaseFactory,
@@ -59,6 +61,7 @@ class AppDatabase {
         },
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
+        onOpen: _onOpen,
       ),
     );
   }
@@ -67,11 +70,46 @@ class AppDatabase {
     await db.execute(DatabaseTables.createUserPreferencesTable);
     await db.execute(DatabaseTables.createDailyCheckinsTable);
     await db.execute(DatabaseTables.createDailyCheckinsDateIndex);
+    await _createExercisesSchema(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    // Las migraciones incrementales para Fases 2 y 3 (ejercicios, rutinas,
-    // sesiones activas) se añadirán aquí manteniendo compatibilidad offline.
+    if (oldVersion < 2) {
+      await _createExercisesSchema(db);
+    }
+  }
+
+  Future<void> _onOpen(Database db) async {
+    await _seedExercisesIfEmpty(db);
+  }
+
+  Future<void> _createExercisesSchema(Database db) async {
+    await db.execute(DatabaseTables.createExercisesTable);
+    await db.execute(DatabaseTables.createExercisesPrimaryMuscleIndex);
+    await db.execute(DatabaseTables.createExercisesEquipmentIndex);
+    await db.execute(DatabaseTables.createExercisesPatternIndex);
+  }
+
+  Future<void> _seedExercisesIfEmpty(Database db) async {
+    final count = Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM ${DatabaseTables.exercises}',
+          ),
+        ) ??
+        0;
+    if (count > 0) {
+      return;
+    }
+
+    final batch = db.batch();
+    for (final exercise in initialExerciseSeed) {
+      batch.insert(
+        DatabaseTables.exercises,
+        exercise.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
+    await batch.commit(noResult: true);
   }
 
   // ---------------------------------------------------------------------------
@@ -148,6 +186,69 @@ class AppDatabase {
     return db.insert(
       DatabaseTables.dailyCheckins,
       checkin.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Catálogo de ejercicios (`exercises`)
+  // ---------------------------------------------------------------------------
+
+  Future<List<Exercise>> getExercises({
+    MuscleGroup? primaryMuscle,
+    EquipmentType? equipment,
+  }) async {
+    final db = await database;
+    final whereClauses = <String>[];
+    final whereArgs = <Object>[];
+
+    if (primaryMuscle != null) {
+      whereClauses.add('${DatabaseTables.exercisePrimaryMuscle} = ?');
+      whereArgs.add(primaryMuscle.dbValue);
+    }
+    if (equipment != null) {
+      whereClauses.add('${DatabaseTables.exerciseEquipment} = ?');
+      whereArgs.add(equipment.dbValue);
+    }
+
+    final rows = await db.query(
+      DatabaseTables.exercises,
+      where: whereClauses.isEmpty ? null : whereClauses.join(' AND '),
+      whereArgs: whereArgs.isEmpty ? null : whereArgs,
+      orderBy: '${DatabaseTables.exerciseName} ASC',
+    );
+    return rows.map(Exercise.fromMap).toList(growable: false);
+  }
+
+  Future<Exercise?> getExerciseById(String id) async {
+    final db = await database;
+    final rows = await db.query(
+      DatabaseTables.exercises,
+      where: '${DatabaseTables.exerciseId} = ?',
+      whereArgs: <Object>[id],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    return Exercise.fromMap(rows.first);
+  }
+
+  Future<int> countExercises() async {
+    final db = await database;
+    return Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM ${DatabaseTables.exercises}',
+          ),
+        ) ??
+        0;
+  }
+
+  Future<void> upsertExercise(Exercise exercise) async {
+    final db = await database;
+    await db.insert(
+      DatabaseTables.exercises,
+      exercise.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }

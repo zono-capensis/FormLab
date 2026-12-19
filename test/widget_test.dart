@@ -17,9 +17,10 @@ void main() {
     expect(find.text('Semáforo de Readiness'), findsOneWidget);
     expect(find.text('Check-in matutino'), findsOneWidget);
 
-    // Switch to Entreno tab.
+    // Switch to Entreno tab and verify catalog access.
     await tester.tap(find.text('Entreno'));
     await tester.pumpAndSettle();
+    expect(find.text('Catálogo de ejercicios'), findsOneWidget);
     expect(find.text('Mis rutinas y generador'), findsOneWidget);
 
     // Switch to Movilidad tab.
