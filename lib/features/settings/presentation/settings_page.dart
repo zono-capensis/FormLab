@@ -5,17 +5,20 @@ import '../../../core/database/database_tables.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/widgets/section_card.dart';
+import '../../mobility/data/mobility_repository.dart';
 
-/// Pantalla de Ajustes: Tema, Gemini API Key (BYOK), Ecosistema y SQLite local.
+/// Pantalla de Ajustes: Tema, Gemini API Key (BYOK), Recordatorio, Ecosistema y SQLite local.
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
     super.key,
     required this.themeController,
     this.aiSettingsRepository,
+    this.mobilityRepository,
   });
 
   final ThemeController themeController;
   final AiSettingsRepository? aiSettingsRepository;
+  final MobilityRepository? mobilityRepository;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -23,18 +26,25 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   late final AiSettingsRepository _aiSettingsRepository;
+  late final MobilityRepository _mobilityRepository;
   final TextEditingController _apiKeyController = TextEditingController();
 
   bool _obscureKey = true;
   bool _hasSavedKey = false;
   bool _loadingKey = true;
+  MobilityReminderConfig _mobilityReminder = const MobilityReminderConfig(
+    enabled: false,
+    hour: 16,
+    minute: 0,
+  );
 
   @override
   void initState() {
     super.initState();
     _aiSettingsRepository =
         widget.aiSettingsRepository ?? AiSettingsRepository();
-    _loadApiKey();
+    _mobilityRepository = widget.mobilityRepository ?? MobilityRepository();
+    _loadSettings();
   }
 
   @override
@@ -43,8 +53,9 @@ class _SettingsPageState extends State<SettingsPage> {
     super.dispose();
   }
 
-  Future<void> _loadApiKey() async {
+  Future<void> _loadSettings() async {
     final stored = await _aiSettingsRepository.getGeminiApiKey();
+    final reminder = await _mobilityRepository.getReminderConfig();
     if (!mounted) {
       return;
     }
@@ -53,8 +64,35 @@ class _SettingsPageState extends State<SettingsPage> {
       if (_hasSavedKey) {
         _apiKeyController.text = stored!;
       }
+      _mobilityReminder = reminder;
       _loadingKey = false;
     });
+  }
+
+  Future<void> _toggleMobilityReminder(bool enabled) async {
+    final updated = _mobilityReminder.copyWith(enabled: enabled);
+    setState(() => _mobilityReminder = updated);
+    await _mobilityRepository.saveReminderConfig(updated);
+  }
+
+  Future<void> _pickMobilityReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: _mobilityReminder.hour,
+        minute: _mobilityReminder.minute,
+      ),
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    final updated = _mobilityReminder.copyWith(
+      enabled: true,
+      hour: picked.hour,
+      minute: picked.minute,
+    );
+    setState(() => _mobilityReminder = updated);
+    await _mobilityRepository.saveReminderConfig(updated);
   }
 
   Future<void> _saveApiKey() async {
@@ -247,6 +285,47 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: 20),
+          const SectionHeader(title: 'Recordatorio de movilidad'),
+          const SizedBox(height: 10),
+          SectionCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  Icons.self_improvement_rounded,
+                  color: colors.mobilityAccent,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: InkWell(
+                    onTap: _pickMobilityReminderTime,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Pausa postural diaria',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        Text(
+                          _mobilityReminder.enabled
+                              ? 'Preferencia activa: ${_mobilityReminder.formattedTime}'
+                              : 'Desactivado · hora sugerida ${_mobilityReminder.formattedTime}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Switch(
+                  value: _mobilityReminder.enabled,
+                  onChanged: _toggleMobilityReminder,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
           const SectionHeader(title: 'Ecosistema conectado'),
           const SizedBox(height: 10),
           SectionCard(
@@ -316,7 +395,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       const SizedBox(height: 2),
                       Text(
                         'Base ${DatabaseTables.databaseName} · esquema v${DatabaseTables.databaseVersion} '
-                        '(preferencias, check-ins, ejercicios, rutinas, sesiones y cardio)',
+                        '(preferencias, check-ins, ejercicios, rutinas, sesiones, cardio y movilidad)',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),

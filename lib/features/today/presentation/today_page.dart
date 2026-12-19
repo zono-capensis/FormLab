@@ -1,59 +1,364 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/database/models/daily_checkin.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
+import '../../mobility/data/mobility_repository.dart';
+import '../../mobility/data/mobility_seed.dart';
+import '../../mobility/domain/mobility_routine.dart';
+import '../../mobility/presentation/mobility_player_screen.dart';
+import '../../workout/data/routine_repository.dart';
+import '../../workout/domain/routine.dart';
+import '../../workout/presentation/active_workout_screen.dart';
+import '../../workout/presentation/cardio_page.dart';
+import '../../workout/presentation/routine_detail_page.dart';
+import '../../workout/presentation/routine_generator_page.dart';
+import '../data/daily_checkin_repository.dart';
+import '../domain/readiness_calculator_service.dart';
+import 'widgets/checkin_modal_sheet.dart';
 import 'widgets/morning_checkin_card.dart';
 import 'widgets/readiness_card.dart';
 
-/// Pestaña **Hoy**: resumen diario con check-in matutino y semáforo de readiness.
-class TodayPage extends StatelessWidget {
-  const TodayPage({super.key});
+/// Pestaña **Hoy**: dashboard diario con readiness, check-in y accesos directos.
+class TodayPage extends StatefulWidget {
+  const TodayPage({
+    super.key,
+    this.checkinRepository,
+    this.routineRepository,
+    this.mobilityRepository,
+    this.calculator = const ReadinessCalculatorService(),
+  });
 
-  void _showComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text(
-            'El registro interactivo de check-in y readiness se activará en la Fase 6. '
-            'La tabla local daily_checkins ya está lista en SQLite.',
+  final DailyCheckinRepository? checkinRepository;
+  final RoutineRepository? routineRepository;
+  final MobilityRepository? mobilityRepository;
+  final ReadinessCalculatorService calculator;
+
+  @override
+  State<TodayPage> createState() => _TodayPageState();
+}
+
+class _TodayPageState extends State<TodayPage> {
+  late final DailyCheckinRepository _checkinRepository;
+  late final RoutineRepository _routineRepository;
+  late final MobilityRepository _mobilityRepository;
+
+  DailyCheckin? _todayCheckin;
+  Routine? _primaryRoutine;
+  List<MobilityRoutine> _mobilityRoutines = initialMobilitySeed;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkinRepository = widget.checkinRepository ?? DailyCheckinRepository();
+    _routineRepository = widget.routineRepository ?? RoutineRepository();
+    _mobilityRepository = widget.mobilityRepository ?? MobilityRepository();
+    _loadDashboard();
+  }
+
+  Future<void> _loadDashboard() async {
+    final results = await Future.wait<Object?>(<Future<Object?>>[
+      _checkinRepository.getTodayCheckin(),
+      _routineRepository.getRoutines(),
+      _mobilityRepository.getRoutines(),
+    ]);
+    if (!mounted) {
+      return;
+    }
+    final routines = results[1]! as List<Routine>;
+    final mobility = results[2]! as List<MobilityRoutine>;
+
+    setState(() {
+      _todayCheckin = results[0] as DailyCheckin?;
+      _primaryRoutine = routines.isNotEmpty ? routines.first : null;
+      if (mobility.isNotEmpty) {
+        _mobilityRoutines = mobility;
+      }
+    });
+  }
+
+  Future<void> _openCheckinSheet() async {
+    final result = await CheckinModalSheet.show(
+      context,
+      initialCheckin: _todayCheckin,
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    await _checkinRepository.saveCheckin(result);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _todayCheckin = result;
+    });
+  }
+
+  MobilityRoutine get _recommendedMobility {
+    final preferredId = widget.calculator.recommendedMobilityRoutineId(
+      soreMuscles: _todayCheckin?.soreMuscles ?? const <String>[],
+      level: _todayCheckin?.readinessStatus ?? ReadinessLevel.pending,
+    );
+    for (final routine in _mobilityRoutines) {
+      if (routine.id == preferredId) {
+        return routine;
+      }
+    }
+    return _mobilityRoutines.first;
+  }
+
+  RoutineDay? get _suggestedRoutineDay {
+    final routine = _primaryRoutine;
+    if (routine == null || routine.days.isEmpty) {
+      return null;
+    }
+    final index = (DateTime.now().weekday - 1) % routine.days.length;
+    return routine.days[index];
+  }
+
+  Future<void> _openTodayWorkout() async {
+    final isLowReadiness =
+        _todayCheckin?.readinessStatus == ReadinessLevel.low;
+    if (isLowReadiness) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const CardioPage()),
+      );
+      return;
+    }
+
+    final routine = _primaryRoutine;
+    final day = _suggestedRoutineDay;
+    if (routine != null && day != null) {
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => ActiveWorkoutScreen(
+            routine: routine,
+            routineDay: day,
+            routineRepository: _routineRepository,
           ),
-          behavior: SnackBarBehavior.floating,
         ),
       );
+      await _loadDashboard();
+      return;
+    }
+
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => RoutineGeneratorPage(
+          routineRepository: _routineRepository,
+        ),
+      ),
+    );
+    if (created == true) {
+      await _loadDashboard();
+    }
+  }
+
+  Future<void> _openRoutineOverview() async {
+    final routine = _primaryRoutine;
+    if (routine == null) {
+      return;
+    }
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => RoutineDetailPage(
+          routine: routine,
+          routineRepository: _routineRepository,
+        ),
+      ),
+    );
+    await _loadDashboard();
+  }
+
+  Future<void> _startRecommendedMobility() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => MobilityPlayerScreen(
+          routine: _recommendedMobility,
+          repository: _mobilityRepository,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
+
+    final isLowReadiness =
+        _todayCheckin?.readinessStatus == ReadinessLevel.low;
+    final routine = _primaryRoutine;
+    final suggestedDay = _suggestedRoutineDay;
+    final recommendedMobility = _recommendedMobility;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: <Widget>[
         _DailyGreetingBanner(theme: theme),
         const SizedBox(height: 16),
-        const ReadinessCard(),
+        ReadinessCard.fromCheckin(
+          _todayCheckin,
+          calculator: widget.calculator,
+        ),
         const SizedBox(height: 16),
         MorningCheckinCard(
-          onStartCheckin: () => _showComingSoon(context),
+          checkin: _todayCheckin,
+          onStartCheckin: _openCheckinSheet,
         ),
         const SizedBox(height: 20),
-        const SectionHeader(title: 'Resumen del día'),
+        const SectionHeader(title: 'Accesos rápidos de hoy'),
         const SizedBox(height: 10),
-        ModulePlaceholderCard(
-          icon: Icons.auto_awesome_outlined,
-          title: 'Plan adaptativo de hoy',
-          description:
-              'Aquí verás tu sesión sugerida según tu readiness diario, pausas '
-              'de movilidad recomendadas y enlace rápido post-entreno con Macrolab y ChefIA.',
-          accentColor: colors.mobilityAccent,
-          phaseTag: 'Fases 3 – 8',
-          highlights: const <String>[
-            'Sesión sugerida',
-            'Micro-pausa postural',
-            'Sync Macrolab',
-          ],
+        SectionCard(
+          borderColor: (isLowReadiness
+                  ? colors.cardioAccent
+                  : colorScheme.primary)
+              .withValues(alpha: 0.45),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: (isLowReadiness
+                              ? colors.cardioAccent
+                              : colorScheme.primary)
+                          .withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      isLowReadiness
+                          ? Icons.directions_run_rounded
+                          : Icons.fitness_center_rounded,
+                      color: isLowReadiness
+                          ? colors.cardioAccent
+                          : colorScheme.primary,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          isLowReadiness
+                              ? 'Cardio suave recomendado'
+                              : routine != null
+                                  ? '${routine.name} · ${suggestedDay?.dayName ?? ''}'
+                                  : 'Configura tu rutina de entrenamiento',
+                          style: theme.textTheme.titleSmall,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isLowReadiness
+                              ? 'Readiness bajo: prioriza caminadora Zona 2 y recuperación.'
+                              : routine != null
+                                  ? '${suggestedDay?.exercises.length ?? 0} ejercicios · ~${routine.estimatedMinutes} min'
+                                  : 'Genera tu primer plan offline en menos de 30 segundos.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: _openTodayWorkout,
+                      icon: Icon(
+                        isLowReadiness
+                            ? Icons.directions_run_rounded
+                            : routine != null
+                                ? Icons.play_arrow_rounded
+                                : Icons.auto_awesome_outlined,
+                        size: 18,
+                      ),
+                      label: Text(
+                        isLowReadiness
+                            ? 'Registrar cardio suave'
+                            : routine != null
+                                ? 'Iniciar sesión de hoy'
+                                : 'Generar rutina offline',
+                      ),
+                    ),
+                  ),
+                  if (routine != null) ...<Widget>[
+                    const SizedBox(width: 8),
+                    OutlinedButton(
+                      onPressed: _openRoutineOverview,
+                      child: const Text('Ver'),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          borderColor: colors.mobilityAccent.withValues(alpha: 0.4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colors.mobilityAccent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.self_improvement_rounded,
+                      color: colors.mobilityAccent,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          recommendedMobility.name,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Micro-rutina recomendada · ${recommendedMobility.estimatedMinutes} min · ${recommendedMobility.steps.length} pasos',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _startRecommendedMobility,
+                  icon: const Icon(Icons.play_circle_outline_rounded, size: 18),
+                  label: const Text('Iniciar pausa postural'),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -84,7 +389,7 @@ class _DailyGreetingBanner extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Listo para medir tu rendimiento',
+                'Recuperación y foco de hoy',
                 style: theme.textTheme.headlineSmall,
               ),
             ],

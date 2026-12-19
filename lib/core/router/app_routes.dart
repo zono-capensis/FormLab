@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/mobility/domain/mobility_routine.dart';
+import '../../features/mobility/presentation/mobility_player_screen.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/workout/domain/exercise.dart';
 import '../../features/workout/domain/routine.dart';
@@ -22,6 +24,7 @@ abstract final class AppRoutes {
   static const String routineDetail = '/workout/detail';
   static const String activeWorkout = '/workout/active';
   static const String cardio = '/workout/cardio';
+  static const String mobilityPlayer = '/mobility/player';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings routeSettings, {
@@ -69,6 +72,12 @@ abstract final class AppRoutes {
         return MaterialPageRoute<void>(
           settings: routeSettings,
           builder: (_) => const CardioPage(),
+        );
+      case mobilityPlayer:
+        final routine = routeSettings.arguments! as MobilityRoutine;
+        return MaterialPageRoute<bool>(
+          settings: routeSettings,
+          builder: (_) => MobilityPlayerScreen(routine: routine),
         );
       case home:
       default:

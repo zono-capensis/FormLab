@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:formlab/core/database/app_database.dart';
 import 'package:formlab/core/database/database_tables.dart';
 import 'package:formlab/core/database/models/daily_checkin.dart';
+import 'package:formlab/features/mobility/data/mobility_seed.dart';
+import 'package:formlab/features/mobility/domain/mobility_routine.dart';
 import 'package:formlab/features/workout/data/exercise_repository.dart';
 import 'package:formlab/features/workout/data/exercise_seed.dart';
 import 'package:formlab/features/workout/domain/cardio_session.dart';
@@ -47,8 +49,12 @@ void main() {
     final checkin = DailyCheckin(
       checkinDate: '2026-12-18',
       sleepHours: 7.5,
+      sleepQuality: 4,
       energyLevel: 4,
+      stressLevel: 2,
       sorenessLevel: 2,
+      soreMuscles: const <String>['Zona lumbar'],
+      readinessScore: 82,
       readinessStatus: ReadinessLevel.optimal,
       notes: 'Buen descanso',
       createdAt: now,
@@ -60,8 +66,11 @@ void main() {
     final loaded = await db.getCheckinByDate('2026-12-18');
     expect(loaded, isNotNull);
     expect(loaded!.sleepHours, 7.5);
+    expect(loaded.sleepQuality, 4);
     expect(loaded.energyLevel, 4);
-    expect(loaded.sorenessLevel, 2);
+    expect(loaded.stressLevel, 2);
+    expect(loaded.soreMuscles, const <String>['Zona lumbar']);
+    expect(loaded.readinessScore, 82);
     expect(loaded.readinessStatus, ReadinessLevel.optimal);
 
     final recent = await db.getRecentCheckins();
@@ -268,5 +277,31 @@ void main() {
 
     await db.deleteCardioSession(id);
     expect(await db.getRecentCardioSessions(), isEmpty);
+  });
+
+  test('auto-seeds mobility routines and logs completions in SQLite v5', () async {
+    final routines = await db.getMobilityRoutines();
+    expect(routines, hasLength(initialMobilitySeed.length));
+    expect(routines.first.steps, isNotEmpty);
+
+    final hipRoutines = await db.getMobilityRoutines(
+      category: MobilityCategory.hips,
+    );
+    expect(hipRoutines, hasLength(1));
+    expect(hipRoutines.first.id, 'hips_flexors_mobility');
+
+    final logId = await db.saveMobilityLog(
+      MobilityLog(
+        routineId: 'desk_neck_traps',
+        durationSeconds: 300,
+        completedAt: DateTime.utc(2026, 12, 18, 16, 0),
+      ),
+    );
+    expect(logId, greaterThan(0));
+
+    final logs = await db.getRecentMobilityLogs();
+    expect(logs, hasLength(1));
+    expect(logs.first.routineId, 'desk_neck_traps');
+    expect(logs.first.durationSeconds, 300);
   });
 }

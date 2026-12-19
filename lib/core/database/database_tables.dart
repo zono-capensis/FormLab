@@ -5,9 +5,10 @@
 /// - v2: `exercises`
 /// - v3: `routines`, `routine_exercises`
 /// - v4: `workout_sessions`, `workout_sets`, `cardio_sessions`
+/// - v5: columnas extendidas de `daily_checkins` + `mobility_routines`, `mobility_steps`, `mobility_logs`
 abstract final class DatabaseTables {
   static const String databaseName = 'formlab.db';
-  static const int databaseVersion = 4;
+  static const int databaseVersion = 5;
 
   // --- Tabla: user_preferences (clave-valor) ---
   static const String userPreferences = 'user_preferences';
@@ -28,8 +29,12 @@ abstract final class DatabaseTables {
   static const String checkinId = 'id';
   static const String checkinDate = 'checkin_date';
   static const String checkinSleepHours = 'sleep_hours';
+  static const String checkinSleepQuality = 'sleep_quality';
   static const String checkinEnergyLevel = 'energy_level';
+  static const String checkinStressLevel = 'stress_level';
   static const String checkinSorenessLevel = 'soreness_level';
+  static const String checkinSoreMuscles = 'sore_muscles';
+  static const String checkinReadinessScore = 'readiness_score';
   static const String checkinReadinessStatus = 'readiness_status';
   static const String checkinNotes = 'notes';
   static const String checkinCreatedAt = 'created_at';
@@ -40,14 +45,25 @@ abstract final class DatabaseTables {
       $checkinId INTEGER PRIMARY KEY AUTOINCREMENT,
       $checkinDate TEXT NOT NULL UNIQUE,
       $checkinSleepHours REAL,
+      $checkinSleepQuality INTEGER,
       $checkinEnergyLevel INTEGER,
+      $checkinStressLevel INTEGER,
       $checkinSorenessLevel INTEGER,
+      $checkinSoreMuscles TEXT,
+      $checkinReadinessScore INTEGER,
       $checkinReadinessStatus TEXT NOT NULL DEFAULT 'pending',
       $checkinNotes TEXT,
       $checkinCreatedAt TEXT NOT NULL,
       $checkinUpdatedAt TEXT NOT NULL
     )
   ''';
+
+  static const List<String> migrateDailyCheckinsToV5 = <String>[
+    'ALTER TABLE $dailyCheckins ADD COLUMN $checkinSleepQuality INTEGER',
+    'ALTER TABLE $dailyCheckins ADD COLUMN $checkinStressLevel INTEGER',
+    'ALTER TABLE $dailyCheckins ADD COLUMN $checkinSoreMuscles TEXT',
+    'ALTER TABLE $dailyCheckins ADD COLUMN $checkinReadinessScore INTEGER',
+  ];
 
   static const String createDailyCheckinsDateIndex = '''
     CREATE INDEX idx_daily_checkins_date
@@ -282,6 +298,76 @@ abstract final class DatabaseTables {
     CREATE INDEX IF NOT EXISTS idx_cardio_sessions_created_at
     ON $cardioSessions ($cardioCreatedAt DESC)
   ''';
+
+  // --- Tablas de Movilidad Postural (Fase 6) ---
+  static const String mobilityRoutines = 'mobility_routines';
+  static const String mobilityRoutineId = 'id';
+  static const String mobilityRoutineName = 'name';
+  static const String mobilityRoutineCategory = 'category';
+  static const String mobilityRoutineEstimatedMinutes = 'estimated_minutes';
+  static const String mobilityRoutineDescription = 'description';
+
+  static const String createMobilityRoutinesTable = '''
+    CREATE TABLE IF NOT EXISTS $mobilityRoutines (
+      $mobilityRoutineId TEXT PRIMARY KEY,
+      $mobilityRoutineName TEXT NOT NULL,
+      $mobilityRoutineCategory TEXT NOT NULL,
+      $mobilityRoutineEstimatedMinutes INTEGER NOT NULL,
+      $mobilityRoutineDescription TEXT NOT NULL
+    )
+  ''';
+
+  static const String mobilitySteps = 'mobility_steps';
+  static const String mobilityStepId = 'id';
+  static const String mobilityStepRoutineId = 'routine_id';
+  static const String mobilityStepOrderIndex = 'order_index';
+  static const String mobilityStepTitle = 'title';
+  static const String mobilityStepInstruction = 'instruction';
+  static const String mobilityStepDurationSeconds = 'duration_seconds';
+  static const String mobilityStepSideAware = 'side_aware';
+
+  static const String createMobilityStepsTable = '''
+    CREATE TABLE IF NOT EXISTS $mobilitySteps (
+      $mobilityStepId INTEGER PRIMARY KEY AUTOINCREMENT,
+      $mobilityStepRoutineId TEXT NOT NULL,
+      $mobilityStepOrderIndex INTEGER NOT NULL,
+      $mobilityStepTitle TEXT NOT NULL,
+      $mobilityStepInstruction TEXT NOT NULL,
+      $mobilityStepDurationSeconds INTEGER NOT NULL,
+      $mobilityStepSideAware INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY ($mobilityStepRoutineId)
+        REFERENCES $mobilityRoutines ($mobilityRoutineId)
+        ON DELETE CASCADE
+    )
+  ''';
+
+  static const String createMobilityStepsIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_mobility_steps_routine
+    ON $mobilitySteps ($mobilityStepRoutineId, $mobilityStepOrderIndex)
+  ''';
+
+  static const String mobilityLogs = 'mobility_logs';
+  static const String mobilityLogId = 'id';
+  static const String mobilityLogRoutineId = 'routine_id';
+  static const String mobilityLogDurationSeconds = 'duration_seconds';
+  static const String mobilityLogCompletedAt = 'completed_at';
+
+  static const String createMobilityLogsTable = '''
+    CREATE TABLE IF NOT EXISTS $mobilityLogs (
+      $mobilityLogId INTEGER PRIMARY KEY AUTOINCREMENT,
+      $mobilityLogRoutineId TEXT NOT NULL,
+      $mobilityLogDurationSeconds INTEGER NOT NULL,
+      $mobilityLogCompletedAt TEXT NOT NULL,
+      FOREIGN KEY ($mobilityLogRoutineId)
+        REFERENCES $mobilityRoutines ($mobilityRoutineId)
+        ON DELETE CASCADE
+    )
+  ''';
+
+  static const String createMobilityLogsCompletedAtIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_mobility_logs_completed_at
+    ON $mobilityLogs ($mobilityLogCompletedAt DESC)
+  ''';
 }
 
 /// Claves estándar almacenadas en la tabla `user_preferences`.
@@ -290,4 +376,6 @@ abstract final class PreferenceKeys {
   static const String weightUnit = 'weight_unit';
   static const String macrolabConnected = 'macrolab_connected';
   static const String chefiaConnected = 'chefia_connected';
+  static const String mobilityReminderEnabled = 'mobility_reminder_enabled';
+  static const String mobilityReminderTime = 'mobility_reminder_time';
 }

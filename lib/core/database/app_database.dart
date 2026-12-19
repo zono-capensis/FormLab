@@ -1,6 +1,8 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../../features/mobility/data/mobility_seed.dart';
+import '../../features/mobility/domain/mobility_routine.dart';
 import '../../features/workout/data/exercise_seed.dart';
 import '../../features/workout/domain/cardio_session.dart';
 import '../../features/workout/domain/exercise.dart';
@@ -76,6 +78,7 @@ class AppDatabase {
     await _createExercisesSchema(db);
     await _createRoutinesSchema(db);
     await _createSessionAndCardioSchema(db);
+    await _createMobilitySchema(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -88,10 +91,21 @@ class AppDatabase {
     if (oldVersion < 4) {
       await _createSessionAndCardioSchema(db);
     }
+    if (oldVersion < 5) {
+      for (final statement in DatabaseTables.migrateDailyCheckinsToV5) {
+        try {
+          await db.execute(statement);
+        } catch (_) {
+          // Columna ya existente en caso de migración parcial previa.
+        }
+      }
+      await _createMobilitySchema(db);
+    }
   }
 
   Future<void> _onOpen(Database db) async {
     await _seedExercisesIfEmpty(db);
+    await _seedMobilityIfEmpty(db);
   }
 
   Future<void> _createExercisesSchema(Database db) async {
@@ -115,6 +129,40 @@ class AppDatabase {
     await db.execute(DatabaseTables.createWorkoutSetsExerciseHistoryIndex);
     await db.execute(DatabaseTables.createCardioSessionsTable);
     await db.execute(DatabaseTables.createCardioSessionsCreatedAtIndex);
+  }
+
+  Future<void> _createMobilitySchema(Database db) async {
+    await db.execute(DatabaseTables.createMobilityRoutinesTable);
+    await db.execute(DatabaseTables.createMobilityStepsTable);
+    await db.execute(DatabaseTables.createMobilityStepsIndex);
+    await db.execute(DatabaseTables.createMobilityLogsTable);
+    await db.execute(DatabaseTables.createMobilityLogsCompletedAtIndex);
+  }
+
+  Future<void> _seedMobilityIfEmpty(Database db) async {
+    final count = Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM ${DatabaseTables.mobilityRoutines}',
+          ),
+        ) ??
+        0;
+    if (count > 0) {
+      return;
+    }
+
+    final batch = db.batch();
+    for (final routine in initialMobilitySeed) {
+      batch.insert(
+        DatabaseTables.mobilityRoutines,
+        routine.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+      for (final step in routine.steps) {
+        final stepMap = step.toMap()..remove(DatabaseTables.mobilityStepId);
+        batch.insert(DatabaseTables.mobilitySteps, stepMap);
+      }
+    }
+    await batch.commit(noResult: true);
   }
 
   Future<void> _seedExercisesIfEmpty(Database db) async {
@@ -676,6 +724,70 @@ class AppDatabase {
       where: '${DatabaseTables.cardioId} = ?',
       whereArgs: <Object>[id],
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Movilidad postural (`mobility_routines`, `mobility_steps`, `mobility_logs`)
+  // ---------------------------------------------------------------------------
+
+  Future<List<MobilityRoutine>> getMobilityRoutines({
+    MobilityCategory? category,
+  }) async {
+    final db = await database;
+    final routineRows = await db.query(
+      DatabaseTables.mobilityRoutines,
+      where: category != null
+          ? '${DatabaseTables.mobilityRoutineCategory} = ?'
+          : null,
+      whereArgs: category != null ? <Object>[category.dbValue] : null,
+      orderBy: '${DatabaseTables.mobilityRoutineEstimatedMinutes} ASC',
+    );
+    if (routineRows.isEmpty) {
+      return const <MobilityRoutine>[];
+    }
+
+    final stepRows = await db.query(
+      DatabaseTables.mobilitySteps,
+      orderBy:
+          '${DatabaseTables.mobilityStepRoutineId} ASC, '
+          '${DatabaseTables.mobilityStepOrderIndex} ASC',
+    );
+
+    final stepsByRoutine = <String, List<MobilityStep>>{};
+    for (final row in stepRows) {
+      final step = MobilityStep.fromMap(row);
+      stepsByRoutine
+          .putIfAbsent(step.routineId, () => <MobilityStep>[])
+          .add(step);
+    }
+
+    return routineRows.map((row) {
+      final id = row[DatabaseTables.mobilityRoutineId] as String;
+      return MobilityRoutine.fromMap(
+        row,
+        steps: List<MobilityStep>.unmodifiable(
+          stepsByRoutine[id] ?? const <MobilityStep>[],
+        ),
+      );
+    }).toList(growable: false);
+  }
+
+  Future<int> saveMobilityLog(MobilityLog log) async {
+    final db = await database;
+    final map = log.toMap()..remove(DatabaseTables.mobilityLogId);
+    return db.insert(DatabaseTables.mobilityLogs, map);
+  }
+
+  Future<List<MobilityLog>> getRecentMobilityLogs({int limit = 20}) async {
+    final db = await database;
+    final rows = await db.query(
+      DatabaseTables.mobilityLogs,
+      orderBy:
+          '${DatabaseTables.mobilityLogCompletedAt} DESC, '
+          '${DatabaseTables.mobilityLogId} DESC',
+      limit: limit,
+    );
+    return rows.map(MobilityLog.fromMap).toList(growable: false);
   }
 
   /// Cierra la conexión de base de datos de forma segura.

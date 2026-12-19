@@ -3,15 +3,40 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/database/models/daily_checkin.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
+import '../../domain/readiness_calculator_service.dart';
 
-/// Tarjeta del semáforo de recuperación/readiness en estado inicial.
+/// Tarjeta del semáforo de recuperación/readiness diario (0–100 + recomendación).
 class ReadinessCard extends StatelessWidget {
   const ReadinessCard({
     super.key,
     this.level = ReadinessLevel.pending,
+    this.score,
+    this.recommendation,
   });
 
   final ReadinessLevel level;
+  final int? score;
+  final String? recommendation;
+
+  factory ReadinessCard.fromCheckin(
+    DailyCheckin? checkin, {
+    Key? key,
+    ReadinessCalculatorService calculator = const ReadinessCalculatorService(),
+  }) {
+    if (checkin == null || checkin.readinessStatus == ReadinessLevel.pending) {
+      return ReadinessCard(key: key);
+    }
+    final resolvedScore = checkin.readinessScore;
+    final assessment = resolvedScore != null
+        ? calculator.classifyScore(resolvedScore)
+        : null;
+    return ReadinessCard(
+      key: key,
+      level: assessment?.level ?? checkin.readinessStatus,
+      score: resolvedScore,
+      recommendation: assessment?.recommendation,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +50,12 @@ class ReadinessCard extends StatelessWidget {
       ReadinessLevel.pending => colors.readinessNeutral,
     };
 
+    final pillLabel = score != null ? '$score/100 · ${level.label}' : level.label;
+
     return SectionCard(
+      borderColor: level != ReadinessLevel.pending
+          ? statusColor.withValues(alpha: 0.5)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -44,7 +74,7 @@ class ReadinessCard extends StatelessWidget {
                 ),
               ),
               StatusPill(
-                label: level.label,
+                label: pillLabel,
                 color: statusColor,
                 icon: Icons.circle,
               ),
@@ -56,7 +86,7 @@ class ReadinessCard extends StatelessWidget {
               Expanded(
                 child: _ReadinessLightItem(
                   label: 'Óptimo',
-                  subtitle: 'Carga completa',
+                  subtitle: '75–100 · Apretar',
                   color: colors.readinessGreen,
                   active: level == ReadinessLevel.optimal,
                 ),
@@ -65,7 +95,7 @@ class ReadinessCard extends StatelessWidget {
               Expanded(
                 child: _ReadinessLightItem(
                   label: 'Moderado',
-                  subtitle: 'Ajuste ligero',
+                  subtitle: '50–74 · Mantener',
                   color: colors.readinessYellow,
                   active: level == ReadinessLevel.moderate,
                 ),
@@ -73,8 +103,8 @@ class ReadinessCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _ReadinessLightItem(
-                  label: 'Bajo',
-                  subtitle: 'Recuperación',
+                  label: 'Descarga',
+                  subtitle: '<50 · Recuperar',
                   color: colors.readinessRed,
                   active: level == ReadinessLevel.low,
                 ),
@@ -83,8 +113,9 @@ class ReadinessCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Completa tu check-in matutino para calcular tu nivel de recuperación '
-            'y adaptar el volumen e intensidad del entrenamiento.',
+            recommendation ??
+                'Completa tu check-in matutino para calcular tu nivel de recuperación '
+                    'y adaptar el volumen e intensidad del entrenamiento.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               height: 1.4,
@@ -115,7 +146,7 @@ class _ReadinessLightItem extends StatelessWidget {
     final effectiveColor = active ? color : color.withValues(alpha: 0.25);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       decoration: BoxDecoration(
         color: active
             ? color.withValues(alpha: 0.14)

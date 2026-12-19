@@ -29,7 +29,7 @@ void main() {
     // Switch to Movilidad tab.
     await tester.tap(find.text('Movilidad'));
     await tester.pumpAndSettle();
-    expect(find.text('Pausas activas guiadas'), findsOneWidget);
+    expect(find.text('Micro-rutinas guiadas (5–8 min)'), findsOneWidget);
 
     // Switch to Progreso tab.
     await tester.tap(find.text('Progreso'));
@@ -40,10 +40,21 @@ void main() {
     await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle();
     expect(find.text('Gemini API Key'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('ChefIA'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Macrolab'), findsOneWidget);
     expect(find.text('ChefIA'), findsOneWidget);
 
-    // Switch theme mode to Light.
+    // Scroll back up to switch theme mode to Light.
+    await tester.scrollUntilVisible(
+      find.text('Claro'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Claro'));
     await tester.pumpAndSettle();
     expect(themeController.themeMode, ThemeMode.light);
