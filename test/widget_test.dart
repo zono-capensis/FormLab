@@ -1,0 +1,47 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:formlab/app.dart';
+import 'package:formlab/core/theme/theme_controller.dart';
+
+void main() {
+  testWidgets('FormLab renders 4 tabs with IndexedStack and opens Settings', (
+    tester,
+  ) async {
+    final themeController = ThemeController();
+
+    await tester.pumpWidget(FormLabApp(themeController: themeController));
+
+    // Starts on Hoy with Readiness and Check-in cards visible.
+    expect(find.byType(IndexedStack), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Semáforo de Readiness'), findsOneWidget);
+    expect(find.text('Check-in matutino'), findsOneWidget);
+
+    // Switch to Entreno tab.
+    await tester.tap(find.text('Entreno'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mis rutinas y generador'), findsOneWidget);
+
+    // Switch to Movilidad tab.
+    await tester.tap(find.text('Movilidad'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pausas activas guiadas'), findsOneWidget);
+
+    // Switch to Progreso tab.
+    await tester.tap(find.text('Progreso'));
+    await tester.pumpAndSettle();
+    expect(find.text('Volumen semanal y sobrecarga progresiva'), findsOneWidget);
+
+    // Open Settings screen from AppBar action.
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gemini API Key'), findsOneWidget);
+    expect(find.text('Macrolab'), findsOneWidget);
+    expect(find.text('ChefIA'), findsOneWidget);
+
+    // Switch theme mode to Light.
+    await tester.tap(find.text('Claro'));
+    await tester.pumpAndSettle();
+    expect(themeController.themeMode, ThemeMode.light);
+  });
+}
