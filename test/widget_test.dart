@@ -34,7 +34,7 @@ void main() {
     // Switch to Progreso tab.
     await tester.tap(find.text('Progreso'));
     await tester.pumpAndSettle();
-    expect(find.text('Volumen semanal y sobrecarga progresiva'), findsOneWidget);
+    expect(find.text('Volumen, 1RM y recuperación'), findsOneWidget);
 
     // Open Settings screen from AppBar action.
     await tester.tap(find.byTooltip('Ajustes'));
