@@ -1,10 +1,12 @@
 /// Definición centralizada de tablas, columnas y DDL de SQLite para FormLab.
 ///
-/// Diseñada para crecer en Fases 2 y 3 (ejercicios, rutinas, sesiones activas)
-/// manteniendo versiones controladas de migración.
+/// Evolución controlada de esquema offline-first:
+/// - v1: `user_preferences`, `daily_checkins`
+/// - v2: `exercises`
+/// - v3: `routines`, `routine_exercises`
 abstract final class DatabaseTables {
   static const String databaseName = 'formlab.db';
-  static const int databaseVersion = 2;
+  static const int databaseVersion = 3;
 
   // --- Tabla: user_preferences (clave-valor) ---
   static const String userPreferences = 'user_preferences';
@@ -98,6 +100,71 @@ abstract final class DatabaseTables {
   static const String createExercisesPatternIndex = '''
     CREATE INDEX IF NOT EXISTS idx_exercises_movement_pattern
     ON $exercises ($exerciseMovementPattern)
+  ''';
+
+  // --- Tabla: routines (rutinas manuales y generadas offline - Fase 3) ---
+  static const String routines = 'routines';
+  static const String routineId = 'id';
+  static const String routineName = 'name';
+  static const String routineDescription = 'description';
+  static const String routineGoal = 'goal';
+  static const String routineDaysPerWeek = 'days_per_week';
+  static const String routineEstimatedMinutes = 'estimated_minutes';
+  static const String routineIsGenerated = 'is_generated';
+  static const String routineCreatedAt = 'created_at';
+
+  static const String createRoutinesTable = '''
+    CREATE TABLE IF NOT EXISTS $routines (
+      $routineId INTEGER PRIMARY KEY AUTOINCREMENT,
+      $routineName TEXT NOT NULL,
+      $routineDescription TEXT NOT NULL,
+      $routineGoal TEXT NOT NULL,
+      $routineDaysPerWeek INTEGER NOT NULL,
+      $routineEstimatedMinutes INTEGER NOT NULL,
+      $routineIsGenerated INTEGER NOT NULL DEFAULT 0,
+      $routineCreatedAt TEXT NOT NULL
+    )
+  ''';
+
+  // --- Tabla: routine_exercises (ejercicios y prescripción por día - Fase 3) ---
+  static const String routineExercises = 'routine_exercises';
+  static const String routineExerciseId = 'id';
+  static const String routineExerciseRoutineId = 'routine_id';
+  static const String routineExerciseDayIndex = 'day_index';
+  static const String routineExerciseDayName = 'day_name';
+  static const String routineExerciseExerciseId = 'exercise_id';
+  static const String routineExerciseOrderIndex = 'order_index';
+  static const String routineExerciseTargetSets = 'target_sets';
+  static const String routineExerciseTargetReps = 'target_reps';
+  static const String routineExerciseRestSeconds = 'rest_seconds';
+
+  static const String createRoutineExercisesTable = '''
+    CREATE TABLE IF NOT EXISTS $routineExercises (
+      $routineExerciseId INTEGER PRIMARY KEY AUTOINCREMENT,
+      $routineExerciseRoutineId INTEGER NOT NULL,
+      $routineExerciseDayIndex INTEGER NOT NULL,
+      $routineExerciseDayName TEXT NOT NULL,
+      $routineExerciseExerciseId TEXT NOT NULL,
+      $routineExerciseOrderIndex INTEGER NOT NULL,
+      $routineExerciseTargetSets INTEGER NOT NULL,
+      $routineExerciseTargetReps TEXT NOT NULL,
+      $routineExerciseRestSeconds INTEGER NOT NULL,
+      FOREIGN KEY ($routineExerciseRoutineId)
+        REFERENCES $routines ($routineId)
+        ON DELETE CASCADE,
+      FOREIGN KEY ($routineExerciseExerciseId)
+        REFERENCES $exercises ($exerciseId)
+        ON DELETE RESTRICT
+    )
+  ''';
+
+  static const String createRoutineExercisesLookupIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_routine_exercises_routine_day
+    ON $routineExercises (
+      $routineExerciseRoutineId,
+      $routineExerciseDayIndex,
+      $routineExerciseOrderIndex
+    )
   ''';
 }
 

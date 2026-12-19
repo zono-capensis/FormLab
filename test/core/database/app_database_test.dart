@@ -5,6 +5,8 @@ import 'package:formlab/core/database/models/daily_checkin.dart';
 import 'package:formlab/features/workout/data/exercise_repository.dart';
 import 'package:formlab/features/workout/data/exercise_seed.dart';
 import 'package:formlab/features/workout/domain/exercise.dart';
+import 'package:formlab/features/workout/domain/routine.dart';
+import 'package:formlab/features/workout/domain/routine_generator_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -117,5 +119,36 @@ void main() {
     );
     expect(filtered, hasLength(1));
     expect(filtered.first.id, 'barbell_overhead_press');
+  });
+
+  test('saves, hydrates, renames and deletes routines in SQLite v3', () async {
+    const generator = RoutineGeneratorService();
+    final catalog = await db.getExercises();
+    final generated = generator.generate(
+      catalog: catalog,
+      config: const RoutineGeneratorConfig(
+        daysPerWeek: 4,
+        estimatedMinutes: 60,
+        goal: RoutineGoal.hypertrophy,
+        equipmentOptions: <GeneratorEquipmentOption>{
+          GeneratorEquipmentOption.fullGym,
+        },
+      ),
+    );
+
+    final routineId = await db.saveRoutine(generated);
+    expect(routineId, greaterThan(0));
+
+    final routines = await db.getRoutines();
+    expect(routines, hasLength(1));
+    expect(routines.first.days, hasLength(4));
+    expect(routines.first.days.first.exercises.first.exercise, isNotNull);
+
+    await db.renameRoutine(routineId, 'Torso Pierna Verano');
+    final renamed = await db.getRoutineById(routineId);
+    expect(renamed?.name, 'Torso Pierna Verano');
+
+    await db.deleteRoutine(routineId);
+    expect(await db.getRoutines(), isEmpty);
   });
 }

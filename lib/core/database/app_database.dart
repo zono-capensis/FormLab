@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../features/workout/data/exercise_seed.dart';
 import '../../features/workout/domain/exercise.dart';
+import '../../features/workout/domain/routine.dart';
 import 'database_tables.dart';
 import 'models/daily_checkin.dart';
 
@@ -71,11 +72,15 @@ class AppDatabase {
     await db.execute(DatabaseTables.createDailyCheckinsTable);
     await db.execute(DatabaseTables.createDailyCheckinsDateIndex);
     await _createExercisesSchema(db);
+    await _createRoutinesSchema(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await _createExercisesSchema(db);
+    }
+    if (oldVersion < 3) {
+      await _createRoutinesSchema(db);
     }
   }
 
@@ -88,6 +93,12 @@ class AppDatabase {
     await db.execute(DatabaseTables.createExercisesPrimaryMuscleIndex);
     await db.execute(DatabaseTables.createExercisesEquipmentIndex);
     await db.execute(DatabaseTables.createExercisesPatternIndex);
+  }
+
+  Future<void> _createRoutinesSchema(Database db) async {
+    await db.execute(DatabaseTables.createRoutinesTable);
+    await db.execute(DatabaseTables.createRoutineExercisesTable);
+    await db.execute(DatabaseTables.createRoutineExercisesLookupIndex);
   }
 
   Future<void> _seedExercisesIfEmpty(Database db) async {
@@ -251,6 +262,184 @@ class AppDatabase {
       exercise.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rutinas y ejercicios por día (`routines`, `routine_exercises`)
+  // ---------------------------------------------------------------------------
+
+  Future<List<Routine>> getRoutines() async {
+    final db = await database;
+    final routineRows = await db.query(
+      DatabaseTables.routines,
+      orderBy: '${DatabaseTables.routineCreatedAt} DESC, ${DatabaseTables.routineId} DESC',
+    );
+    if (routineRows.isEmpty) {
+      return const <Routine>[];
+    }
+
+    final exercisesMap = await _loadExerciseLookup(db);
+    final exerciseRows = await db.query(
+      DatabaseTables.routineExercises,
+      orderBy:
+          '${DatabaseTables.routineExerciseRoutineId} ASC, '
+          '${DatabaseTables.routineExerciseDayIndex} ASC, '
+          '${DatabaseTables.routineExerciseOrderIndex} ASC',
+    );
+
+    final byRoutineId = <int, List<RoutineExercise>>{};
+    for (final row in exerciseRows) {
+      final exId = row[DatabaseTables.routineExerciseExerciseId] as String;
+      final item = RoutineExercise.fromMap(
+        row,
+        exercise: exercisesMap[exId],
+      );
+      final routineId = item.routineId;
+      if (routineId != null) {
+        byRoutineId.putIfAbsent(routineId, () => <RoutineExercise>[]).add(item);
+      }
+    }
+
+    return routineRows.map((row) {
+      final id = row[DatabaseTables.routineId] as int;
+      final days = _groupRoutineDays(byRoutineId[id] ?? const <RoutineExercise>[]);
+      return Routine.fromMap(row, days: days);
+    }).toList(growable: false);
+  }
+
+  Future<Routine?> getRoutineById(int id) async {
+    final db = await database;
+    final routineRows = await db.query(
+      DatabaseTables.routines,
+      where: '${DatabaseTables.routineId} = ?',
+      whereArgs: <Object>[id],
+      limit: 1,
+    );
+    if (routineRows.isEmpty) {
+      return null;
+    }
+
+    final exercisesMap = await _loadExerciseLookup(db);
+    final exerciseRows = await db.query(
+      DatabaseTables.routineExercises,
+      where: '${DatabaseTables.routineExerciseRoutineId} = ?',
+      whereArgs: <Object>[id],
+      orderBy:
+          '${DatabaseTables.routineExerciseDayIndex} ASC, '
+          '${DatabaseTables.routineExerciseOrderIndex} ASC',
+    );
+
+    final items = exerciseRows
+        .map(
+          (row) => RoutineExercise.fromMap(
+            row,
+            exercise:
+                exercisesMap[row[DatabaseTables.routineExerciseExerciseId] as String],
+          ),
+        )
+        .toList(growable: false);
+
+    return Routine.fromMap(
+      routineRows.first,
+      days: _groupRoutineDays(items),
+    );
+  }
+
+  /// Inserta o actualiza una rutina completa con sus días y ejercicios en una transacción.
+  Future<int> saveRoutine(Routine routine) async {
+    final db = await database;
+    return db.transaction((txn) async {
+      final int routineId;
+      if (routine.id == null) {
+        routineId = await txn.insert(
+          DatabaseTables.routines,
+          routine.toMap(),
+        );
+      } else {
+        routineId = routine.id!;
+        await txn.update(
+          DatabaseTables.routines,
+          routine.toMap(),
+          where: '${DatabaseTables.routineId} = ?',
+          whereArgs: <Object>[routineId],
+        );
+        await txn.delete(
+          DatabaseTables.routineExercises,
+          where: '${DatabaseTables.routineExerciseRoutineId} = ?',
+          whereArgs: <Object>[routineId],
+        );
+      }
+
+      final batch = txn.batch();
+      for (var d = 0; d < routine.days.length; d++) {
+        final day = routine.days[d];
+        final dayIndex = d + 1;
+        final dayName = day.dayName.trim().isEmpty
+            ? 'Día $dayIndex'
+            : day.dayName.trim();
+        for (var i = 0; i < day.exercises.length; i++) {
+          final item = day.exercises[i].copyWith(
+            id: null,
+            routineId: routineId,
+            dayIndex: dayIndex,
+            dayName: dayName,
+            orderIndex: i,
+          );
+          final map = item.toMap(overrideRoutineId: routineId)
+            ..remove(DatabaseTables.routineExerciseId);
+          batch.insert(DatabaseTables.routineExercises, map);
+        }
+      }
+      await batch.commit(noResult: true);
+      return routineId;
+    });
+  }
+
+  Future<void> renameRoutine(int id, String newName) async {
+    final db = await database;
+    await db.update(
+      DatabaseTables.routines,
+      <String, Object?>{DatabaseTables.routineName: newName.trim()},
+      where: '${DatabaseTables.routineId} = ?',
+      whereArgs: <Object>[id],
+    );
+  }
+
+  Future<void> deleteRoutine(int id) async {
+    final db = await database;
+    await db.delete(
+      DatabaseTables.routines,
+      where: '${DatabaseTables.routineId} = ?',
+      whereArgs: <Object>[id],
+    );
+  }
+
+  Future<Map<String, Exercise>> _loadExerciseLookup(Database db) async {
+    final rows = await db.query(DatabaseTables.exercises);
+    return <String, Exercise>{
+      for (final row in rows)
+        row[DatabaseTables.exerciseId] as String: Exercise.fromMap(row),
+    };
+  }
+
+  List<RoutineDay> _groupRoutineDays(List<RoutineExercise> items) {
+    if (items.isEmpty) {
+      return const <RoutineDay>[];
+    }
+    final grouped = <int, List<RoutineExercise>>{};
+    for (final item in items) {
+      grouped.putIfAbsent(item.dayIndex, () => <RoutineExercise>[]).add(item);
+    }
+    final sortedKeys = grouped.keys.toList()..sort();
+    return sortedKeys.map((dayIndex) {
+      final dayItems = grouped[dayIndex]!
+        ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
+      return RoutineDay(
+        dayIndex: dayIndex,
+        dayName: dayItems.first.dayName,
+        exercises: List<RoutineExercise>.unmodifiable(dayItems),
+      );
+    }).toList(growable: false);
   }
 
   /// Cierra la conexión de base de datos de forma segura.
