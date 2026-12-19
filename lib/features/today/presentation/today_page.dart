@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/models/daily_checkin.dart';
+import '../../../core/ecosystem/chefia_launcher_helper.dart';
+import '../../../core/ecosystem/ecosystem_sync_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../mobility/data/mobility_repository.dart';
@@ -26,12 +28,14 @@ class TodayPage extends StatefulWidget {
     this.checkinRepository,
     this.routineRepository,
     this.mobilityRepository,
+    this.ecosystemService,
     this.calculator = const ReadinessCalculatorService(),
   });
 
   final DailyCheckinRepository? checkinRepository;
   final RoutineRepository? routineRepository;
   final MobilityRepository? mobilityRepository;
+  final EcosystemSyncService? ecosystemService;
   final ReadinessCalculatorService calculator;
 
   @override
@@ -42,10 +46,12 @@ class _TodayPageState extends State<TodayPage> {
   late final DailyCheckinRepository _checkinRepository;
   late final RoutineRepository _routineRepository;
   late final MobilityRepository _mobilityRepository;
+  late final EcosystemSyncService _ecosystemService;
 
   DailyCheckin? _todayCheckin;
   Routine? _primaryRoutine;
   List<MobilityRoutine> _mobilityRoutines = initialMobilitySeed;
+  int _todayBurnedCalories = 0;
 
   @override
   void initState() {
@@ -53,6 +59,7 @@ class _TodayPageState extends State<TodayPage> {
     _checkinRepository = widget.checkinRepository ?? DailyCheckinRepository();
     _routineRepository = widget.routineRepository ?? RoutineRepository();
     _mobilityRepository = widget.mobilityRepository ?? MobilityRepository();
+    _ecosystemService = widget.ecosystemService ?? EcosystemSyncService();
     _loadDashboard();
   }
 
@@ -61,12 +68,14 @@ class _TodayPageState extends State<TodayPage> {
       _checkinRepository.getTodayCheckin(),
       _routineRepository.getRoutines(),
       _mobilityRepository.getRoutines(),
+      _ecosystemService.buildDailyExport(),
     ]);
     if (!mounted) {
       return;
     }
     final routines = results[1]! as List<Routine>;
     final mobility = results[2]! as List<MobilityRoutine>;
+    final todayExport = results[3]! as MacrolabDailyExport;
 
     setState(() {
       _todayCheckin = results[0] as DailyCheckin?;
@@ -74,7 +83,16 @@ class _TodayPageState extends State<TodayPage> {
       if (mobility.isNotEmpty) {
         _mobilityRoutines = mobility;
       }
+      _todayBurnedCalories = todayExport.caloriasEstimadas;
     });
+  }
+
+  Future<void> _openChefIaPostWorkout() async {
+    await launchChefIaWithFeedback(
+      context,
+      service: _ecosystemService,
+      caloriesBurned: _todayBurnedCalories > 0 ? _todayBurnedCalories : 350,
+    );
   }
 
   Future<void> _openCheckinSheet() async {
@@ -355,6 +373,61 @@ class _TodayPageState extends State<TodayPage> {
                   onPressed: _startRecommendedMobility,
                   icon: const Icon(Icons.play_circle_outline_rounded, size: 18),
                   label: const Text('Iniciar pausa postural'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colorScheme.secondary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.restaurant_menu_outlined,
+                      color: colorScheme.secondary,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Nutrición post-entreno (ChefIA)',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _todayBurnedCalories > 0
+                              ? 'Hoy estimas $_todayBurnedCalories kcal activas · busca recetas altas en proteína.'
+                              : 'Encuentra ideas altas en proteína al terminar tu sesión.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _openChefIaPostWorkout,
+                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                  label: const Text('Buscar comida post-entreno en ChefIA'),
                 ),
               ),
             ],

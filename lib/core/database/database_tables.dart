@@ -378,4 +378,5 @@ abstract final class PreferenceKeys {
   static const String chefiaConnected = 'chefia_connected';
   static const String mobilityReminderEnabled = 'mobility_reminder_enabled';
   static const String mobilityReminderTime = 'mobility_reminder_time';
+  static const String healthConnectEnabled = 'health_connect_enabled';
 }

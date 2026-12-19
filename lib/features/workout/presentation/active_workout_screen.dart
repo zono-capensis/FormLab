@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ai/gemini_coach_service.dart';
+import '../../../core/ecosystem/chefia_launcher_helper.dart';
+import '../../../core/ecosystem/ecosystem_sync_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
@@ -35,6 +37,7 @@ class ActiveWorkoutScreen extends StatefulWidget {
     this.exerciseRepository,
     this.routineRepository,
     this.coachService,
+    this.ecosystemService,
     this.adaptationService = const ExerciseAdaptationService(),
     this.clock,
   });
@@ -45,6 +48,7 @@ class ActiveWorkoutScreen extends StatefulWidget {
   final ExerciseRepository? exerciseRepository;
   final RoutineRepository? routineRepository;
   final GeminiCoachService? coachService;
+  final EcosystemSyncService? ecosystemService;
   final ExerciseAdaptationService adaptationService;
   final DateTime Function()? clock;
 
@@ -547,6 +551,14 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
           totalVolume: totalVolume,
           completedSets: completedSets.length,
           estimatedCalories: estimatedCalories,
+          onOpenChefIa: () async {
+            await launchChefIaWithFeedback(
+              context,
+              service: widget.ecosystemService ?? EcosystemSyncService(),
+              caloriesBurned: estimatedCalories,
+              workoutType: 'fuerza',
+            );
+          },
         );
       },
     );
@@ -1090,6 +1102,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
     required this.totalVolume,
     required this.completedSets,
     required this.estimatedCalories,
+    required this.onOpenChefIa,
   });
 
   final String title;
@@ -1097,6 +1110,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
   final double totalVolume;
   final int completedSets;
   final int estimatedCalories;
+  final VoidCallback onOpenChefIa;
 
   @override
   Widget build(BuildContext context) {
@@ -1161,6 +1175,15 @@ class _WorkoutSummaryDialog extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: onOpenChefIa,
+              icon: const Icon(Icons.restaurant_menu_outlined, size: 18),
+              label: const Text('Buscar comida post-entreno en ChefIA'),
+            ),
           ),
         ],
       ),
