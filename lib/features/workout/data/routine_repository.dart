@@ -1,4 +1,5 @@
 import '../../../core/database/app_database.dart';
+import '../domain/exercise.dart';
 import '../domain/routine.dart';
 
 /// Repositorio offline-first para persistir y consultar rutinas en SQLite.
@@ -79,5 +80,92 @@ class RoutineRepository {
       return;
     }
     await _database.deleteRoutine(id);
+  }
+
+  Future<void> replaceRoutineExercise({
+    required int routineId,
+    required int dayIndex,
+    required String oldExerciseId,
+    required Exercise newExercise,
+  }) async {
+    if (_inMemoryRoutines != null) {
+      final idx = _inMemoryRoutines.indexWhere((r) => r.id == routineId);
+      if (idx < 0) {
+        return;
+      }
+      final routine = _inMemoryRoutines[idx];
+      final updatedDays = routine.days.map((day) {
+        if (day.dayIndex != dayIndex) {
+          return day;
+        }
+        final updatedItems = day.exercises.map((item) {
+          if (item.exerciseId != oldExerciseId) {
+            return item;
+          }
+          return item.copyWith(
+            exerciseId: newExercise.id,
+            exercise: newExercise,
+          );
+        }).toList(growable: false);
+        return day.copyWith(exercises: updatedItems);
+      }).toList(growable: false);
+      _inMemoryRoutines[idx] = routine.copyWith(days: updatedDays);
+      return;
+    }
+    await _database.replaceRoutineExercise(
+      routineId: routineId,
+      dayIndex: dayIndex,
+      oldExerciseId: oldExerciseId,
+      newExerciseId: newExercise.id,
+    );
+  }
+
+  Future<void> appendRoutineExercise({
+    required int routineId,
+    required int dayIndex,
+    required String dayName,
+    required Exercise exercise,
+    int targetSets = 3,
+    String targetReps = '12-15',
+    int restSeconds = 60,
+  }) async {
+    if (_inMemoryRoutines != null) {
+      final idx = _inMemoryRoutines.indexWhere((r) => r.id == routineId);
+      if (idx < 0) {
+        return;
+      }
+      final routine = _inMemoryRoutines[idx];
+      final updatedDays = routine.days.map((day) {
+        if (day.dayIndex != dayIndex) {
+          return day;
+        }
+        final updatedItems = <RoutineExercise>[
+          ...day.exercises,
+          RoutineExercise(
+            routineId: routineId,
+            dayIndex: dayIndex,
+            dayName: dayName,
+            exerciseId: exercise.id,
+            orderIndex: day.exercises.length,
+            targetSets: targetSets,
+            targetReps: targetReps,
+            restSeconds: restSeconds,
+            exercise: exercise,
+          ),
+        ];
+        return day.copyWith(exercises: updatedItems);
+      }).toList(growable: false);
+      _inMemoryRoutines[idx] = routine.copyWith(days: updatedDays);
+      return;
+    }
+    await _database.appendRoutineExercise(
+      routineId: routineId,
+      dayIndex: dayIndex,
+      dayName: dayName,
+      exerciseId: exercise.id,
+      targetSets: targetSets,
+      targetReps: targetReps,
+      restSeconds: restSeconds,
+    );
   }
 }

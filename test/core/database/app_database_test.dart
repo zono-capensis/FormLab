@@ -150,6 +150,29 @@ void main() {
     final renamed = await db.getRoutineById(routineId);
     expect(renamed?.name, 'Torso Pierna Verano');
 
+    final firstExerciseId = renamed!.days.first.exercises.first.exerciseId;
+    await db.replaceRoutineExercise(
+      routineId: routineId,
+      dayIndex: 1,
+      oldExerciseId: firstExerciseId,
+      newExerciseId: 'machine_chest_press',
+    );
+    await db.appendRoutineExercise(
+      routineId: routineId,
+      dayIndex: 1,
+      dayName: renamed.days.first.dayName,
+      exerciseId: 'cable_face_pull',
+    );
+    final mutated = await db.getRoutineById(routineId);
+    expect(
+      mutated!.days.first.exercises.first.exerciseId,
+      'machine_chest_press',
+    );
+    expect(
+      mutated.days.first.exercises.last.exerciseId,
+      'cable_face_pull',
+    );
+
     await db.deleteRoutine(routineId);
     expect(await db.getRoutines(), isEmpty);
   });

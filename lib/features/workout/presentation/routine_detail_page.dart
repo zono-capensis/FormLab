@@ -1,12 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ai/gemini_coach_service.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../data/routine_repository.dart';
 import '../data/workout_session_repository.dart';
+import '../domain/exercise.dart';
+import '../domain/exercise_adaptation_service.dart';
 import '../domain/routine.dart';
 import 'active_workout_screen.dart';
 import 'routine_builder_page.dart';
+import 'widgets/ai_coach_sheet.dart';
+import 'widgets/complementary_suggestions_card.dart';
 import 'widgets/routine_exercise_tile.dart';
 
 /// Vista de detalle de una rutina guardada organizada por días.
@@ -17,12 +22,16 @@ class RoutineDetailPage extends StatefulWidget {
     this.routineRepository,
     this.exerciseRepository,
     this.sessionRepository,
+    this.coachService,
+    this.adaptationService = const ExerciseAdaptationService(),
   });
 
   final Routine routine;
   final RoutineRepository? routineRepository;
   final ExerciseRepository? exerciseRepository;
   final WorkoutSessionRepository? sessionRepository;
+  final GeminiCoachService? coachService;
+  final ExerciseAdaptationService adaptationService;
 
   @override
   State<RoutineDetailPage> createState() => _RoutineDetailPageState();
@@ -30,7 +39,10 @@ class RoutineDetailPage extends StatefulWidget {
 
 class _RoutineDetailPageState extends State<RoutineDetailPage> {
   late final RoutineRepository _routineRepository;
+  late final ExerciseRepository _exerciseRepository;
+  late final GeminiCoachService _coachService;
   late Routine _routine;
+  List<Exercise> _catalog = const <Exercise>[];
   int _selectedDayIndex = 0;
   bool _hasChanges = false;
 
@@ -38,7 +50,18 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
   void initState() {
     super.initState();
     _routineRepository = widget.routineRepository ?? RoutineRepository();
+    _exerciseRepository = widget.exerciseRepository ?? ExerciseRepository();
+    _coachService = widget.coachService ?? GeminiCoachService();
     _routine = widget.routine;
+    _loadCatalog();
+  }
+
+  Future<void> _loadCatalog() async {
+    final exercises = await _exerciseRepository.getExercises();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _catalog = exercises);
   }
 
   Future<void> _reloadRoutine() async {
@@ -168,13 +191,69 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
           routine: _routine,
           routineDay: day,
           sessionRepository: widget.sessionRepository,
-          exerciseRepository: widget.exerciseRepository,
+          exerciseRepository: _exerciseRepository,
+          routineRepository: _routineRepository,
+          coachService: _coachService,
         ),
       ),
     );
     if (completed == true) {
       _hasChanges = true;
     }
+    await _reloadRoutine();
+  }
+
+  List<Exercise> _resolvedExercisesForDay(RoutineDay day) {
+    final list = <Exercise>[];
+    for (final item in day.exercises) {
+      final resolved = item.exercise ??
+          _catalog.where((e) => e.id == item.exerciseId).firstOrNull;
+      if (resolved != null) {
+        list.add(resolved);
+      }
+    }
+    return list;
+  }
+
+  Future<void> _addComplementaryToDay(RoutineDay day, Exercise exercise) async {
+    final routineId = _routine.id;
+    if (routineId == null) {
+      return;
+    }
+    await _routineRepository.appendRoutineExercise(
+      routineId: routineId,
+      dayIndex: day.dayIndex,
+      dayName: day.dayName,
+      exercise: exercise,
+    );
+    _hasChanges = true;
+    await _reloadRoutine();
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${exercise.name} agregado a ${day.dayName}.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  Future<void> _openAiCoach(RoutineDay? currentDay) {
+    final worked = currentDay != null
+        ? _resolvedExercisesForDay(currentDay)
+        : const <Exercise>[];
+    return AiCoachSheet.show(
+      context,
+      sessionTitle: currentDay != null
+          ? '${_routine.name} · ${currentDay.dayName}'
+          : _routine.name,
+      currentExercises: worked,
+      catalog: _catalog,
+      coachService: _coachService,
+    );
   }
 
   @override
@@ -196,6 +275,11 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
         appBar: AppBar(
           title: Text(_routine.name),
           actions: <Widget>[
+            IconButton(
+              tooltip: 'Preguntar al Coach IA',
+              onPressed: () => _openAiCoach(currentDay),
+              icon: const Icon(Icons.auto_awesome_outlined),
+            ),
             IconButton(
               tooltip: 'Editar rutina',
               onPressed: _editRoutine,
@@ -334,6 +418,27 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                   RoutineExerciseTile(
                     item: currentDay.exercises[i],
                     index: i,
+                  ),
+                ],
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _openAiCoach(currentDay),
+                    icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                    label: const Text('Preguntar al Coach IA'),
+                  ),
+                ),
+                if (_catalog.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 16),
+                  ComplementarySuggestionsCard(
+                    suggestions: widget.adaptationService
+                        .suggestComplementaryExercises(
+                      workedExercises: _resolvedExercisesForDay(currentDay),
+                      catalog: _catalog,
+                    ),
+                    onAdd: (exercise) =>
+                        _addComplementaryToDay(currentDay, exercise),
                   ),
                 ],
                 const SizedBox(height: 14),

@@ -364,23 +364,6 @@ class _WorkoutPageState extends State<WorkoutPage> {
           onOpenAll: () => _openCatalog(),
           onSelectMuscle: (muscle) => _openCatalog(muscle: muscle),
         ),
-        const SizedBox(height: 20),
-        const SectionHeader(title: 'Próximo módulo IA'),
-        const SizedBox(height: 10),
-        ModulePlaceholderCard(
-          icon: Icons.swap_horiz_rounded,
-          title: 'Adaptación inteligente y reemplazo en vivo',
-          description:
-              'Sugerencias automáticas por fatiga, equipo ocupado o molestias '
-              'articulares potenciadas con Gemini durante tu sesión activa.',
-          accentColor: colorScheme.secondary,
-          phaseTag: 'Fase 5',
-          highlights: const <String>[
-            'Reemplazo en vivo',
-            'Cuidado articular',
-            'Gemini IA',
-          ],
-        ),
       ],
     );
   }

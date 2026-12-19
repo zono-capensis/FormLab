@@ -421,6 +421,63 @@ class AppDatabase {
     );
   }
 
+  /// Reemplaza un ejercicio concreto dentro de un día de rutina guardado.
+  Future<void> replaceRoutineExercise({
+    required int routineId,
+    required int dayIndex,
+    required String oldExerciseId,
+    required String newExerciseId,
+  }) async {
+    final db = await database;
+    await db.update(
+      DatabaseTables.routineExercises,
+      <String, Object?>{
+        DatabaseTables.routineExerciseExerciseId: newExerciseId,
+      },
+      where:
+          '${DatabaseTables.routineExerciseRoutineId} = ? '
+          'AND ${DatabaseTables.routineExerciseDayIndex} = ? '
+          'AND ${DatabaseTables.routineExerciseExerciseId} = ?',
+      whereArgs: <Object>[routineId, dayIndex, oldExerciseId],
+    );
+  }
+
+  /// Añade un ejercicio complementario al final de un día concreto de una rutina.
+  Future<void> appendRoutineExercise({
+    required int routineId,
+    required int dayIndex,
+    required String dayName,
+    required String exerciseId,
+    int targetSets = 3,
+    String targetReps = '12-15',
+    int restSeconds = 60,
+  }) async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT COALESCE(MAX(${DatabaseTables.routineExerciseOrderIndex}), -1) AS max_order
+      FROM ${DatabaseTables.routineExercises}
+      WHERE ${DatabaseTables.routineExerciseRoutineId} = ?
+        AND ${DatabaseTables.routineExerciseDayIndex} = ?
+      ''',
+      <Object>[routineId, dayIndex],
+    );
+    final nextOrder = ((rows.first['max_order'] as num?)?.toInt() ?? -1) + 1;
+    await db.insert(
+      DatabaseTables.routineExercises,
+      <String, Object?>{
+        DatabaseTables.routineExerciseRoutineId: routineId,
+        DatabaseTables.routineExerciseDayIndex: dayIndex,
+        DatabaseTables.routineExerciseDayName: dayName,
+        DatabaseTables.routineExerciseExerciseId: exerciseId,
+        DatabaseTables.routineExerciseOrderIndex: nextOrder,
+        DatabaseTables.routineExerciseTargetSets: targetSets,
+        DatabaseTables.routineExerciseTargetReps: targetReps,
+        DatabaseTables.routineExerciseRestSeconds: restSeconds,
+      },
+    );
+  }
+
   Future<void> deleteRoutine(int id) async {
     final db = await database;
     await db.delete(

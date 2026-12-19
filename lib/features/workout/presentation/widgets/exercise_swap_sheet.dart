@@ -1,0 +1,430 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/ai/gemini_coach_service.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/section_card.dart';
+import '../../domain/exercise.dart';
+import '../../domain/exercise_adaptation_service.dart';
+import 'exercise_card.dart';
+import 'exercise_detail_sheet.dart';
+
+/// Resultado devuelto al confirmar un reemplazo de ejercicio en vivo.
+class ExerciseSwapResult {
+  const ExerciseSwapResult({
+    required this.replacement,
+    required this.updateRoutine,
+    required this.reason,
+  });
+
+  final Exercise replacement;
+  final bool updateRoutine;
+  final SwapReason reason;
+}
+
+/// Panel deslizable para reemplazar un ejercicio en vivo con alternativas offline.
+class ExerciseSwapSheet extends StatefulWidget {
+  const ExerciseSwapSheet({
+    super.key,
+    required this.currentExercise,
+    required this.catalog,
+    this.excludeExerciseIds = const <String>{},
+    this.canUpdateRoutine = false,
+    this.adaptationService = const ExerciseAdaptationService(),
+    this.coachService,
+  });
+
+  final Exercise currentExercise;
+  final List<Exercise> catalog;
+  final Set<String> excludeExerciseIds;
+  final bool canUpdateRoutine;
+  final ExerciseAdaptationService adaptationService;
+  final GeminiCoachService? coachService;
+
+  static Future<ExerciseSwapResult?> show(
+    BuildContext context, {
+    required Exercise currentExercise,
+    required List<Exercise> catalog,
+    Set<String> excludeExerciseIds = const <String>{},
+    bool canUpdateRoutine = false,
+    GeminiCoachService? coachService,
+  }) {
+    return showModalBottomSheet<ExerciseSwapResult>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => ExerciseSwapSheet(
+        currentExercise: currentExercise,
+        catalog: catalog,
+        excludeExerciseIds: excludeExerciseIds,
+        canUpdateRoutine: canUpdateRoutine,
+        coachService: coachService,
+      ),
+    );
+  }
+
+  @override
+  State<ExerciseSwapSheet> createState() => _ExerciseSwapSheetState();
+}
+
+class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
+  SwapReason _selectedReason = SwapReason.equipmentUnavailable;
+  bool _updateRoutine = false;
+  late final GeminiCoachService _coachService;
+
+  String? _explainedExerciseId;
+  CoachAdvice? _explanation;
+  bool _loadingExplanation = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _coachService = widget.coachService ?? GeminiCoachService();
+  }
+
+  List<SwapSuggestion> get _suggestions =>
+      widget.adaptationService.findSwapAlternatives(
+        current: widget.currentExercise,
+        catalog: widget.catalog,
+        reason: _selectedReason,
+        excludeExerciseIds: widget.excludeExerciseIds,
+      );
+
+  Future<void> _askWhy(Exercise candidate) async {
+    setState(() {
+      _explainedExerciseId = candidate.id;
+      _loadingExplanation = true;
+      _explanation = null;
+    });
+    final advice = await _coachService.explainExerciseSwap(
+      original: widget.currentExercise,
+      replacement: candidate,
+      reason: _selectedReason,
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _loadingExplanation = false;
+      _explanation = advice;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final colors = theme.extension<FormLabColors>()!;
+    final suggestions = _suggestions;
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.85,
+      minChildSize: 0.55,
+      maxChildSize: 0.95,
+      expand: false,
+      builder: (context, scrollController) {
+        return Container(
+          decoration: BoxDecoration(
+            color: colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border(
+              top: BorderSide(color: colors.cardBorder),
+              left: BorderSide(color: colors.cardBorder),
+              right: BorderSide(color: colors.cardBorder),
+            ),
+          ),
+          child: Column(
+            children: <Widget>[
+              const SizedBox(height: 10),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'REEMPLAZO EN VIVO · OFFLINE',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.primary,
+                              letterSpacing: 1.1,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Cambiar ${widget.currentExercise.name}',
+                            style: theme.textTheme.titleMedium,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Cerrar',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children: <Widget>[
+                    for (var i = 0; i < SwapReason.values.length; i++) ...<Widget>[
+                      if (i > 0) const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text(SwapReason.values[i].label),
+                        selected: _selectedReason == SwapReason.values[i],
+                        onSelected: (_) {
+                          setState(() {
+                            _selectedReason = SwapReason.values[i];
+                            _explanation = null;
+                            _explainedExerciseId = null;
+                          });
+                        },
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        _selectedReason.description,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (widget.canUpdateRoutine)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: SegmentedButton<bool>(
+                    segments: const <ButtonSegment<bool>>[
+                      ButtonSegment<bool>(
+                        value: false,
+                        icon: Icon(Icons.today_outlined, size: 16),
+                        label: Text('Solo para hoy'),
+                      ),
+                      ButtonSegment<bool>(
+                        value: true,
+                        icon: Icon(Icons.update_rounded, size: 16),
+                        label: Text('Actualizar en la rutina'),
+                      ),
+                    ],
+                    selected: <bool>{_updateRoutine},
+                    onSelectionChanged: (selection) {
+                      setState(() => _updateRoutine = selection.first);
+                    },
+                  ),
+                ),
+              const Divider(),
+              Expanded(
+                child: suggestions.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            'No encontramos alternativas adicionales con ese criterio.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
+                        controller: scrollController,
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        itemCount: suggestions.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final suggestion = suggestions[index];
+                          final candidate = suggestion.exercise;
+                          final fatigueColor =
+                              ExerciseVisualHelpers.colorForFatigue(
+                            candidate.fatigueLevel,
+                            colors,
+                          );
+                          final isExplained =
+                              _explainedExerciseId == candidate.id;
+
+                          return SectionCard(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            candidate.name,
+                                            style: theme.textTheme.titleSmall,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            suggestion.reasonSummary,
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                              color:
+                                                  colorScheme.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'Ver técnica',
+                                      onPressed: () => ExerciseDetailSheet.show(
+                                        context,
+                                        candidate,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.info_outline_rounded,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: <Widget>[
+                                    StatusPill(
+                                      label: candidate.equipment.label,
+                                      color: colorScheme.secondary,
+                                      icon:
+                                          ExerciseVisualHelpers.iconForEquipment(
+                                        candidate.equipment,
+                                      ),
+                                    ),
+                                    StatusPill(
+                                      label:
+                                          'Fatiga ${candidate.fatigueLevel.label}',
+                                      color: fatigueColor,
+                                      icon: Icons.bolt_rounded,
+                                    ),
+                                    if (_selectedReason.jointTag != null &&
+                                        candidate.jointFriendlyTags.contains(
+                                          _selectedReason.jointTag,
+                                        ))
+                                      StatusPill(
+                                        label: JointFriendlyTags.labelFor(
+                                          _selectedReason.jointTag!,
+                                        ),
+                                        color: colors.readinessGreen,
+                                        icon: Icons.verified_user_outlined,
+                                      ),
+                                  ],
+                                ),
+                                if (isExplained) ...<Widget>[
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: colorScheme.surfaceContainerHigh,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: _loadingExplanation
+                                        ? const LinearProgressIndicator()
+                                        : Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: <Widget>[
+                                              if (_explanation != null) ...<Widget>[
+                                                StatusPill(
+                                                  label:
+                                                      _explanation!.sourceLabel,
+                                                  color: _explanation!.fromAi
+                                                      ? colorScheme.primary
+                                                      : colorScheme.secondary,
+                                                  icon: _explanation!.fromAi
+                                                      ? Icons.auto_awesome
+                                                      : Icons.offline_bolt_outlined,
+                                                ),
+                                                const SizedBox(height: 6),
+                                                Text(
+                                                  _explanation!.message,
+                                                  style: theme
+                                                      .textTheme.bodySmall
+                                                      ?.copyWith(height: 1.4),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                  ),
+                                ],
+                                const SizedBox(height: 12),
+                                Row(
+                                  children: <Widget>[
+                                    TextButton.icon(
+                                      onPressed: () => _askWhy(candidate),
+                                      icon: const Icon(
+                                        Icons.auto_awesome_outlined,
+                                        size: 16,
+                                      ),
+                                      label: const Text('¿Por qué?'),
+                                    ),
+                                    const Spacer(),
+                                    FilledButton.icon(
+                                      onPressed: () {
+                                        Navigator.of(context).pop(
+                                          ExerciseSwapResult(
+                                            replacement: candidate,
+                                            updateRoutine: _updateRoutine,
+                                            reason: _selectedReason,
+                                          ),
+                                        );
+                                      },
+                                      style: FilledButton.styleFrom(
+                                        minimumSize: const Size(0, 38),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.swap_horiz_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Usar reemplazo'),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

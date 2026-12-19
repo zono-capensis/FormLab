@@ -3,23 +3,29 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ai/gemini_coach_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
+import '../data/routine_repository.dart';
 import '../data/workout_session_repository.dart';
 import '../domain/exercise.dart';
+import '../domain/exercise_adaptation_service.dart';
 import '../domain/rest_timer_controller.dart';
 import '../domain/routine.dart';
 import '../domain/workout_session.dart';
+import 'widgets/ai_coach_sheet.dart';
+import 'widgets/complementary_suggestions_card.dart';
 import 'widgets/exercise_detail_sheet.dart';
 import 'widgets/exercise_picker_sheet.dart';
+import 'widgets/exercise_swap_sheet.dart';
 import 'widgets/rest_timer_banner.dart';
 
 /// Pantalla de Sesión Activa (desde un día de rutina o en modo Entreno libre).
 ///
 /// Incluye cronómetro de duración total, historial fantasma por ejercicio,
-/// registro rápido de series, acceso a técnica y temporizador de descanso
-/// resiliente basado en timestamp.
+/// registro rápido de series, reemplazo en vivo, sugerencias complementarias,
+/// acceso a técnica, Coach IA opcional y temporizador de descanso resiliente.
 class ActiveWorkoutScreen extends StatefulWidget {
   const ActiveWorkoutScreen({
     super.key,
@@ -27,6 +33,9 @@ class ActiveWorkoutScreen extends StatefulWidget {
     this.routineDay,
     this.sessionRepository,
     this.exerciseRepository,
+    this.routineRepository,
+    this.coachService,
+    this.adaptationService = const ExerciseAdaptationService(),
     this.clock,
   });
 
@@ -34,6 +43,9 @@ class ActiveWorkoutScreen extends StatefulWidget {
   final RoutineDay? routineDay;
   final WorkoutSessionRepository? sessionRepository;
   final ExerciseRepository? exerciseRepository;
+  final RoutineRepository? routineRepository;
+  final GeminiCoachService? coachService;
+  final ExerciseAdaptationService adaptationService;
   final DateTime Function()? clock;
 
   @override
@@ -44,6 +56,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     with WidgetsBindingObserver {
   late final WorkoutSessionRepository _sessionRepository;
   late final ExerciseRepository _exerciseRepository;
+  late final RoutineRepository _routineRepository;
+  late final GeminiCoachService _coachService;
   late final DateTime Function() _clock;
   late final DateTime _startedAt;
   late final RestTimerController _restTimer;
@@ -53,6 +67,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   bool _isLoadingHistory = true;
   bool _isSaving = false;
 
+  List<Exercise> _catalog = const <Exercise>[];
   final List<_ActiveExerciseEntry> _entries = <_ActiveExerciseEntry>[];
   final TextEditingController _notesController = TextEditingController();
 
@@ -85,6 +100,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
 
     _sessionRepository = widget.sessionRepository ?? WorkoutSessionRepository();
     _exerciseRepository = widget.exerciseRepository ?? ExerciseRepository();
+    _routineRepository = widget.routineRepository ?? RoutineRepository();
+    _coachService = widget.coachService ?? GeminiCoachService();
     _clock = widget.clock ?? DateTime.now;
     _startedAt = _clock();
 
@@ -178,9 +195,13 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   }
 
   Future<void> _loadGhostHistory() async {
+    final catalog = await _exerciseRepository.getExercises();
     if (_entries.isEmpty) {
       if (mounted) {
-        setState(() => _isLoadingHistory = false);
+        setState(() {
+          _catalog = catalog;
+          _isLoadingHistory = false;
+        });
       }
       return;
     }
@@ -194,6 +215,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     }
 
     setState(() {
+      _catalog = catalog;
       for (final entry in _entries) {
         entry.applyGhostHistory(historyMap[entry.exerciseId] ?? const []);
       }
@@ -209,17 +231,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     return int.tryParse(match.group(0)!) ?? 10;
   }
 
-  Future<void> _addExerciseOnTheFly() async {
-    final excluded = _entries.map((e) => e.exerciseId).toSet();
-    final picked = await ExercisePickerSheet.show(
-      context,
-      repository: _exerciseRepository,
-      excludedExerciseIds: excluded,
-    );
-    if (picked == null || !mounted) {
-      return;
-    }
-
+  Future<void> _appendExerciseToSession(Exercise picked) async {
     final ghostSets = await _sessionRepository.getLastCompletedSetsForExercise(
       picked.id,
     );
@@ -232,8 +244,14 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       exerciseId: picked.id,
       displayName: picked.name,
       exercise: picked,
-      targetRepsLabel: '8-12',
-      restSeconds: picked.fatigueLevel == FatigueLevel.high ? 120 : 90,
+      targetRepsLabel: picked.movementPattern == MovementPattern.core
+          ? '12-15'
+          : '8-12',
+      restSeconds: picked.fatigueLevel == FatigueLevel.high
+          ? 120
+          : picked.fatigueLevel == FatigueLevel.low
+              ? 60
+              : 90,
       sets: List<_EditableSetRow>.generate(
         setCount,
         (index) => _EditableSetRow(setNumber: index + 1, defaultReps: 10),
@@ -243,6 +261,119 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     setState(() {
       _entries.add(entry);
     });
+  }
+
+  Future<void> _addExerciseOnTheFly() async {
+    final excluded = _entries.map((e) => e.exerciseId).toSet();
+    final picked = await ExercisePickerSheet.show(
+      context,
+      repository: _exerciseRepository,
+      excludedExerciseIds: excluded,
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    await _appendExerciseToSession(picked);
+  }
+
+  Future<void> _swapExercise(int entryIndex) async {
+    final currentEntry = _entries[entryIndex];
+    final currentExercise = currentEntry.exercise ??
+        _catalog.where((e) => e.id == currentEntry.exerciseId).firstOrNull;
+    if (currentExercise == null) {
+      return;
+    }
+
+    final canUpdateRoutine =
+        widget.routine?.id != null && widget.routineDay != null;
+    final excluded = _entries.map((e) => e.exerciseId).toSet();
+
+    final result = await ExerciseSwapSheet.show(
+      context,
+      currentExercise: currentExercise,
+      catalog: _catalog,
+      excludeExerciseIds: excluded,
+      canUpdateRoutine: canUpdateRoutine,
+      coachService: _coachService,
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+
+    final replacement = result.replacement;
+    final ghostSets = await _sessionRepository.getLastCompletedSetsForExercise(
+      replacement.id,
+    );
+    if (!mounted) {
+      return;
+    }
+
+    if (result.updateRoutine && canUpdateRoutine) {
+      await _routineRepository.replaceRoutineExercise(
+        routineId: widget.routine!.id!,
+        dayIndex: widget.routineDay!.dayIndex,
+        oldExerciseId: currentEntry.exerciseId,
+        newExercise: replacement,
+      );
+    }
+
+    final replacementEntry = _ActiveExerciseEntry(
+      exerciseId: replacement.id,
+      displayName: replacement.name,
+      exercise: replacement,
+      targetRepsLabel: currentEntry.targetRepsLabel,
+      restSeconds: currentEntry.restSeconds,
+      sets: List<_EditableSetRow>.generate(
+        currentEntry.sets.length,
+        (index) => _EditableSetRow(
+          setNumber: index + 1,
+          defaultReps: _parseTargetReps(currentEntry.targetRepsLabel),
+        ),
+      ),
+    )..applyGhostHistory(ghostSets);
+
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _entries[entryIndex].dispose();
+      _entries[entryIndex] = replacementEntry;
+    });
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            result.updateRoutine
+                ? 'Cambiado a ${replacement.name} y actualizado en la rutina.'
+                : 'Cambiado a ${replacement.name} solo para hoy.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  List<Exercise> get _currentWorkedExercises {
+    final list = <Exercise>[];
+    for (final entry in _entries) {
+      final resolved = entry.exercise ??
+          _catalog.where((e) => e.id == entry.exerciseId).firstOrNull;
+      if (resolved != null) {
+        list.add(resolved);
+      }
+    }
+    return list;
+  }
+
+  Future<void> _openAiCoach() {
+    return AiCoachSheet.show(
+      context,
+      sessionTitle: _sessionTitle,
+      currentExercises: _currentWorkedExercises,
+      catalog: _catalog,
+      coachService: _coachService,
+    );
   }
 
   void _addSet(_ActiveExerciseEntry entry) {
@@ -507,6 +638,11 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
             ],
           ),
           actions: <Widget>[
+            IconButton(
+              tooltip: 'Preguntar al Coach IA',
+              onPressed: _openAiCoach,
+              icon: const Icon(Icons.auto_awesome_outlined),
+            ),
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: FilledButton(
@@ -562,6 +698,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                             _removeSet(_entries[i], setIdx),
                         onToggleSet: (row) =>
                             _toggleSetCompleted(_entries[i], row),
+                        onSwap: () => _swapExercise(i),
                         onOpenTechnique: _entries[i].exercise != null
                             ? () => ExerciseDetailSheet.show(
                                   context,
@@ -571,11 +708,50 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                       ),
                     ],
                   const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: _addExerciseOnTheFly,
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Agregar ejercicio'),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _addExerciseOnTheFly,
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('Agregar ejercicio'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      OutlinedButton.icon(
+                        onPressed: _openAiCoach,
+                        icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                        label: const Text('Coach IA'),
+                      ),
+                    ],
                   ),
+                  if (_entries.isNotEmpty && _catalog.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 16),
+                    ComplementarySuggestionsCard(
+                      title: 'Complementarios para cerrar tu sesión',
+                      suggestions: widget.adaptationService
+                          .suggestComplementaryExercises(
+                        workedExercises: _currentWorkedExercises,
+                        catalog: _catalog,
+                      ),
+                      onAdd: (exercise) async {
+                        await _appendExerciseToSession(exercise);
+                        if (!context.mounted) {
+                          return;
+                        }
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                '${exercise.name} agregado a la sesión.',
+                              ),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                      },
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   TextField(
                     controller: _notesController,
@@ -604,6 +780,7 @@ class _ActiveExerciseCard extends StatelessWidget {
     required this.onAddSet,
     required this.onRemoveSet,
     required this.onToggleSet,
+    required this.onSwap,
     this.onOpenTechnique,
   });
 
@@ -611,6 +788,7 @@ class _ActiveExerciseCard extends StatelessWidget {
   final VoidCallback onAddSet;
   final ValueChanged<int> onRemoveSet;
   final ValueChanged<_EditableSetRow> onToggleSet;
+  final VoidCallback onSwap;
   final VoidCallback? onOpenTechnique;
 
   @override
@@ -644,6 +822,15 @@ class _ActiveExerciseCard extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              TextButton.icon(
+                onPressed: onSwap,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 34),
+                ),
+                icon: const Icon(Icons.swap_horiz_rounded, size: 17),
+                label: const Text('Cambiar'),
               ),
               if (onOpenTechnique != null)
                 IconButton(
