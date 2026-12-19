@@ -1,0 +1,80 @@
+import '../../../core/database/app_database.dart';
+import '../domain/workout_session.dart';
+
+/// Repositorio offline-first para sesiones activas y consulta de historial fantasma.
+class WorkoutSessionRepository {
+  WorkoutSessionRepository({
+    AppDatabase? database,
+    List<WorkoutSession>? inMemorySessions,
+  }) : _database = database ?? AppDatabase.instance,
+       _inMemorySessions = inMemorySessions != null
+           ? List<WorkoutSession>.from(inMemorySessions)
+           : null;
+
+  final AppDatabase _database;
+  final List<WorkoutSession>? _inMemorySessions;
+  int _nextMemoryId = 1;
+
+  Future<int> saveSession(
+    WorkoutSession session,
+    List<WorkoutSet> sets,
+  ) async {
+    if (_inMemorySessions != null) {
+      final assignedId = _nextMemoryId++;
+      final assignedSets = sets
+          .map((s) => s.copyWith(sessionId: assignedId))
+          .toList(growable: false);
+      _inMemorySessions.insert(
+        0,
+        session.copyWith(id: assignedId, sets: assignedSets),
+      );
+      return assignedId;
+    }
+    return _database.saveWorkoutSession(session, sets);
+  }
+
+  Future<List<WorkoutSession>> getRecentSessions({int limit = 20}) async {
+    if (_inMemorySessions != null) {
+      return List<WorkoutSession>.unmodifiable(
+        _inMemorySessions.take(limit),
+      );
+    }
+    try {
+      return await _database.getRecentWorkoutSessions(limit: limit);
+    } catch (_) {
+      return const <WorkoutSession>[];
+    }
+  }
+
+  Future<List<WorkoutSet>> getLastCompletedSetsForExercise(
+    String exerciseId,
+  ) async {
+    if (_inMemorySessions != null) {
+      for (final session in _inMemorySessions) {
+        final matched = session.sets
+            .where((s) => s.exerciseId == exerciseId && s.isCompleted)
+            .toList()
+          ..sort((a, b) => a.setNumber.compareTo(b.setNumber));
+        if (matched.isNotEmpty) {
+          return List<WorkoutSet>.unmodifiable(matched);
+        }
+      }
+      return const <WorkoutSet>[];
+    }
+    try {
+      return await _database.getLastCompletedSetsForExercise(exerciseId);
+    } catch (_) {
+      return const <WorkoutSet>[];
+    }
+  }
+
+  Future<Map<String, List<WorkoutSet>>> getLastCompletedSetsForExercises(
+    Iterable<String> exerciseIds,
+  ) async {
+    final result = <String, List<WorkoutSet>>{};
+    for (final id in exerciseIds.toSet()) {
+      result[id] = await getLastCompletedSetsForExercise(id);
+    }
+    return result;
+  }
+}

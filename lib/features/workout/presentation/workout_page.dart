@@ -3,25 +3,35 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
+import '../data/cardio_repository.dart';
 import '../data/exercise_repository.dart';
 import '../data/exercise_seed.dart';
 import '../data/routine_repository.dart';
+import '../data/workout_session_repository.dart';
+import '../domain/cardio_session.dart';
 import '../domain/exercise.dart';
 import '../domain/routine.dart';
+import '../domain/workout_session.dart';
+import 'active_workout_screen.dart';
+import 'cardio_page.dart';
 import 'routine_builder_page.dart';
 import 'routine_detail_page.dart';
 import 'routine_generator_page.dart';
 
-/// Pestaña **Entreno**: Mis Rutinas, Generador Offline, Constructor Manual y Catálogo.
+/// Pestaña **Entreno**: Sesión libre, Cardio, Mis Rutinas, Generador y Catálogo.
 class WorkoutPage extends StatefulWidget {
   const WorkoutPage({
     super.key,
     this.exerciseRepository,
     this.routineRepository,
+    this.sessionRepository,
+    this.cardioRepository,
   });
 
   final ExerciseRepository? exerciseRepository;
   final RoutineRepository? routineRepository;
+  final WorkoutSessionRepository? sessionRepository;
+  final CardioRepository? cardioRepository;
 
   @override
   State<WorkoutPage> createState() => _WorkoutPageState();
@@ -30,9 +40,13 @@ class WorkoutPage extends StatefulWidget {
 class _WorkoutPageState extends State<WorkoutPage> {
   late final ExerciseRepository _exerciseRepository;
   late final RoutineRepository _routineRepository;
+  late final WorkoutSessionRepository _sessionRepository;
+  late final CardioRepository _cardioRepository;
 
   int _exerciseCount = initialExerciseSeed.length;
   List<Routine> _routines = const <Routine>[];
+  List<WorkoutSession> _recentWorkouts = const <WorkoutSession>[];
+  List<CardioSession> _recentCardio = const <CardioSession>[];
   bool _loadingRoutines = true;
 
   @override
@@ -40,6 +54,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
     super.initState();
     _exerciseRepository = widget.exerciseRepository ?? ExerciseRepository();
     _routineRepository = widget.routineRepository ?? RoutineRepository();
+    _sessionRepository = widget.sessionRepository ?? WorkoutSessionRepository();
+    _cardioRepository = widget.cardioRepository ?? CardioRepository();
     _loadData();
   }
 
@@ -47,6 +63,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
     final results = await Future.wait<Object>(<Future<Object>>[
       _exerciseRepository.countExercises(),
       _routineRepository.getRoutines(),
+      _sessionRepository.getRecentSessions(limit: 5),
+      _cardioRepository.getRecentCardioSessions(limit: 5),
     ]);
     if (!mounted) {
       return;
@@ -54,8 +72,33 @@ class _WorkoutPageState extends State<WorkoutPage> {
     setState(() {
       _exerciseCount = results[0] as int;
       _routines = results[1] as List<Routine>;
+      _recentWorkouts = results[2] as List<WorkoutSession>;
+      _recentCardio = results[3] as List<CardioSession>;
       _loadingRoutines = false;
     });
+  }
+
+  Future<void> _openFreeWorkout() async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => ActiveWorkoutScreen(
+          sessionRepository: _sessionRepository,
+          exerciseRepository: _exerciseRepository,
+        ),
+      ),
+    );
+    if (saved == true) {
+      await _loadData();
+    }
+  }
+
+  Future<void> _openCardio() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => CardioPage(cardioRepository: _cardioRepository),
+      ),
+    );
+    await _loadData();
   }
 
   Future<void> _openGenerator() async {
@@ -94,6 +137,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
           routine: routine,
           exerciseRepository: _exerciseRepository,
           routineRepository: _routineRepository,
+          sessionRepository: _sessionRepository,
         ),
       ),
     );
@@ -204,10 +248,36 @@ class _WorkoutPageState extends State<WorkoutPage> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Rutinas, catálogo y sesiones',
+          'Sesiones, rutinas y cardio',
           style: theme.textTheme.headlineSmall,
         ),
         const SizedBox(height: 16),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: _QuickRoutineActionCard(
+                icon: Icons.play_circle_outline_rounded,
+                title: 'Entreno libre',
+                subtitle: 'Sesión en vivo',
+                accentColor: colors.readinessGreen,
+                onTap: _openFreeWorkout,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _QuickRoutineActionCard(
+                icon: Icons.directions_run_rounded,
+                title: 'Registrar Cardio',
+                subtitle: _recentCardio.isEmpty
+                    ? 'Caminadora / MET'
+                    : '${_recentCardio.length} recientes',
+                accentColor: colors.cardioAccent,
+                onTap: _openCardio,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
         Row(
           children: <Widget>[
             Expanded(
@@ -271,6 +341,21 @@ class _WorkoutPageState extends State<WorkoutPage> {
               ],
             ],
           ),
+        if (_recentWorkouts.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 20),
+          SectionHeader(
+            title: 'Últimas sesiones',
+            trailing: StatusPill(
+              label: '${_recentWorkouts.length}',
+              color: colors.readinessGreen,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < _recentWorkouts.length && i < 3; i++) ...<Widget>[
+            if (i > 0) const SizedBox(height: 8),
+            _RecentWorkoutRow(session: _recentWorkouts[i]),
+          ],
+        ],
         const SizedBox(height: 20),
         const SectionHeader(title: 'Técnica y catálogo'),
         const SizedBox(height: 10),
@@ -280,38 +365,82 @@ class _WorkoutPageState extends State<WorkoutPage> {
           onSelectMuscle: (muscle) => _openCatalog(muscle: muscle),
         ),
         const SizedBox(height: 20),
-        const SectionHeader(title: 'Próximos módulos'),
+        const SectionHeader(title: 'Próximo módulo IA'),
         const SizedBox(height: 10),
         ModulePlaceholderCard(
-          icon: Icons.play_circle_outline_rounded,
-          title: 'Sesión activa',
+          icon: Icons.swap_horiz_rounded,
+          title: 'Adaptación inteligente y reemplazo en vivo',
           description:
-              'Registro rápido de series y repeticiones con historial fantasma, '
-              'temporizador de descanso en segundo plano y reemplazo dinámico en vivo.',
+              'Sugerencias automáticas por fatiga, equipo ocupado o molestias '
+              'articulares potenciadas con Gemini durante tu sesión activa.',
           accentColor: colorScheme.secondary,
-          phaseTag: 'Fases 4 – 5',
+          phaseTag: 'Fase 5',
           highlights: const <String>[
-            'Historial fantasma',
-            'Rest timer',
             'Reemplazo en vivo',
-          ],
-        ),
-        const SizedBox(height: 14),
-        ModulePlaceholderCard(
-          icon: Icons.directions_run_rounded,
-          title: 'Cardio y caminadora',
-          description:
-              'Seguimiento de sesiones de caminadora, inclinación, ritmo y cálculo '
-              'estimado de gasto calórico listo para exportar a Macrolab.',
-          accentColor: colors.cardioAccent,
-          phaseTag: 'Fase 4',
-          highlights: const <String>[
-            'Caminadora',
-            'Zonas de esfuerzo',
-            'Gasto calórico',
+            'Cuidado articular',
+            'Gemini IA',
           ],
         ),
       ],
+    );
+  }
+}
+
+class _RecentWorkoutRow extends StatelessWidget {
+  const _RecentWorkoutRow({required this.session});
+
+  final WorkoutSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final colors = theme.extension<FormLabColors>()!;
+    final minutes = (session.durationSeconds / 60).ceil();
+    final volumeLabel = session.totalVolume == session.totalVolume.roundToDouble()
+        ? '${session.totalVolume.toInt()} kg'
+        : '${session.totalVolume.toStringAsFixed(1)} kg';
+
+    return SectionCard(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: colors.readinessGreen.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              Icons.check_circle_outline_rounded,
+              color: colors.readinessGreen,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  session.routineDayName,
+                  style: theme.textTheme.titleSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${session.completedSetsCount} series · $volumeLabel · $minutes min · ${session.estimatedCalories} kcal',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../data/routine_repository.dart';
+import '../data/workout_session_repository.dart';
 import '../domain/routine.dart';
+import 'active_workout_screen.dart';
 import 'routine_builder_page.dart';
 import 'widgets/routine_exercise_tile.dart';
 
@@ -14,11 +16,13 @@ class RoutineDetailPage extends StatefulWidget {
     required this.routine,
     this.routineRepository,
     this.exerciseRepository,
+    this.sessionRepository,
   });
 
   final Routine routine;
   final RoutineRepository? routineRepository;
   final ExerciseRepository? exerciseRepository;
+  final WorkoutSessionRepository? sessionRepository;
 
   @override
   State<RoutineDetailPage> createState() => _RoutineDetailPageState();
@@ -154,6 +158,22 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
     await _routineRepository.deleteRoutine(id);
     if (mounted) {
       Navigator.of(context).pop(true);
+    }
+  }
+
+  Future<void> _startActiveWorkout(RoutineDay day) async {
+    final completed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => ActiveWorkoutScreen(
+          routine: _routine,
+          routineDay: day,
+          sessionRepository: widget.sessionRepository,
+          exerciseRepository: widget.exerciseRepository,
+        ),
+      ),
+    );
+    if (completed == true) {
+      _hasChanges = true;
     }
   }
 
@@ -328,6 +348,28 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
             ],
           ],
         ),
+        bottomNavigationBar: currentDay != null
+            ? Container(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainer,
+                  border: Border(
+                    top: BorderSide(color: colorScheme.outlineVariant),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => _startActiveWorkout(currentDay),
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: Text('Iniciar entrenamiento · ${currentDay.dayName}'),
+                    ),
+                  ),
+                ),
+              )
+            : null,
       ),
     );
   }

@@ -2,8 +2,10 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../../features/workout/data/exercise_seed.dart';
+import '../../features/workout/domain/cardio_session.dart';
 import '../../features/workout/domain/exercise.dart';
 import '../../features/workout/domain/routine.dart';
+import '../../features/workout/domain/workout_session.dart';
 import 'database_tables.dart';
 import 'models/daily_checkin.dart';
 
@@ -73,6 +75,7 @@ class AppDatabase {
     await db.execute(DatabaseTables.createDailyCheckinsDateIndex);
     await _createExercisesSchema(db);
     await _createRoutinesSchema(db);
+    await _createSessionAndCardioSchema(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -81,6 +84,9 @@ class AppDatabase {
     }
     if (oldVersion < 3) {
       await _createRoutinesSchema(db);
+    }
+    if (oldVersion < 4) {
+      await _createSessionAndCardioSchema(db);
     }
   }
 
@@ -99,6 +105,16 @@ class AppDatabase {
     await db.execute(DatabaseTables.createRoutinesTable);
     await db.execute(DatabaseTables.createRoutineExercisesTable);
     await db.execute(DatabaseTables.createRoutineExercisesLookupIndex);
+  }
+
+  Future<void> _createSessionAndCardioSchema(Database db) async {
+    await db.execute(DatabaseTables.createWorkoutSessionsTable);
+    await db.execute(DatabaseTables.createWorkoutSessionsEndedAtIndex);
+    await db.execute(DatabaseTables.createWorkoutSetsTable);
+    await db.execute(DatabaseTables.createWorkoutSetsSessionIndex);
+    await db.execute(DatabaseTables.createWorkoutSetsExerciseHistoryIndex);
+    await db.execute(DatabaseTables.createCardioSessionsTable);
+    await db.execute(DatabaseTables.createCardioSessionsCreatedAtIndex);
   }
 
   Future<void> _seedExercisesIfEmpty(Database db) async {
@@ -440,6 +456,169 @@ class AppDatabase {
         exercises: List<RoutineExercise>.unmodifiable(dayItems),
       );
     }).toList(growable: false);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sesiones de fuerza y series (`workout_sessions`, `workout_sets`)
+  // ---------------------------------------------------------------------------
+
+  /// Guarda una sesión completada y todas sus series en una sola transacción.
+  Future<int> saveWorkoutSession(
+    WorkoutSession session,
+    List<WorkoutSet> sets,
+  ) async {
+    final db = await database;
+    return db.transaction((txn) async {
+      final sessionMap = session.toMap()
+        ..remove(DatabaseTables.workoutSessionId);
+      final sessionId = await txn.insert(
+        DatabaseTables.workoutSessions,
+        sessionMap,
+      );
+
+      if (sets.isNotEmpty) {
+        final batch = txn.batch();
+        for (final set in sets) {
+          final setMap = set.toMap(overrideSessionId: sessionId)
+            ..remove(DatabaseTables.workoutSetId);
+          batch.insert(DatabaseTables.workoutSets, setMap);
+        }
+        await batch.commit(noResult: true);
+      }
+
+      return sessionId;
+    });
+  }
+
+  Future<List<WorkoutSession>> getRecentWorkoutSessions({
+    int limit = 20,
+  }) async {
+    final db = await database;
+    final sessionRows = await db.query(
+      DatabaseTables.workoutSessions,
+      orderBy:
+          '${DatabaseTables.workoutSessionEndedAt} DESC, '
+          '${DatabaseTables.workoutSessionId} DESC',
+      limit: limit,
+    );
+    if (sessionRows.isEmpty) {
+      return const <WorkoutSession>[];
+    }
+
+    final sessionIds = sessionRows
+        .map((row) => row[DatabaseTables.workoutSessionId] as int)
+        .toList(growable: false);
+    final placeholders = List<String>.filled(sessionIds.length, '?').join(',');
+    final setRows = await db.query(
+      DatabaseTables.workoutSets,
+      where: '${DatabaseTables.workoutSetSessionId} IN ($placeholders)',
+      whereArgs: sessionIds,
+      orderBy:
+          '${DatabaseTables.workoutSetSessionId} ASC, '
+          '${DatabaseTables.workoutSetNumber} ASC',
+    );
+
+    final setsBySession = <int, List<WorkoutSet>>{};
+    for (final row in setRows) {
+      final item = WorkoutSet.fromMap(row);
+      final sid = item.sessionId;
+      if (sid != null) {
+        setsBySession.putIfAbsent(sid, () => <WorkoutSet>[]).add(item);
+      }
+    }
+
+    return sessionRows.map((row) {
+      final sid = row[DatabaseTables.workoutSessionId] as int;
+      return WorkoutSession.fromMap(
+        row,
+        sets: List<WorkoutSet>.unmodifiable(
+          setsBySession[sid] ?? const <WorkoutSet>[],
+        ),
+      );
+    }).toList(growable: false);
+  }
+
+  /// Devuelve las series completadas en la última sesión registrada de un ejercicio
+  /// para alimentar el historial fantasma (ghost values).
+  Future<List<WorkoutSet>> getLastCompletedSetsForExercise(
+    String exerciseId,
+  ) async {
+    final db = await database;
+    final latestSessionRows = await db.rawQuery(
+      '''
+      SELECT ws.${DatabaseTables.workoutSetSessionId} AS session_id
+      FROM ${DatabaseTables.workoutSets} ws
+      INNER JOIN ${DatabaseTables.workoutSessions} s
+        ON s.${DatabaseTables.workoutSessionId} = ws.${DatabaseTables.workoutSetSessionId}
+      WHERE ws.${DatabaseTables.workoutSetExerciseId} = ?
+        AND ws.${DatabaseTables.workoutSetIsCompleted} = 1
+      ORDER BY s.${DatabaseTables.workoutSessionEndedAt} DESC,
+               s.${DatabaseTables.workoutSessionId} DESC
+      LIMIT 1
+      ''',
+      <Object>[exerciseId],
+    );
+
+    if (latestSessionRows.isEmpty) {
+      return const <WorkoutSet>[];
+    }
+
+    final latestSessionId = latestSessionRows.first['session_id'] as int;
+    final rows = await db.query(
+      DatabaseTables.workoutSets,
+      where:
+          '${DatabaseTables.workoutSetSessionId} = ? '
+          'AND ${DatabaseTables.workoutSetExerciseId} = ? '
+          'AND ${DatabaseTables.workoutSetIsCompleted} = 1',
+      whereArgs: <Object>[latestSessionId, exerciseId],
+      orderBy: '${DatabaseTables.workoutSetNumber} ASC',
+    );
+
+    return rows.map(WorkoutSet.fromMap).toList(growable: false);
+  }
+
+  Future<Map<String, List<WorkoutSet>>> getLastCompletedSetsForExercises(
+    Iterable<String> exerciseIds,
+  ) async {
+    final uniqueIds = exerciseIds.toSet();
+    final result = <String, List<WorkoutSet>>{};
+    for (final id in uniqueIds) {
+      result[id] = await getLastCompletedSetsForExercise(id);
+    }
+    return result;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sesiones de cardio y caminadora (`cardio_sessions`)
+  // ---------------------------------------------------------------------------
+
+  Future<int> saveCardioSession(CardioSession session) async {
+    final db = await database;
+    final map = session.toMap()..remove(DatabaseTables.cardioId);
+    return db.insert(DatabaseTables.cardioSessions, map);
+  }
+
+  Future<List<CardioSession>> getRecentCardioSessions({
+    int limit = 20,
+  }) async {
+    final db = await database;
+    final rows = await db.query(
+      DatabaseTables.cardioSessions,
+      orderBy:
+          '${DatabaseTables.cardioCreatedAt} DESC, '
+          '${DatabaseTables.cardioId} DESC',
+      limit: limit,
+    );
+    return rows.map(CardioSession.fromMap).toList(growable: false);
+  }
+
+  Future<void> deleteCardioSession(int id) async {
+    final db = await database;
+    await db.delete(
+      DatabaseTables.cardioSessions,
+      where: '${DatabaseTables.cardioId} = ?',
+      whereArgs: <Object>[id],
+    );
   }
 
   /// Cierra la conexión de base de datos de forma segura.

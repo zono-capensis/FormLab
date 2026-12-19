@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/workout/domain/exercise.dart';
 import '../../features/workout/domain/routine.dart';
+import '../../features/workout/presentation/active_workout_screen.dart';
+import '../../features/workout/presentation/cardio_page.dart';
 import '../../features/workout/presentation/exercise_catalog_page.dart';
 import '../../features/workout/presentation/routine_builder_page.dart';
 import '../../features/workout/presentation/routine_detail_page.dart';
@@ -18,6 +20,8 @@ abstract final class AppRoutes {
   static const String routineGenerator = '/workout/generator';
   static const String routineBuilder = '/workout/builder';
   static const String routineDetail = '/workout/detail';
+  static const String activeWorkout = '/workout/active';
+  static const String cardio = '/workout/cardio';
 
   static Route<dynamic> onGenerateRoute(
     RouteSettings routeSettings, {
@@ -55,6 +59,16 @@ abstract final class AppRoutes {
         return MaterialPageRoute<bool>(
           settings: routeSettings,
           builder: (_) => RoutineDetailPage(routine: routine),
+        );
+      case activeWorkout:
+        return MaterialPageRoute<bool>(
+          settings: routeSettings,
+          builder: (_) => const ActiveWorkoutScreen(),
+        );
+      case cardio:
+        return MaterialPageRoute<void>(
+          settings: routeSettings,
+          builder: (_) => const CardioPage(),
         );
       case home:
       default:

@@ -4,9 +4,11 @@ import 'package:formlab/core/database/database_tables.dart';
 import 'package:formlab/core/database/models/daily_checkin.dart';
 import 'package:formlab/features/workout/data/exercise_repository.dart';
 import 'package:formlab/features/workout/data/exercise_seed.dart';
+import 'package:formlab/features/workout/domain/cardio_session.dart';
 import 'package:formlab/features/workout/domain/exercise.dart';
 import 'package:formlab/features/workout/domain/routine.dart';
 import 'package:formlab/features/workout/domain/routine_generator_service.dart';
+import 'package:formlab/features/workout/domain/workout_session.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -150,5 +152,98 @@ void main() {
 
     await db.deleteRoutine(routineId);
     expect(await db.getRoutines(), isEmpty);
+  });
+
+  test('saves workout sessions and queries latest ghost history in SQLite v4', () async {
+    final firstStart = DateTime.utc(2026, 12, 10, 10, 0);
+    final firstEnd = DateTime.utc(2026, 12, 10, 10, 45);
+    await db.saveWorkoutSession(
+      WorkoutSession(
+        routineDayName: 'Torso A',
+        startedAt: firstStart,
+        endedAt: firstEnd,
+        durationSeconds: 2700,
+        totalVolume: 1200,
+        estimatedCalories: 260,
+      ),
+      <WorkoutSet>[
+        WorkoutSet(
+          exerciseId: 'barbell_bench_press',
+          setNumber: 1,
+          weightKg: 50,
+          reps: 10,
+          isCompleted: true,
+          completedAt: firstStart.add(const Duration(minutes: 5)),
+        ),
+      ],
+    );
+
+    final secondStart = DateTime.utc(2026, 12, 17, 10, 0);
+    final secondEnd = DateTime.utc(2026, 12, 17, 10, 50);
+    await db.saveWorkoutSession(
+      WorkoutSession(
+        routineDayName: 'Torso A',
+        startedAt: secondStart,
+        endedAt: secondEnd,
+        durationSeconds: 3000,
+        totalVolume: 1800,
+        estimatedCalories: 290,
+      ),
+      <WorkoutSet>[
+        WorkoutSet(
+          exerciseId: 'barbell_bench_press',
+          setNumber: 1,
+          weightKg: 60,
+          reps: 8,
+          isCompleted: true,
+          completedAt: secondStart.add(const Duration(minutes: 5)),
+        ),
+        WorkoutSet(
+          exerciseId: 'barbell_bench_press',
+          setNumber: 2,
+          weightKg: 60,
+          reps: 7,
+          isCompleted: true,
+          completedAt: secondStart.add(const Duration(minutes: 8)),
+        ),
+      ],
+    );
+
+    final ghostSets = await db.getLastCompletedSetsForExercise(
+      'barbell_bench_press',
+    );
+    expect(ghostSets, hasLength(2));
+    expect(ghostSets[0].weightKg, 60);
+    expect(ghostSets[0].reps, 8);
+    expect(ghostSets[1].reps, 7);
+
+    final recent = await db.getRecentWorkoutSessions();
+    expect(recent, hasLength(2));
+    expect(recent.first.totalVolume, 1800);
+  });
+
+  test('saves, lists and deletes cardio sessions in SQLite v4', () async {
+    final id = await db.saveCardioSession(
+      CardioSession(
+        type: CardioType.treadmill,
+        durationMinutes: 30,
+        inclinePercent: 8.0,
+        speedKmh: 5.0,
+        distanceKm: 2.5,
+        steps: 3400,
+        estimatedCalories: 285,
+        notes: 'Caminata inclinada',
+        createdAt: DateTime.utc(2026, 12, 18, 9, 0),
+      ),
+    );
+    expect(id, greaterThan(0));
+
+    final list = await db.getRecentCardioSessions();
+    expect(list, hasLength(1));
+    expect(list.first.type, CardioType.treadmill);
+    expect(list.first.inclinePercent, 8.0);
+
+    await db.deleteCardioSession(id);
+    expect(await db.getRecentCardioSessions(), isEmpty);
   });
 }

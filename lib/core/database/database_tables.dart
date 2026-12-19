@@ -4,9 +4,10 @@
 /// - v1: `user_preferences`, `daily_checkins`
 /// - v2: `exercises`
 /// - v3: `routines`, `routine_exercises`
+/// - v4: `workout_sessions`, `workout_sets`, `cardio_sessions`
 abstract final class DatabaseTables {
   static const String databaseName = 'formlab.db';
-  static const int databaseVersion = 3;
+  static const int databaseVersion = 4;
 
   // --- Tabla: user_preferences (clave-valor) ---
   static const String userPreferences = 'user_preferences';
@@ -165,6 +166,121 @@ abstract final class DatabaseTables {
       $routineExerciseDayIndex,
       $routineExerciseOrderIndex
     )
+  ''';
+
+  // --- Tabla: workout_sessions (sesiones de fuerza registradas - Fase 4) ---
+  static const String workoutSessions = 'workout_sessions';
+  static const String workoutSessionId = 'id';
+  static const String workoutSessionRoutineId = 'routine_id';
+  static const String workoutSessionRoutineDayName = 'routine_day_name';
+  static const String workoutSessionStartedAt = 'started_at';
+  static const String workoutSessionEndedAt = 'ended_at';
+  static const String workoutSessionDurationSeconds = 'duration_seconds';
+  static const String workoutSessionTotalVolume = 'total_volume';
+  static const String workoutSessionEstimatedCalories = 'estimated_calories';
+  static const String workoutSessionNotes = 'notes';
+
+  static const String createWorkoutSessionsTable = '''
+    CREATE TABLE IF NOT EXISTS $workoutSessions (
+      $workoutSessionId INTEGER PRIMARY KEY AUTOINCREMENT,
+      $workoutSessionRoutineId INTEGER,
+      $workoutSessionRoutineDayName TEXT NOT NULL,
+      $workoutSessionStartedAt TEXT NOT NULL,
+      $workoutSessionEndedAt TEXT NOT NULL,
+      $workoutSessionDurationSeconds INTEGER NOT NULL,
+      $workoutSessionTotalVolume REAL NOT NULL,
+      $workoutSessionEstimatedCalories INTEGER NOT NULL,
+      $workoutSessionNotes TEXT,
+      FOREIGN KEY ($workoutSessionRoutineId)
+        REFERENCES $routines ($routineId)
+        ON DELETE SET NULL
+    )
+  ''';
+
+  static const String createWorkoutSessionsEndedAtIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_workout_sessions_ended_at
+    ON $workoutSessions ($workoutSessionEndedAt DESC)
+  ''';
+
+  // --- Tabla: workout_sets (series completadas por ejercicio - Fase 4) ---
+  static const String workoutSets = 'workout_sets';
+  static const String workoutSetId = 'id';
+  static const String workoutSetSessionId = 'session_id';
+  static const String workoutSetExerciseId = 'exercise_id';
+  static const String workoutSetNumber = 'set_number';
+  static const String workoutSetWeightKg = 'weight_kg';
+  static const String workoutSetReps = 'reps';
+  static const String workoutSetIsCompleted = 'is_completed';
+  static const String workoutSetCompletedAt = 'completed_at';
+
+  static const String createWorkoutSetsTable = '''
+    CREATE TABLE IF NOT EXISTS $workoutSets (
+      $workoutSetId INTEGER PRIMARY KEY AUTOINCREMENT,
+      $workoutSetSessionId INTEGER NOT NULL,
+      $workoutSetExerciseId TEXT NOT NULL,
+      $workoutSetNumber INTEGER NOT NULL,
+      $workoutSetWeightKg REAL NOT NULL,
+      $workoutSetReps INTEGER NOT NULL,
+      $workoutSetIsCompleted INTEGER NOT NULL DEFAULT 1,
+      $workoutSetCompletedAt TEXT,
+      FOREIGN KEY ($workoutSetSessionId)
+        REFERENCES $workoutSessions ($workoutSessionId)
+        ON DELETE CASCADE,
+      FOREIGN KEY ($workoutSetExerciseId)
+        REFERENCES $exercises ($exerciseId)
+        ON DELETE RESTRICT
+    )
+  ''';
+
+  static const String createWorkoutSetsSessionIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_workout_sets_session
+    ON $workoutSets (
+      $workoutSetSessionId,
+      $workoutSetExerciseId,
+      $workoutSetNumber
+    )
+  ''';
+
+  static const String createWorkoutSetsExerciseHistoryIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_workout_sets_exercise_history
+    ON $workoutSets (
+      $workoutSetExerciseId,
+      $workoutSetIsCompleted,
+      $workoutSetSessionId DESC
+    )
+  ''';
+
+  // --- Tabla: cardio_sessions (sesiones de cardio y caminadora - Fase 4) ---
+  static const String cardioSessions = 'cardio_sessions';
+  static const String cardioId = 'id';
+  static const String cardioType = 'type';
+  static const String cardioDurationMinutes = 'duration_minutes';
+  static const String cardioInclinePercent = 'incline_percent';
+  static const String cardioSpeedKmh = 'speed_kmh';
+  static const String cardioDistanceKm = 'distance_km';
+  static const String cardioSteps = 'steps';
+  static const String cardioEstimatedCalories = 'estimated_calories';
+  static const String cardioNotes = 'notes';
+  static const String cardioCreatedAt = 'created_at';
+
+  static const String createCardioSessionsTable = '''
+    CREATE TABLE IF NOT EXISTS $cardioSessions (
+      $cardioId INTEGER PRIMARY KEY AUTOINCREMENT,
+      $cardioType TEXT NOT NULL,
+      $cardioDurationMinutes INTEGER NOT NULL,
+      $cardioInclinePercent REAL,
+      $cardioSpeedKmh REAL,
+      $cardioDistanceKm REAL,
+      $cardioSteps INTEGER,
+      $cardioEstimatedCalories INTEGER NOT NULL,
+      $cardioNotes TEXT,
+      $cardioCreatedAt TEXT NOT NULL
+    )
+  ''';
+
+  static const String createCardioSessionsCreatedAtIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_cardio_sessions_created_at
+    ON $cardioSessions ($cardioCreatedAt DESC)
   ''';
 }
 
