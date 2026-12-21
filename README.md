@@ -25,6 +25,11 @@ An adaptive AI personal trainer built with **Flutter**. Designed to complete the
 Configured with Android `applicationId`: `com.zonocapensis.formlab`, app label `FormLab`, `version: 1.0.0+1`, and Android `minSdk 26` (Health Connect ready).
 
 ```text
+assets/
+└── icon/
+    ├── app_icon.png                         # 1024x1024 full-bleed FormLab dumbbell icon (#0B0F14 + teal/sky)
+    └── app_icon_foreground.png              # 1024x1024 transparent foreground for Android Adaptive Icons
+
 lib/
 ├── main.dart                                # App entrypoint, theme & locale bootstrap
 ├── app.dart                                 # Root MaterialApp (Material 3 dark/light + EN/ES l10n)
@@ -64,6 +69,14 @@ lib/
     ├── progress/                            # Progress tab: KPIs, CustomPaint volume/1RM charts, PRs & sleep analytics
     └── settings/                            # Settings: Theme, Language (EN/ES), Gemini BYOK, Ecosystem & SQLite status
 ```
+
+## App Icon & Branding
+- **Visual identity:** Minimalist tilted dumbbell matching FormLab's dark technical palette (`#0B0F14` background, `#2DD4BF` teal, and `#38BDF8` sky accents) aligned with the **Macrolab** and **ChefLab** ecosystem.
+- **Source assets (`1024×1024`):** Stored in `assets/icon/app_icon.png` (legacy/full-bleed icon) and `assets/icon/app_icon_foreground.png` (transparent adaptive foreground).
+- **Android Adaptive Icons (`flutter_launcher_icons`):** Configured in `pubspec.yaml` with `adaptive_icon_background: "#0B0F14"`, `adaptive_icon_foreground`, and `min_sdk_android: 26` to generate all `mipmap-*`, `drawable-*`, `mipmap-anydpi-v26/ic_launcher.xml`, and `values/colors.xml` resources without white edges or clipping. To regenerate icons after editing assets:
+  ```bash
+  dart run flutter_launcher_icons
+  ```
 
 ## Localization (EN / ES)
 - Configured with `flutter_localizations`, `intl`, `generate: true` in `pubspec.yaml`, and `l10n.yaml` in the project root.
@@ -117,6 +130,7 @@ Available directly in the **post-workout summary dialog** (`ActiveWorkoutScreen`
 - **`http`**: Lightweight HTTP client for optional Gemini REST API calls (BYOK).
 - **`shared_preferences`**: Local persistence for language preference and optional BYOK Gemini API key.
 - **`sqflite_common_ffi`** *(dev)*: In-memory SQLite unit testing.
+- **`flutter_launcher_icons`** *(dev)*: Generates Android legacy mipmaps and Adaptive Icon resources from `assets/icon/`.
 
 ## Getting Started & Building the Release APK
 Prerequisites: **Flutter SDK** (`>= 3.50`, Dart `^3.14.3`) and **Android SDK** (`minSdk 26`).
@@ -146,5 +160,5 @@ flutter build apk --release
 > **Release signing note:** The default Gradle release configuration uses debug signing for local APK installation and verification. Before publishing to Google Play, configure `key.properties` and `signingConfigs.release` in `android/app/build.gradle.kts` (never commit keystores or API keys to Git).
 
 ## Git Workflow
-- Each phase or feature is developed on its own branch (`fase/01-base-arquitectura` … `fase/08-ecosistema-release`, `feat/i18n-en-es-readme`).
+- Each phase or feature is developed on its own branch (`fase/01-base-arquitectura` … `fase/08-ecosistema-release`, `feat/i18n-en-es-readme`, `chore/rename-chefia-to-cheflab`, `feat/app-icon`).
 - Every feature branch is verified with `flutter analyze`, `flutter test`, and APK compilation before merging into `main`.
