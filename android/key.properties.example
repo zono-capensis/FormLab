@@ -1,0 +1,7 @@
+# Copy this file to android/key.properties and fill in your real release keystore credentials.
+# NEVER commit android/key.properties, *.jks, or *.keystore files to Git.
+# storeFile is resolved relative to android/app/ (or can be an absolute path).
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=../upload-keystore.jks

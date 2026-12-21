@@ -165,13 +165,33 @@ flutter test
 # 5. Build debug APK
 flutter build apk --debug
 
-# 6. Build Android release APK
+# 6. Build Android release APK (sideloading) or App Bundle (Google Play)
 flutter build apk --release
 # Output: build/app/outputs/flutter-apk/app-release.apk
+
+flutter build appbundle --release
+# Output: build/app/outputs/bundle/release/app-release.aab
 ```
 
-> **Release signing note:** The default Gradle release configuration uses debug signing for local APK installation and verification. Before publishing to Google Play, configure `key.properties` and `signingConfigs.release` in `android/app/build.gradle.kts` (never commit keystores or API keys to Git).
+### Android Release Signing (`key.properties`)
+`android/app/build.gradle.kts` automatically loads release signing credentials from `android/key.properties` when present, and safely falls back to `debug` signing for local builds if the file does not exist (never commit `android/key.properties`, `*.jks`, or `*.keystore` to Git).
+
+1. Generate an upload keystore using `keytool`:
+   ```bash
+   keytool -genkey -v -keystore android/upload-keystore.jks \
+     -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+2. Copy the template and fill in your credentials:
+   ```bash
+   cp android/key.properties.example android/key.properties
+   ```
+   Edit `android/key.properties` with your `storePassword`, `keyPassword`, `keyAlias` (e.g. `upload`), and `storeFile` (e.g. `../upload-keystore.jks`, resolved relative to `android/app/`).
+3. Build signed release artifacts:
+   ```bash
+   flutter build appbundle --release
+   flutter build apk --release
+   ```
 
 ## Git Workflow
-- Each phase or feature is developed on its own branch (`fase/01-base-arquitectura` … `fase/08-ecosistema-release`, `feat/i18n-en-es-readme`, `chore/rename-chefia-to-cheflab`, `feat/app-icon`, `test/integration-contracts`).
+- Each phase or feature is developed on its own branch (`fase/01-base-arquitectura` … `fase/08-ecosistema-release`, `feat/i18n-en-es-readme`, `chore/rename-chefia-to-cheflab`, `feat/app-icon`, `test/integration-contracts`, `chore/release-signing-setup`).
 - Every feature branch is verified with `flutter analyze`, `flutter test`, and APK compilation before merging into `main`.
