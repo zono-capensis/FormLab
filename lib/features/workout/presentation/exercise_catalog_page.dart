@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../domain/exercise.dart';
@@ -78,12 +79,13 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Catálogo de ejercicios'),
+        title: Text(l10n.workoutCatalogTitle),
         actions: <Widget>[
           if (!_isLoading)
             Padding(
@@ -106,11 +108,11 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
               onChanged: (_) => _loadExercises(),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Buscar ejercicio por nombre...',
+                hintText: l10n.catalogSearchHint,
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        tooltip: 'Limpiar búsqueda',
+                        tooltip: l10n.catalogClearSearchTooltip,
                         onPressed: () {
                           _searchController.clear();
                           _loadExercises();
@@ -140,10 +142,10 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
             ),
           ),
           _FilterChipRow(
-            label: 'Músculo',
+            label: l10n.catalogFilterMuscle,
             chips: <Widget>[
               FilterChip(
-                label: const Text('Todos'),
+                label: Text(l10n.commonAll),
                 selected: _selectedMuscle == null,
                 onSelected: (_) {
                   if (_selectedMuscle != null) {
@@ -154,7 +156,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
               ),
               for (final muscle in MuscleGroup.values)
                 FilterChip(
-                  label: Text(muscle.label),
+                  label: Text(muscle.localizedLabel(l10n)),
                   selected: _selectedMuscle == muscle,
                   onSelected: (selected) {
                     setState(() {
@@ -167,10 +169,10 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
           ),
           const SizedBox(height: 6),
           _FilterChipRow(
-            label: 'Equipo',
+            label: l10n.catalogFilterEquipment,
             chips: <Widget>[
               FilterChip(
-                label: const Text('Todos'),
+                label: Text(l10n.commonAll),
                 selected: _selectedEquipment == null,
                 onSelected: (_) {
                   if (_selectedEquipment != null) {
@@ -181,7 +183,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
               ),
               for (final equipment in EquipmentType.values)
                 FilterChip(
-                  label: Text(equipment.label),
+                  label: Text(equipment.localizedLabel(l10n)),
                   selected: _selectedEquipment == equipment,
                   onSelected: (selected) {
                     setState(() {
@@ -198,7 +200,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
               child: Row(
                 children: <Widget>[
                   Text(
-                    '${_exercises.length} resultados',
+                    l10n.catalogResultsCount(_exercises.length),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -207,7 +209,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
                   TextButton.icon(
                     onPressed: _clearFilters,
                     icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
-                    label: const Text('Limpiar filtros'),
+                    label: Text(l10n.catalogClearFilters),
                   ),
                 ],
               ),
@@ -287,6 +289,7 @@ class _EmptyCatalogState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -303,13 +306,13 @@ class _EmptyCatalogState extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'No encontramos ejercicios con esos filtros',
+              l10n.catalogEmptyTitle,
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
             Text(
-              'Prueba con otro término de búsqueda o restablece los filtros activos.',
+              l10n.catalogEmptyDesc,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -319,7 +322,7 @@ class _EmptyCatalogState extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onClearFilters,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Mostrar todos'),
+              label: Text(l10n.catalogShowAll),
             ),
           ],
         ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/cardio_repository.dart';
@@ -108,13 +109,14 @@ class _CardioPageState extends State<CardioPage> {
     if (_isSaving) {
       return;
     }
+    final l10n = context.l10n;
     final duration = _parseInt(_durationController.text) ?? 0;
     if (duration <= 0) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Ingresa una duración válida en minutos.'),
+          SnackBar(
+            content: Text(l10n.cardioInvalidDuration),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -170,7 +172,7 @@ class _CardioPageState extends State<CardioPage> {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            'Sesión de ${_selectedType.label} guardada ($calories kcal est.).',
+            l10n.cardioSavedMsg(_selectedType.localizedLabel(l10n), calories),
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -206,13 +208,14 @@ class _CardioPageState extends State<CardioPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cardio y caminadora'),
+        title: Text(l10n.cardioTitle),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -230,7 +233,7 @@ class _CardioPageState extends State<CardioPage> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Registrar sesión de cardio',
+                      l10n.cardioFormHeader,
                       style: theme.textTheme.titleMedium,
                     ),
                   ],
@@ -242,7 +245,7 @@ class _CardioPageState extends State<CardioPage> {
                   children: CardioType.values
                       .map(
                         (type) => ChoiceChip(
-                          label: Text(type.label),
+                          label: Text(type.localizedLabel(l10n)),
                           selected: _selectedType == type,
                           onSelected: (_) {
                             setState(() => _selectedType = type);
@@ -257,9 +260,9 @@ class _CardioPageState extends State<CardioPage> {
                   controller: _durationController,
                   keyboardType: TextInputType.number,
                   onChanged: (_) => _recalculateCalories(),
-                  decoration: const InputDecoration(
-                    labelText: 'Duración (minutos)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.cardioDurationLabel,
+                    border: const OutlineInputBorder(),
                     isDense: true,
                   ),
                 ),
@@ -269,7 +272,7 @@ class _CardioPageState extends State<CardioPage> {
                   children: const <int>[15, 20, 30, 45, 60]
                       .map(
                         (min) => ActionChip(
-                          label: Text('$min min'),
+                          label: Text(l10n.commonMinCount(min)),
                           onPressed: () {
                             _durationController.text = '$min';
                             _recalculateCalories();
@@ -289,9 +292,9 @@ class _CardioPageState extends State<CardioPage> {
                           decimal: true,
                         ),
                         onChanged: (_) => _recalculateCalories(),
-                        decoration: const InputDecoration(
-                          labelText: 'Velocidad (km/h)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.cardioSpeedLabel,
+                          border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                       ),
@@ -304,9 +307,9 @@ class _CardioPageState extends State<CardioPage> {
                           decimal: true,
                         ),
                         onChanged: (_) => _recalculateCalories(),
-                        decoration: const InputDecoration(
-                          labelText: 'Inclinación (%)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.cardioInclineLabel,
+                          border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                       ),
@@ -322,9 +325,9 @@ class _CardioPageState extends State<CardioPage> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
-                          labelText: 'Distancia (km, opc.)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.cardioDistanceLabel,
+                          border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                       ),
@@ -334,9 +337,9 @@ class _CardioPageState extends State<CardioPage> {
                       child: TextField(
                         controller: _stepsController,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Pasos (opc.)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.cardioStepsLabel,
+                          border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                       ),
@@ -357,10 +360,10 @@ class _CardioPageState extends State<CardioPage> {
                           }
                         },
                         decoration: InputDecoration(
-                          labelText: 'Calorías estimadas (kcal)',
+                          labelText: l10n.cardioCaloriesLabel,
                           helperText: _caloriesManuallyEdited
-                              ? 'Editado manualmente'
-                              : 'Estimado automático por fórmula MET',
+                              ? l10n.cardioCaloriesManual
+                              : l10n.cardioCaloriesAuto,
                           border: const OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -370,7 +373,7 @@ class _CardioPageState extends State<CardioPage> {
                       const SizedBox(width: 8),
                       TextButton(
                         onPressed: () => _recalculateCalories(force: true),
-                        child: const Text('Recalcular'),
+                        child: Text(l10n.cardioRecalculate),
                       ),
                     ],
                   ],
@@ -378,10 +381,10 @@ class _CardioPageState extends State<CardioPage> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _notesController,
-                  decoration: const InputDecoration(
-                    labelText: 'Notas (opcional)',
-                    hintText: 'Ej. Zona 2 post-pierna',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.cardioNotesLabel,
+                    hintText: l10n.cardioNotesHint,
+                    border: const OutlineInputBorder(),
                     isDense: true,
                   ),
                 ),
@@ -391,7 +394,7 @@ class _CardioPageState extends State<CardioPage> {
                   child: FilledButton.icon(
                     onPressed: _isSaving ? null : _saveCardio,
                     icon: const Icon(Icons.local_fire_department_outlined),
-                    label: const Text('Guardar sesión de cardio'),
+                    label: Text(l10n.cardioSaveBtn),
                   ),
                 ),
               ],
@@ -399,7 +402,7 @@ class _CardioPageState extends State<CardioPage> {
           ),
           const SizedBox(height: 22),
           SectionHeader(
-            title: 'Sesiones recientes',
+            title: l10n.cardioRecentHeader,
             trailing: _recentSessions.isNotEmpty
                 ? StatusPill(
                     label: '${_recentSessions.length}',
@@ -418,8 +421,7 @@ class _CardioPageState extends State<CardioPage> {
           else if (_recentSessions.isEmpty)
             SectionCard(
               child: Text(
-                'Aún no hay sesiones de cardio registradas. Guarda tu primera '
-                'caminata o sesión de caminadora arriba.',
+                l10n.cardioEmptyHistory,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   height: 1.4,
@@ -464,6 +466,7 @@ class _CardioHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -489,7 +492,7 @@ class _CardioHistoryCard extends StatelessWidget {
                 Row(
                   children: <Widget>[
                     Text(
-                      session.type.label,
+                      session.type.localizedLabel(l10n),
                       style: theme.textTheme.titleSmall,
                     ),
                     const SizedBox(width: 8),
@@ -507,7 +510,7 @@ class _CardioHistoryCard extends StatelessWidget {
                   runSpacing: 6,
                   children: <Widget>[
                     StatusPill(
-                      label: '${session.durationMinutes} min',
+                      label: l10n.commonMinCount(session.durationMinutes),
                       color: colorScheme.primary,
                     ),
                     StatusPill(
@@ -523,7 +526,9 @@ class _CardioHistoryCard extends StatelessWidget {
                     if (session.inclinePercent != null &&
                         session.inclinePercent! > 0)
                       StatusPill(
-                        label: '${session.inclinePercent!.toStringAsFixed(1)}% incl.',
+                        label: l10n.cardioInclineTag(
+                          session.inclinePercent!.toStringAsFixed(1),
+                        ),
                         color: colorScheme.secondary,
                       ),
                     if (session.distanceKm != null)
@@ -533,7 +538,7 @@ class _CardioHistoryCard extends StatelessWidget {
                       ),
                     if (session.steps != null)
                       StatusPill(
-                        label: '${session.steps} pasos',
+                        label: l10n.cardioStepsTag(session.steps!),
                         color: colorScheme.secondary,
                       ),
                   ],
@@ -551,7 +556,7 @@ class _CardioHistoryCard extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Eliminar sesión',
+            tooltip: l10n.cardioDeleteTooltip,
             onPressed: onDelete,
             icon: Icon(
               Icons.delete_outline_rounded,

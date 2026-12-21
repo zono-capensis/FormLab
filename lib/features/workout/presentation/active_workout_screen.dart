@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ai/gemini_coach_service.dart';
 import '../../../core/ecosystem/chefia_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
@@ -75,12 +76,12 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   final List<_ActiveExerciseEntry> _entries = <_ActiveExerciseEntry>[];
   final TextEditingController _notesController = TextEditingController();
 
-  String get _sessionTitle {
+  String _sessionTitle(BuildContext context) {
     final day = widget.routineDay;
     if (day != null) {
       return day.dayName;
     }
-    return 'Entreno libre';
+    return context.l10n.workoutFreeTitle;
   }
 
   int get _completedSetsCount => _entries.fold<int>(
@@ -164,10 +165,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('Descanso completado · ¡Listo para la siguiente serie!'),
+        SnackBar(
+          content: Text(context.l10n.activeWorkoutRestDoneMsg),
           behavior: SnackBarBehavior.floating,
-          duration: Duration(seconds: 3),
+          duration: const Duration(seconds: 3),
         ),
       );
   }
@@ -344,14 +345,15 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       _entries[entryIndex] = replacementEntry;
     });
 
+    final l10n = context.l10n;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(
             result.updateRoutine
-                ? 'Cambiado a ${replacement.name} y actualizado en la rutina.'
-                : 'Cambiado a ${replacement.name} solo para hoy.',
+                ? l10n.activeWorkoutSwappedRoutine(replacement.name)
+                : l10n.activeWorkoutSwappedToday(replacement.name),
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -373,7 +375,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   Future<void> _openAiCoach() {
     return AiCoachSheet.show(
       context,
-      sessionTitle: _sessionTitle,
+      sessionTitle: _sessionTitle(context),
       currentExercises: _currentWorkedExercises,
       catalog: _catalog,
       coachService: _coachService,
@@ -438,23 +440,21 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       Navigator.of(context).pop(false);
       return;
     }
+    final l10n = context.l10n;
     final shouldDiscard = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('¿Salir de la sesión?'),
-          content: const Text(
-            'Tienes series registradas en esta sesión. Si sales ahora sin terminar, '
-            'se perderá el progreso actual.',
-          ),
+          title: Text(l10n.activeWorkoutExitTitle),
+          content: Text(l10n.activeWorkoutExitBody),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Seguir entrenando'),
+              child: Text(l10n.activeWorkoutKeepTraining),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Descartar sesión'),
+              child: Text(l10n.activeWorkoutDiscard),
             ),
           ],
         );
@@ -494,16 +494,15 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Marca al menos una serie como completada antes de terminar.',
-            ),
+          SnackBar(
+            content: Text(context.l10n.activeWorkoutNoSetsWarning),
             behavior: SnackBarBehavior.floating,
           ),
         );
       return;
     }
 
+    final sessionTitle = _sessionTitle(context);
     setState(() => _isSaving = true);
     _restTimer.skip();
     _durationTicker?.cancel();
@@ -524,7 +523,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
 
     final session = WorkoutSession(
       routineId: widget.routine?.id,
-      routineDayName: _sessionTitle,
+      routineDayName: sessionTitle,
       startedAt: _startedAt,
       endedAt: endedAt,
       durationSeconds: durationSeconds,
@@ -546,7 +545,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       barrierDismissible: false,
       builder: (dialogContext) {
         return _WorkoutSummaryDialog(
-          title: _sessionTitle,
+          title: sessionTitle,
           durationFormatted: _formatDuration(durationSeconds),
           totalVolume: totalVolume,
           completedSets: completedSets.length,
@@ -591,6 +590,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -604,7 +604,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'Cerrar sesión',
+            tooltip: l10n.activeWorkoutCloseTooltip,
             onPressed: _confirmExitIfNeeded,
             icon: const Icon(Icons.close_rounded),
           ),
@@ -612,7 +612,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                _sessionTitle,
+                _sessionTitle(context),
                 style: theme.textTheme.titleMedium,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -637,7 +637,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    '$_completedSetsCount series · ${_formatWeight(_currentVolume)} kg',
+                    '${l10n.commonSetsCount(_completedSetsCount)} · ${_formatWeight(_currentVolume)} kg',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       fontFeatures: const <FontFeature>[
@@ -651,7 +651,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
           ),
           actions: <Widget>[
             IconButton(
-              tooltip: 'Preguntar al Coach IA',
+              tooltip: l10n.activeWorkoutAskCoachTooltip,
               onPressed: _openAiCoach,
               icon: const Icon(Icons.auto_awesome_outlined),
             ),
@@ -663,7 +663,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                   minimumSize: const Size(0, 36),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                 ),
-                child: const Text('Terminar'),
+                child: Text(l10n.activeWorkoutFinishBtn),
               ),
             ),
           ],
@@ -684,13 +684,12 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Sesión libre lista para empezar',
+                            l10n.activeWorkoutFreeEmptyTitle,
                             style: theme.textTheme.titleMedium,
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Agrega ejercicios desde el catálogo para registrar series, '
-                            'ver tu historial fantasma y activar el temporizador de descanso.',
+                            l10n.activeWorkoutFreeEmptyDesc,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                               height: 1.4,
@@ -726,21 +725,21 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                         child: OutlinedButton.icon(
                           onPressed: _addExerciseOnTheFly,
                           icon: const Icon(Icons.add_rounded, size: 18),
-                          label: const Text('Agregar ejercicio'),
+                          label: Text(l10n.activeWorkoutAddExerciseBtn),
                         ),
                       ),
                       const SizedBox(width: 10),
                       OutlinedButton.icon(
                         onPressed: _openAiCoach,
                         icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                        label: const Text('Coach IA'),
+                        label: Text(l10n.activeWorkoutCoachBtn),
                       ),
                     ],
                   ),
                   if (_entries.isNotEmpty && _catalog.isNotEmpty) ...<Widget>[
                     const SizedBox(height: 16),
                     ComplementarySuggestionsCard(
-                      title: 'Complementarios para cerrar tu sesión',
+                      title: l10n.activeWorkoutComplementaryTitle,
                       suggestions: widget.adaptationService
                           .suggestComplementaryExercises(
                         workedExercises: _currentWorkedExercises,
@@ -756,7 +755,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                           ..showSnackBar(
                             SnackBar(
                               content: Text(
-                                '${exercise.name} agregado a la sesión.',
+                                l10n.activeWorkoutExerciseAdded(exercise.name),
                               ),
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -769,8 +768,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                     controller: _notesController,
                     maxLines: 2,
                     decoration: InputDecoration(
-                      labelText: 'Notas de la sesión (opcional)',
-                      hintText: 'Sensaciones, energía o ajustes para la próxima',
+                      labelText: l10n.activeWorkoutNotesLabel,
+                      hintText: l10n.activeWorkoutNotesHint,
                       filled: true,
                       fillColor: colorScheme.surfaceContainer,
                       border: OutlineInputBorder(
@@ -805,6 +804,7 @@ class _ActiveExerciseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -827,7 +827,10 @@ class _ActiveExerciseCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Objetivo: ${entry.targetRepsLabel} reps · Descanso ${entry.restSeconds}s',
+                      l10n.activeWorkoutTargetMeta(
+                        entry.targetRepsLabel,
+                        entry.restSeconds,
+                      ),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -842,11 +845,11 @@ class _ActiveExerciseCard extends StatelessWidget {
                   minimumSize: const Size(0, 34),
                 ),
                 icon: const Icon(Icons.swap_horiz_rounded, size: 17),
-                label: const Text('Cambiar'),
+                label: Text(l10n.activeWorkoutSwapBtn),
               ),
               if (onOpenTechnique != null)
                 IconButton(
-                  tooltip: 'Ver postura y técnica',
+                  tooltip: l10n.activeWorkoutTechniqueTooltip,
                   onPressed: onOpenTechnique,
                   icon: Icon(
                     Icons.info_outline_rounded,
@@ -870,7 +873,7 @@ class _ActiveExerciseCard extends StatelessWidget {
               Expanded(
                 flex: 3,
                 child: Text(
-                  'Historial',
+                  l10n.activeWorkoutColHistory,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -879,7 +882,7 @@ class _ActiveExerciseCard extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: Text(
-                  'kg',
+                  l10n.activeWorkoutColWeight,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
@@ -890,7 +893,7 @@ class _ActiveExerciseCard extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: Text(
-                  'Reps',
+                  l10n.activeWorkoutColReps,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
@@ -917,7 +920,7 @@ class _ActiveExerciseCard extends StatelessWidget {
               TextButton.icon(
                 onPressed: onAddSet,
                 icon: const Icon(Icons.add_rounded, size: 17),
-                label: const Text('Añadir serie'),
+                label: Text(l10n.activeWorkoutAddSetBtn),
               ),
             ],
           ),
@@ -942,18 +945,19 @@ class _SetInputRow extends StatelessWidget {
   final VoidCallback onToggleComplete;
   final VoidCallback onDelete;
 
-  String _formatGhost(WorkoutSet? ghost) {
+  String _formatGhost(BuildContext context, WorkoutSet? ghost) {
     if (ghost == null) {
       return '--';
     }
     final weight = ghost.weightKg == ghost.weightKg.roundToDouble()
         ? ghost.weightKg.toInt().toString()
         : ghost.weightKg.toStringAsFixed(1);
-    return 'Últ: $weight kg × ${ghost.reps}';
+    return context.l10n.activeWorkoutGhostPrefix(weight, ghost.reps);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -986,7 +990,7 @@ class _SetInputRow extends StatelessWidget {
           Expanded(
             flex: 3,
             child: Text(
-              _formatGhost(row.ghostSet),
+              _formatGhost(context, row.ghostSet),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
@@ -1062,7 +1066,9 @@ class _SetInputRow extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           IconButton(
-            tooltip: row.isCompleted ? 'Desmarcar serie' : 'Completar serie',
+            tooltip: row.isCompleted
+                ? l10n.activeWorkoutUncheckSetTooltip
+                : l10n.activeWorkoutCompleteSetTooltip,
             onPressed: onToggleComplete,
             style: IconButton.styleFrom(
               backgroundColor: row.isCompleted
@@ -1114,6 +1120,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -1126,7 +1133,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
             color: colors.readinessGreen,
           ),
           const SizedBox(width: 10),
-          const Expanded(child: Text('¡Entrenamiento guardado!')),
+          Expanded(child: Text(l10n.activeWorkoutSummaryTitle)),
         ],
       ),
       content: Column(
@@ -1144,14 +1151,14 @@ class _WorkoutSummaryDialog extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _SummaryMetric(
-                  label: 'Duración',
+                  label: l10n.activeWorkoutSummaryDuration,
                   value: durationFormatted,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _SummaryMetric(
-                  label: 'Series',
+                  label: l10n.activeWorkoutSummarySets,
                   value: '$completedSets',
                 ),
               ),
@@ -1162,7 +1169,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _SummaryMetric(
-                  label: 'Volumen',
+                  label: l10n.activeWorkoutSummaryVolume,
                   value:
                       '${_ActiveWorkoutScreenState._formatWeight(totalVolume)} kg',
                 ),
@@ -1170,7 +1177,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _SummaryMetric(
-                  label: 'Calorías est.',
+                  label: l10n.activeWorkoutSummaryCalories,
                   value: '$estimatedCalories kcal',
                 ),
               ),
@@ -1182,7 +1189,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onOpenChefIa,
               icon: const Icon(Icons.restaurant_menu_outlined, size: 18),
-              label: const Text('Buscar comida post-entreno en ChefIA'),
+              label: Text(l10n.settingsChefIaBtn),
             ),
           ),
         ],
@@ -1192,7 +1199,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
           width: double.infinity,
           child: FilledButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Continuar'),
+            child: Text(l10n.commonContinue),
           ),
         ),
       ],

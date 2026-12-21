@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/mobility_repository.dart';
@@ -180,6 +181,7 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
       return;
     }
 
+    final l10n = context.l10n;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -193,17 +195,20 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
                 color: colors.readinessGreen,
               ),
               const SizedBox(width: 10),
-              const Expanded(child: Text('¡Pausa completada!')),
+              Expanded(child: Text(l10n.mobilityPlayerDoneTitle)),
             ],
           ),
           content: Text(
-            'Completaste "${widget.routine.name}" (${_steps.length} pasos · '
-            '${_formatTime(loggedSeconds)}). Registro guardado en tu historial local.',
+            l10n.mobilityPlayerDoneBody(
+              widget.routine.name,
+              _steps.length,
+              _formatTime(loggedSeconds),
+            ),
           ),
           actions: <Widget>[
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Continuar'),
+              child: Text(l10n.commonContinue),
             ),
           ],
         );
@@ -224,6 +229,7 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -231,8 +237,8 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
     if (_steps.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(widget.routine.name)),
-        body: const Center(
-          child: Text('Esta micro-rutina no tiene pasos configurados.'),
+        body: Center(
+          child: Text(l10n.mobilityPlayerNoSteps),
         ),
       );
     }
@@ -298,7 +304,9 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              _isPaused ? 'En pausa' : 'En curso',
+                              _isPaused
+                                  ? l10n.mobilityPlayerPaused
+                                  : l10n.mobilityPlayerRunning,
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: _isPaused
                                     ? colors.readinessYellow
@@ -318,8 +326,8 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: StatusPill(
                         label: _isSecondSide
-                            ? 'Lado derecho · segunda mitad'
-                            : 'Lado izquierdo · cambia a mitad del tiempo',
+                            ? l10n.mobilityPlayerRightSide
+                            : l10n.mobilityPlayerLeftSide,
                         color: colors.mobilityAccent,
                         icon: Icons.swap_horiz_rounded,
                       ),
@@ -357,7 +365,7 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Siguiente: ${nextStep.title}',
+                            l10n.mobilityPlayerNextLabel(nextStep.title),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -394,7 +402,7 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
                   OutlinedButton.icon(
                     onPressed: _currentStepIndex > 0 ? _previousStep : null,
                     icon: const Icon(Icons.skip_previous_rounded, size: 18),
-                    label: const Text('Anterior'),
+                    label: Text(l10n.mobilityPlayerPrev),
                   ),
                   FilledButton.icon(
                     onPressed: _togglePause,
@@ -403,7 +411,11 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
                           ? Icons.play_arrow_rounded
                           : Icons.pause_rounded,
                     ),
-                    label: Text(_isPaused ? 'Reanudar' : 'Pausa'),
+                    label: Text(
+                      _isPaused
+                          ? l10n.mobilityPlayerResume
+                          : l10n.mobilityPlayerPause,
+                    ),
                   ),
                   OutlinedButton(
                     onPressed: _addFifteenSeconds,
@@ -414,8 +426,8 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
                   ),
                   IconButton.filledTonal(
                     tooltip: _currentStepIndex == _steps.length - 1
-                        ? 'Finalizar'
-                        : 'Siguiente',
+                        ? l10n.mobilityPlayerFinishTooltip
+                        : l10n.mobilityPlayerNextTooltip,
                     onPressed: _nextStep,
                     icon: Icon(
                       _currentStepIndex == _steps.length - 1

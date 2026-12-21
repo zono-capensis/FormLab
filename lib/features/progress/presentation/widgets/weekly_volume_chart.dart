@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/progress_analytics.dart';
 
@@ -28,6 +29,7 @@ class WeeklyVolumeChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -49,13 +51,15 @@ class WeeklyVolumeChartCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Volumen semanal',
+                  l10n.progressWeeklyVolumeTitle,
                   style: theme.textTheme.titleMedium,
                 ),
               ),
               StatusPill(
                 label: peak != null
-                    ? 'Pico ${formatCompactVolume(peak.volumeKg)} kg'
+                    ? l10n.progressWeeklyVolumePeak(
+                        formatCompactVolume(peak.volumeKg),
+                      )
                     : rangeLabel,
                 color: colorScheme.primary,
               ),
@@ -63,7 +67,7 @@ class WeeklyVolumeChartCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Suma semanal de peso × repeticiones en sesiones completadas.',
+            l10n.progressWeeklyVolumeSubtitle,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -72,8 +76,7 @@ class WeeklyVolumeChartCard extends StatelessWidget {
           if (points.isEmpty)
             _ChartEmptyBox(
               icon: Icons.bar_chart_outlined,
-              message:
-                  'Registra tu primera sesión de fuerza para ver tu tendencia de volumen semanal.',
+              message: l10n.progressWeeklyVolumeEmpty,
             )
           else
             SizedBox(

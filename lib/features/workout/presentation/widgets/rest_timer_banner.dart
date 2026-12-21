@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../domain/rest_timer_controller.dart';
 
 /// Banner persistente inferior para el temporizador de descanso activo.
@@ -26,6 +27,7 @@ class RestTimerBanner extends StatelessWidget {
         if (!controller.isRunning) {
           return const SizedBox.shrink();
         }
+        final l10n = context.l10n;
         final theme = Theme.of(context);
         final colorScheme = theme.colorScheme;
 
@@ -97,7 +99,7 @@ class RestTimerBanner extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Text(
-                              'Descanso activo',
+                              l10n.restTimerActive,
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: colorScheme.primary,
                               ),
@@ -130,7 +132,7 @@ class RestTimerBanner extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           minimumSize: const Size(0, 34),
                         ),
-                        child: const Text('Omitir'),
+                        child: Text(l10n.restTimerSkip),
                       ),
                     ],
                   ),

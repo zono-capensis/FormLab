@@ -1,68 +1,81 @@
 # FormLab 🏋️‍♂️🧠
 
-Entrenador personal adaptativo con IA en **Flutter**. Diseñado para cerrar el ecosistema de salud junto a **Macrolab** (nutrición y macros) y **ChefIA** (recetas altas en proteína).
+An adaptive AI personal trainer built with **Flutter**. Designed to complete the personal health ecosystem alongside **Macrolab** (nutrition & macro tracking) and **ChefIA** (high-protein recipes).
 
-## Características implementadas
-- **Motor de rutinas adaptativas:** Generador offline inteligente (2–5 días), constructor manual con reordenamiento, sugerencias de complementarios y reemplazo dinámico en vivo por equipo, fatiga o cuidado articular.
-- **Guías visuales de técnica:** Catálogo de 30 ejercicios esenciales en español con zona preparada para GIF/WebP, *cues* posturales numerados, error común a evitar y video bajo demanda.
-- **Sesión activa y cardio:** Historial fantasma (`Últ: X kg × Y`), temporizador de descanso resiliente por timestamp en segundo plano y módulo de caminadora/cardio con estimación MET/ACSM.
-- **Readiness y movilidad:** Check-in diario de 10 segundos, semáforo de recuperación 0–100 y 5 micro-rutinas posturales guiadas paso a paso para sesiones largas frente al PC.
-- **Progreso y analíticas:** Volumen semanal (`CustomPaint`), distribución muscular, progresión por ejercicio con **1RM estimado (Epley)**, PRs automáticos y correlación sueño/readiness vs. volumen.
-- **Ecosistema conectado:** Exportación diaria en JSON estructurado hacia **Macrolab**, adaptador preparado para **Health Connect** (`minSdk 26`) y sugerencias post-entreno vía Deep Link a **ChefIA**.
+## Key Features
+- **Adaptive Routine Engine:** Smart offline workout generator (2–5 days), manual routine builder with drag-and-drop reordering, complementary exercise suggestions, and live in-session exercise swaps by equipment, fatigue, or joint-friendly tags.
+- **Visual Technique Guides:** Built-in catalog of 30 essential exercises with a GIF/WebP-ready visual stage, numbered posture cues, common mistakes to avoid, and on-demand technique video links.
+- **Active Workout Session & Cardio:** Ghost history (`Last: X kg × Y`), timestamp-resilient background rest timer, and a treadmill/cardio tracker with editable MET/ACSM calorie estimation.
+- **Daily Readiness & Postural Mobility:** 10-second morning check-in, 0–100 recovery traffic light, and 5 guided postural micro-routines tailored for long desk/PC sessions.
+- **Progress & Cross-Analytics:** Weekly volume bar charts (`CustomPaint`), muscle group distribution, per-exercise progression with **estimated 1RM (Epley formula)**, automatic PR tracking, and sleep/readiness vs. volume correlation.
+- **Connected Ecosystem:** Structured daily JSON export for **Macrolab**, **Health Connect** readiness adapter (`minSdk 26`), and post-workout Deep Links to **ChefIA** with fallback prompt copying.
+- **Bilingual Support (EN / ES):** Full English and Spanish localization (`flutter_localizations` + `intl`) with an instant **System / Español / English** selector in Settings persisted locally.
 
-## Hoja de ruta (8 Fases)
-- [x] **Fase 1:** Base, arquitectura Flutter (4 pestañas) y almacenamiento local.
-- [x] **Fase 2:** Catálogo de ejercicios, etiquetas y panel visual de postura.
-- [x] **Fase 3:** Motor de rutinas (constructor manual y generador offline).
-- [x] **Fase 4:** Sesión activa, temporizador en segundo plano y cardio.
-- [x] **Fase 5:** Adaptación inteligente, reemplazo en vivo e integración IA (Gemini).
-- [x] **Fase 6:** Sueño, *readiness* diario y micro-rutinas de movilidad.
-- [x] **Fase 7:** Progreso, sobrecarga progresiva y analíticas cruzadas.
-- [x] **Fase 8:** Integración con Macrolab/ChefIA y build de release APK.
+## Roadmap (8 Phases)
+- [x] **Phase 1:** Foundation, Flutter feature-first architecture (4 tabs), Material 3 theme, and local SQLite database.
+- [x] **Phase 2:** Exercise catalog, metadata tags, and visual posture guide bottom sheet.
+- [x] **Phase 3:** Routine engine (manual routine builder and 100% offline workout generator).
+- [x] **Phase 4:** Active workout session, ghost history, background-resilient rest timer, and cardio module.
+- [x] **Phase 5:** Dynamic offline exercise swap, complementary suggestions, and optional Gemini AI Coach (BYOK).
+- [x] **Phase 6:** Sleep tracking, daily readiness traffic light, and guided postural mobility micro-routines.
+- [x] **Phase 7:** Progress charts, weekly volume, Epley 1RM/PR tracking, and sleep vs. performance analytics.
+- [x] **Phase 8:** Ecosystem integration with Macrolab & ChefIA and Android release APK build.
 
-## Arquitectura y estructura de carpetas (Feature-First)
-Proyecto Flutter configurado con `applicationId`: `com.zonocapensis.formlab`, nombre visible `FormLab`, `version: 1.0.0+1` y Android `minSdk 26`.
+## Project Architecture (Feature-First)
+Configured with Android `applicationId`: `com.zonocapensis.formlab`, app label `FormLab`, `version: 1.0.0+1`, and Android `minSdk 26` (Health Connect ready).
 
 ```text
 lib/
-├── main.dart                                # Punto de entrada e inicialización de tema y BD local
-├── app.dart                                 # Widget raíz MaterialApp (Material 3 oscuro/claro)
+├── main.dart                                # App entrypoint, theme & locale bootstrap
+├── app.dart                                 # Root MaterialApp (Material 3 dark/light + EN/ES l10n)
+├── l10n/
+│   ├── app_en.arb                           # English localization catalog (template)
+│   ├── app_es.arb                           # Spanish localization catalog
+│   └── app_localizations*.dart              # Generated Flutter AppLocalizations delegates
 ├── core/
 │   ├── ai/
-│   │   ├── ai_settings_repository.dart      # Persistencia local de Gemini API Key (BYOK)
-│   │   └── gemini_coach_service.dart        # Cliente REST HTTP ligero de Gemini con fallback offline total
+│   │   ├── ai_settings_repository.dart      # Local BYOK Gemini API key storage
+│   │   └── gemini_coach_service.dart        # Lightweight Gemini REST HTTP client with offline fallback
 │   ├── database/
-│   │   ├── app_database.dart                # Capa SQLite offline-first (v5, migraciones y seeds automáticos)
-│   │   ├── database_tables.dart             # Esquema v5: preferencias, check-ins, ejercicios, rutinas, sesiones, cardio y movilidad
+│   │   ├── app_database.dart                # Offline-first SQLite layer (v5, migrations & auto-seeds)
+│   │   ├── database_tables.dart             # Schema v5: preferences, check-ins, exercises, routines, sessions, cardio & mobility
 │   │   └── models/
-│   │       └── daily_checkin.dart           # Modelo DailyCheckin y enum ReadinessLevel
+│   │       └── daily_checkin.dart           # DailyCheckin model & ReadinessLevel enum
 │   ├── ecosystem/
-│   │   ├── ecosystem_sync_service.dart      # Exportador JSON para Macrolab, Deep Links a ChefIA y pref. Health Connect
-│   │   ├── health_connect_adapter.dart      # Interfaz/adaptador preparado para Health Connect (minSdk 26)
-│   │   └── chefia_launcher_helper.dart      # Lanzador Deep Link con SnackBar y copia de prompt de respaldo
+│   │   ├── ecosystem_sync_service.dart      # Macrolab JSON exporter, ChefIA Deep Links & Health Connect pref
+│   │   ├── health_connect_adapter.dart      # Health Connect adapter interface (minSdk 26 ready)
+│   │   └── chefia_launcher_helper.dart      # Deep Link launcher with fallback prompt SnackBar
+│   ├── l10n/
+│   │   ├── locale_controller.dart           # Reactive locale state persisted via shared_preferences
+│   │   └── l10n_extensions.dart             # BuildContext.l10n & localized domain enum labels
 │   ├── router/
-│   │   ├── app_routes.dart                  # Rutas principales (/, /settings, /workout/*, /mobility/player)
-│   │   └── main_shell.dart                  # Scaffold principal con AppBar, IndexedStack y NavigationBar
+│   │   ├── app_routes.dart                  # Central routes (/, /settings, /workout/*, /mobility/player)
+│   │   └── main_shell.dart                  # Root Scaffold with AppBar, IndexedStack & 4-tab NavigationBar
 │   ├── theme/
-│   │   ├── app_colors.dart                  # Paleta técnica/deportiva y colores semánticos de readiness
-│   │   ├── app_theme.dart                   # Temas Material 3 claro y oscuro
-│   │   └── theme_controller.dart            # Persistencia del tema en user_preferences
+│   │   ├── app_colors.dart                  # Clean technical/athletic palette & semantic readiness colors
+│   │   ├── app_theme.dart                   # Material 3 dark & light themes
+│   │   └── theme_controller.dart            # Persistent theme controller backed by SQLite
 │   └── widgets/
-│       └── section_card.dart                # Componentes base reutilizables (SectionCard, StatusPill, etc.)
+│       └── section_card.dart                # Shared technical UI cards & status pills
 └── features/
-    ├── today/                               # Pestaña Hoy: Readiness, Check-in, accesos rápidos y ChefIA
-    ├── workout/                             # Pestaña Entreno: Sesiones activas, Cardio, Rutinas, Adaptación y Catálogo
-    ├── mobility/                            # Pestaña Movilidad: 5 micro-rutinas posturales guiadas y recordatorio
-    ├── progress/                            # Pestaña Progreso: KPIs, gráficas CustomPaint (volumen/1RM), PRs y sueño
-    └── settings/                            # Ajustes: Tema, Gemini BYOK, Recordatorio, Ecosistema y SQLite
+    ├── today/                               # Today tab: Readiness traffic light, 10s check-in, daily shortcuts & ChefIA
+    ├── workout/                             # Workout tab: Active session, cardio, routines, swap, AI Coach & catalog
+    ├── mobility/                            # Mobility tab: 5 guided postural micro-routines & daily reminder
+    ├── progress/                            # Progress tab: KPIs, CustomPaint volume/1RM charts, PRs & sleep analytics
+    └── settings/                            # Settings: Theme, Language (EN/ES), Gemini BYOK, Ecosystem & SQLite status
 ```
 
-## Integración del Ecosistema (Macrolab + ChefIA — Fase 8)
+## Localization (EN / ES)
+- Configured with `flutter_localizations`, `intl`, `generate: true` in `pubspec.yaml`, and `l10n.yaml` in the project root.
+- **Supported locales:** `en` (English) and `es` (Español).
+- **Live language switching:** Open **Settings → Language** and choose **System**, **Español**, or **English**. The selection is saved via `shared_preferences` and applied immediately across the entire app without restarting.
 
-### 1. Exportación hacia Macrolab (JSON + Health Connect)
-Desde **Ajustes → Ecosistema (Macrolab & ChefIA)** se puede activar la preparación de **Health Connect** (adaptador `HealthConnectAdapter` listo sobre `minSdk 26` sin forzar permisos nativos prematuros) y exportar el resumen del día con el botón **Exportar resumen de hoy (JSON)** (copiable al portapapeles).
+## Connected Ecosystem (Macrolab + ChefIA)
 
-Esquema JSON exportado (`MacrolabDailyExport`):
+### 1. Exporting Daily Data to Macrolab (JSON + Health Connect Readiness)
+From **Settings → Ecosystem (Macrolab & ChefIA)**, you can toggle the **Health Connect readiness** preference (`HealthConnectAdapter` interface ready on `minSdk 26` without forcing premature native permissions) and export today's training summary as structured JSON with **Export today's summary (JSON)**.
+
+Exported JSON schema (`MacrolabDailyExport`):
 ```json
 {
   "source": "formlab",
@@ -75,61 +88,63 @@ Esquema JSON exportado (`MacrolabDailyExport`):
   "readinessScore": 88
 }
 ```
-Valores de `tipoEntreno`: `fuerza`, `cardio`, `fuerza_y_cardio`, `movilidad` o `descanso`.
+Possible `tipoEntreno` values: `fuerza`, `cardio`, `fuerza_y_cardio`, `movilidad`, or `descanso`.
 
-### 2. Deep Link post-entreno hacia ChefIA
-Disponible desde el **resumen final al terminar un entrenamiento** (`ActiveWorkoutScreen`), desde la tarjeta rápida en la pestaña **Hoy** y desde **Ajustes**:
+### 2. Post-Workout Deep Link to ChefIA
+Available directly in the **post-workout summary dialog** (`ActiveWorkoutScreen`), in the **Today** tab quick card, and in **Settings**:
 
-- **Esquema de Deep Link:**
+- **Deep Link scheme:**
   ```text
   chefia://recipes?filter=high_protein&post_workout=true&kcal_burned=350&workout_type=fuerza
   ```
-- **Visibilidad en Android (`AndroidManifest.xml`):** Declarados los `<queries>` para `chefia://`, `macrolab://` y `https://`.
-- **Respaldo sin ChefIA instalado:** Si el sistema no resuelve el esquema `chefia://`, se muestra un `SnackBar` con el botón **Copiar prompt** que copia al portapapeles:
-  > `Receta alta en proteína para post-entreno (~350 kcal quemadas)`
+- **Android package visibility (`AndroidManifest.xml`):** `<queries>` entries are declared for `chefia://`, `macrolab://`, and `https://`.
+- **Graceful fallback:** If ChefIA is not installed on the device, FormLab displays a clean `SnackBar` with a **Copy prompt** action that copies a tailored prompt to the clipboard:
+  > `High-protein post-workout recipe (~350 kcal burned)` *(localized to the active language)*
 
-## Resumen de fases técnicas (2–7)
-- **Fase 2 (Catálogo):** Tabla `exercises` (30 ejercicios en español), filtros `FilterChip` y `ExerciseDetailSheet`.
-- **Fase 3 (Rutinas):** Tablas `routines` y `routine_exercises`, `RoutineGeneratorService` (2–5 días) y `RoutineBuilderPage`.
-- **Fase 4 (Sesión y cardio):** Tablas `workout_sessions`, `workout_sets` y `cardio_sessions`, historial fantasma, `RestTimerController` basado en timestamp exacto y `CardioCalorieEstimator` (MET/ACSM).
-- **Fase 5 (Adaptación e IA):** `ExerciseAdaptationService` (reemplazo offline y complementarios) y `GeminiCoachService` (REST HTTP BYOK con fallback offline total).
-- **Fase 6 (Readiness y movilidad):** Esquema v5 (`daily_checkins` extendido + tablas `mobility_*`), `ReadinessCalculatorService` (0–100), 5 micro-rutinas posturales y `MobilityPlayerScreen`.
-- **Fase 7 (Analíticas):** `ProgressAnalyticsService` (volumen semanal, distribución muscular, 1RM Epley `peso × (1 + reps / 30)`, PRs automáticos, racha y correlación sueño/readiness vs. volumen) con gráficas nativas `CustomPaint`.
+## Core Technical Modules
+- **Exercise Catalog & Technique:** SQLite table `exercises` (30 pre-seeded exercises), search & `FilterChip` filtering, and the draggable `ExerciseDetailSheet`.
+- **Offline Routine Engine:** SQLite tables `routines` and `routine_exercises`, pure-Dart `RoutineGeneratorService` (Full Body for 2–3 days, Upper/Lower for 4 days, PPL + Upper/Lower for 5 days), and `RoutineBuilderPage`.
+- **Active Workout & Cardio:** SQLite tables `workout_sessions`, `workout_sets`, and `cardio_sessions`; ghost values (`getLastCompletedSetsForExercise`); timestamp-based `RestTimerController` synced on `AppLifecycleState.resumed`; and MET/ACSM `CardioCalorieEstimator`.
+- **Dynamic Adaptation & Optional Gemini AI:** Pure offline `ExerciseAdaptationService` (live swap for unavailable equipment, lower fatigue, or joint-friendly tags + complementary finishers) paired with `GeminiCoachService` (lightweight REST HTTP with BYOK key in Settings and 100% offline fallback).
+- **Readiness & Postural Mobility:** Weighted 0–100 `ReadinessCalculatorService` (🟢 75–100 Push, 🟡 50–74 Maintain, 🔴 <50 Deload/Recovery), 5 seeded mobility micro-routines (`mobility_seed.dart`), and `MobilityPlayerScreen` with `sideAware` midpoint cues.
+- **Progress & Cross-Analytics:** Pure-Dart `ProgressAnalyticsService` computing weekly volume, muscle distribution, **Epley 1RM (`weight × (1 + reps / 30)`)**, automatic PRs, activity streaks, and sleep/readiness vs. volume correlation using native `CustomPaint` charts.
 
-## Paquetes utilizados
-- **`material_ui`**: Interfaz Material 3 (Flutter 3.50+).
-- **`sqflite`**: Base de datos SQLite local (*offline-first*, esquema v5).
-- **`path`**: Construcción segura de rutas locales para SQLite.
-- **`url_launcher`**: Deep Links hacia `chefia://` y apertura bajo demanda de videos de técnica (`https://`).
-- **`http`**: Cliente HTTP ligero para llamadas REST opcionales a Gemini API (BYOK).
-- **`shared_preferences`**: Almacenamiento local de la API Key personal de Gemini.
-- **`sqflite_common_ffi`** *(dev)*: Pruebas unitarias en memoria sobre SQLite.
+## Dependencies
+- **`flutter_localizations`** & **`intl`**: Official Flutter i18n and localization code generation (EN / ES).
+- **`material_ui`**: Material 3 UI components (Flutter 3.50+).
+- **`sqflite`** & **`path`**: Local offline-first SQLite storage (schema v5).
+- **`url_launcher`**: Deep Links to `chefia://` and on-demand external technique video links (`https://`).
+- **`http`**: Lightweight HTTP client for optional Gemini REST API calls (BYOK).
+- **`shared_preferences`**: Local persistence for language preference and optional BYOK Gemini API key.
+- **`sqflite_common_ffi`** *(dev)*: In-memory SQLite unit testing.
 
-## Cómo ejecutar y compilar el Release APK
-Requisitos: **Flutter SDK** (`>= 3.50`, Dart `^3.14.3`) y **Android SDK** (`minSdk 26`).
+## Getting Started & Building the Release APK
+Prerequisites: **Flutter SDK** (`>= 3.50`, Dart `^3.14.3`) and **Android SDK** (`minSdk 26`).
 
 ```bash
-# 1. Instalar dependencias
+# 1. Install dependencies
 flutter pub get
 
-# 2. Ejecutar en dispositivo o emulador Android
+# 2. Generate localization delegates (EN / ES)
+flutter gen-l10n
+
+# 3. Run on an Android device or emulator
 flutter run
 
-# 3. Análisis estático y suite completa de pruebas
+# 4. Run static analysis and test suite
 flutter analyze
 flutter test
 
-# 4. Compilar APK de depuración
+# 5. Build debug APK
 flutter build apk --debug
 
-# 5. Compilar Release APK listo para instalación en Android
+# 6. Build Android release APK
 flutter build apk --release
-# Salida: build/app/outputs/flutter-apk/app-release.apk
+# Output: build/app/outputs/flutter-apk/app-release.apk
 ```
 
-> **Nota de firma para distribución en Play Store:** El build release actual usa la firma de depuración configurada por defecto para pruebas locales directas del APK. Para publicación en Google Play, agrega tu `key.properties` y `signingConfigs.release` en `android/app/build.gradle.kts` (sin versionar el keystore en Git).
+> **Release signing note:** The default Gradle release configuration uses debug signing for local APK installation and verification. Before publishing to Google Play, configure `key.properties` and `signingConfigs.release` in `android/app/build.gradle.kts` (never commit keystores or API keys to Git).
 
-## Flujo de trabajo Git
-- Cada fase se desarrolla en una rama propia (`fase/01-base-arquitectura` … `fase/08-ecosistema-release`).
-- Cada commit incluye actualización del `README.md`.
-- Al finalizar y probar la fase, se hace merge a `main`.
+## Git Workflow
+- Each phase or feature is developed on its own branch (`fase/01-base-arquitectura` … `fase/08-ecosistema-release`, `feat/i18n-en-es-readme`).
+- Every feature branch is verified with `flutter analyze`, `flutter test`, and APK compilation before merging into `main`.

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/mobility_repository.dart';
@@ -120,6 +121,7 @@ class _MobilityPageState extends State<MobilityPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -135,7 +137,7 @@ class _MobilityPageState extends State<MobilityPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'MOVILIDAD POSTURAL',
+                    l10n.mobilityEyebrow,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colors.mobilityAccent,
                       letterSpacing: 1.2,
@@ -144,14 +146,14 @@ class _MobilityPageState extends State<MobilityPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Micro-rutinas guiadas (5–8 min)',
+                    l10n.mobilityHeadline,
                     style: theme.textTheme.headlineSmall,
                   ),
                 ],
               ),
             ),
             StatusPill(
-              label: '$_logsLastSevenDays esta sem.',
+              label: l10n.mobilityWeeklyBadge(_logsLastSevenDays),
               color: colors.mobilityAccent,
               icon: Icons.check_circle_outline_rounded,
             ),
@@ -176,13 +178,17 @@ class _MobilityPageState extends State<MobilityPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Recordatorio diario de pausa',
+                        l10n.mobilityReminderCardTitle,
                         style: theme.textTheme.titleSmall,
                       ),
                       Text(
                         _reminder.enabled
-                            ? 'Programado a las ${_reminder.formattedTime} (toca para cambiar)'
-                            : 'Opcional · toca para elegir hora (${_reminder.formattedTime})',
+                            ? l10n.mobilityReminderScheduled(
+                                _reminder.formattedTime,
+                              )
+                            : l10n.mobilityReminderOptional(
+                                _reminder.formattedTime,
+                              ),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -205,14 +211,14 @@ class _MobilityPageState extends State<MobilityPage> {
             scrollDirection: Axis.horizontal,
             children: <Widget>[
               FilterChip(
-                label: const Text('Todas'),
+                label: Text(l10n.commonAllFem),
                 selected: _selectedCategory == null,
                 onSelected: (_) => _selectCategory(null),
               ),
               for (final category in MobilityCategory.values) ...<Widget>[
                 const SizedBox(width: 8),
                 FilterChip(
-                  label: Text(category.label),
+                  label: Text(category.localizedLabel(l10n)),
                   selected: _selectedCategory == category,
                   onSelected: (selected) =>
                       _selectCategory(selected ? category : null),
@@ -232,7 +238,7 @@ class _MobilityPageState extends State<MobilityPage> {
         else if (_routines.isEmpty)
           SectionCard(
             child: Text(
-              'No hay micro-rutinas en esta categoría todavía.',
+              l10n.mobilityEmptyCategory,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -268,6 +274,7 @@ class _MobilityRoutineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -299,16 +306,16 @@ class _MobilityRoutineCard extends StatelessWidget {
                       runSpacing: 6,
                       children: <Widget>[
                         StatusPill(
-                          label: routine.category.label,
+                          label: routine.category.localizedLabel(l10n),
                           color: accentColor,
                         ),
                         StatusPill(
-                          label: '${routine.estimatedMinutes} min',
+                          label: l10n.commonMinCount(routine.estimatedMinutes),
                           color: colorScheme.primary,
                           icon: Icons.schedule_rounded,
                         ),
                         StatusPill(
-                          label: '${routine.steps.length} pasos',
+                          label: l10n.commonStepsCount(routine.steps.length),
                           color: colorScheme.secondary,
                         ),
                       ],
@@ -332,7 +339,7 @@ class _MobilityRoutineCard extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onStart,
               icon: const Icon(Icons.play_arrow_rounded, size: 18),
-              label: const Text('Iniciar sesión guiada'),
+              label: Text(l10n.mobilityStartGuidedBtn),
             ),
           ),
         ],

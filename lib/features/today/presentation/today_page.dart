@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/models/daily_checkin.dart';
 import '../../../core/ecosystem/chefia_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../mobility/data/mobility_repository.dart';
@@ -85,14 +86,6 @@ class _TodayPageState extends State<TodayPage> {
       }
       _todayBurnedCalories = todayExport.caloriasEstimadas;
     });
-  }
-
-  Future<void> _openChefIaPostWorkout() async {
-    await launchChefIaWithFeedback(
-      context,
-      service: _ecosystemService,
-      caloriesBurned: _todayBurnedCalories > 0 ? _todayBurnedCalories : 350,
-    );
   }
 
   Future<void> _openCheckinSheet() async {
@@ -199,8 +192,17 @@ class _TodayPageState extends State<TodayPage> {
     );
   }
 
+  Future<void> _openChefIaPostWorkout() async {
+    await launchChefIaWithFeedback(
+      context,
+      service: _ecosystemService,
+      caloriesBurned: _todayBurnedCalories > 0 ? _todayBurnedCalories : 350,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -226,7 +228,7 @@ class _TodayPageState extends State<TodayPage> {
           onStartCheckin: _openCheckinSheet,
         ),
         const SizedBox(height: 20),
-        const SectionHeader(title: 'Accesos rápidos de hoy'),
+        SectionHeader(title: l10n.todayQuickActionsHeader),
         const SizedBox(height: 10),
         SectionCard(
           borderColor: (isLowReadiness
@@ -265,10 +267,10 @@ class _TodayPageState extends State<TodayPage> {
                       children: <Widget>[
                         Text(
                           isLowReadiness
-                              ? 'Cardio suave recomendado'
+                              ? l10n.todayCardioRecommendedTitle
                               : routine != null
                                   ? '${routine.name} · ${suggestedDay?.dayName ?? ''}'
-                                  : 'Configura tu rutina de entrenamiento',
+                                  : l10n.todayConfigureRoutineTitle,
                           style: theme.textTheme.titleSmall,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -276,10 +278,13 @@ class _TodayPageState extends State<TodayPage> {
                         const SizedBox(height: 2),
                         Text(
                           isLowReadiness
-                              ? 'Readiness bajo: prioriza caminadora Zona 2 y recuperación.'
+                              ? l10n.todayCardioRecommendedDesc
                               : routine != null
-                                  ? '${suggestedDay?.exercises.length ?? 0} ejercicios · ~${routine.estimatedMinutes} min'
-                                  : 'Genera tu primer plan offline en menos de 30 segundos.',
+                                  ? l10n.todayRoutineSummary(
+                                      suggestedDay?.exercises.length ?? 0,
+                                      routine.estimatedMinutes,
+                                    )
+                                  : l10n.todayConfigureRoutineDesc,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -305,10 +310,10 @@ class _TodayPageState extends State<TodayPage> {
                       ),
                       label: Text(
                         isLowReadiness
-                            ? 'Registrar cardio suave'
+                            ? l10n.todayCardioRecommendedBtn
                             : routine != null
-                                ? 'Iniciar sesión de hoy'
-                                : 'Generar rutina offline',
+                                ? l10n.todayStartSessionBtn
+                                : l10n.todayGenerateOfflineBtn,
                       ),
                     ),
                   ),
@@ -316,7 +321,7 @@ class _TodayPageState extends State<TodayPage> {
                     const SizedBox(width: 8),
                     OutlinedButton(
                       onPressed: _openRoutineOverview,
-                      child: const Text('Ver'),
+                      child: Text(l10n.commonView),
                     ),
                   ],
                 ],
@@ -356,7 +361,10 @@ class _TodayPageState extends State<TodayPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Micro-rutina recomendada · ${recommendedMobility.estimatedMinutes} min · ${recommendedMobility.steps.length} pasos',
+                          l10n.todayMobilitySummary(
+                            recommendedMobility.estimatedMinutes,
+                            recommendedMobility.steps.length,
+                          ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -372,7 +380,7 @@ class _TodayPageState extends State<TodayPage> {
                 child: OutlinedButton.icon(
                   onPressed: _startRecommendedMobility,
                   icon: const Icon(Icons.play_circle_outline_rounded, size: 18),
-                  label: const Text('Iniciar pausa postural'),
+                  label: Text(l10n.todayStartMobilityBtn),
                 ),
               ),
             ],
@@ -404,14 +412,14 @@ class _TodayPageState extends State<TodayPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Nutrición post-entreno (ChefIA)',
+                          l10n.todayChefIaTitle,
                           style: theme.textTheme.titleSmall,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           _todayBurnedCalories > 0
-                              ? 'Hoy estimas $_todayBurnedCalories kcal activas · busca recetas altas en proteína.'
-                              : 'Encuentra ideas altas en proteína al terminar tu sesión.',
+                              ? l10n.todayChefIaDescActive(_todayBurnedCalories)
+                              : l10n.todayChefIaDescDefault,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -427,7 +435,7 @@ class _TodayPageState extends State<TodayPage> {
                 child: OutlinedButton.icon(
                   onPressed: _openChefIaPostWorkout,
                   icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                  label: const Text('Buscar comida post-entreno en ChefIA'),
+                  label: Text(l10n.settingsChefIaBtn),
                 ),
               ),
             ],
@@ -445,6 +453,7 @@ class _DailyGreetingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colorScheme = theme.colorScheme;
     return Row(
       children: <Widget>[
@@ -453,7 +462,7 @@ class _DailyGreetingBanner extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'PANEL DIARIO',
+                l10n.todayEyebrow,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colorScheme.primary,
                   letterSpacing: 1.2,
@@ -462,7 +471,7 @@ class _DailyGreetingBanner extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Recuperación y foco de hoy',
+                l10n.todayHeadline,
                 style: theme.textTheme.headlineSmall,
               ),
             ],

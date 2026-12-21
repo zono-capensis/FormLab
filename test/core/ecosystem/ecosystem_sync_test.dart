@@ -12,6 +12,7 @@ import 'package:formlab/features/mobility/domain/mobility_routine.dart';
 import 'package:formlab/features/settings/presentation/settings_page.dart';
 import 'package:formlab/features/workout/domain/cardio_session.dart';
 import 'package:formlab/features/workout/domain/workout_session.dart';
+import 'package:formlab/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -106,6 +107,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: SettingsPage(
           themeController: ThemeController(),
           aiSettingsRepository: AiSettingsRepository(useInMemoryStore: true),

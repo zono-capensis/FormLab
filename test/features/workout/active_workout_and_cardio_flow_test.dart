@@ -9,6 +9,7 @@ import 'package:formlab/features/workout/domain/routine.dart';
 import 'package:formlab/features/workout/domain/workout_session.dart';
 import 'package:formlab/features/workout/presentation/active_workout_screen.dart';
 import 'package:formlab/features/workout/presentation/cardio_page.dart';
+import 'package:formlab/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -65,6 +66,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.dark,
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: ActiveWorkoutScreen(
             routineDay: day,
             sessionRepository: sessionRepo,
@@ -115,6 +119,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: CardioPage(cardioRepository: cardioRepo),
       ),
     );

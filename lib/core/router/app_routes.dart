@@ -11,6 +11,7 @@ import '../../features/workout/presentation/exercise_catalog_page.dart';
 import '../../features/workout/presentation/routine_builder_page.dart';
 import '../../features/workout/presentation/routine_detail_page.dart';
 import '../../features/workout/presentation/routine_generator_page.dart';
+import '../l10n/locale_controller.dart';
 import '../theme/theme_controller.dart';
 import 'main_shell.dart';
 
@@ -29,12 +30,16 @@ abstract final class AppRoutes {
   static Route<dynamic> onGenerateRoute(
     RouteSettings routeSettings, {
     required ThemeController themeController,
+    required LocaleController localeController,
   }) {
     switch (routeSettings.name) {
       case settings:
         return MaterialPageRoute<void>(
           settings: routeSettings,
-          builder: (_) => SettingsPage(themeController: themeController),
+          builder: (_) => SettingsPage(
+            themeController: themeController,
+            localeController: localeController,
+          ),
         );
       case exerciseCatalog:
         final initialMuscle = routeSettings.arguments is MuscleGroup

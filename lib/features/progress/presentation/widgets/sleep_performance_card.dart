@@ -1,18 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/database/models/daily_checkin.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/progress_analytics.dart';
 import 'weekly_volume_chart.dart';
 
 enum _CorrelationView {
-  byReadiness('Por Readiness'),
-  bySleep('Por horas de sueño');
-
-  const _CorrelationView(this.label);
-
-  final String label;
+  byReadiness,
+  bySleep,
 }
 
 /// Tarjeta comparativa de Sueño / Readiness diario frente al volumen levantado.
@@ -33,6 +30,7 @@ class _SleepPerformanceCardState extends State<SleepPerformanceCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -52,20 +50,22 @@ class _SleepPerformanceCardState extends State<SleepPerformanceCard> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Sueño y Readiness vs. Rendimiento',
+                  l10n.progressSleepTitle,
                   style: theme.textTheme.titleMedium,
                 ),
               ),
               if (corr.averageSleepHours != null)
                 StatusPill(
-                  label: '${corr.averageSleepHours!.toStringAsFixed(1)} h prom.',
+                  label: l10n.progressSleepAvgBadge(
+                    corr.averageSleepHours!.toStringAsFixed(1),
+                  ),
                   color: colors.readinessGreen,
                 ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            'Volumen promedio levantado en los días que coinciden con tu check-in matutino.',
+            l10n.progressSleepSubtitle,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -76,7 +76,11 @@ class _SleepPerformanceCardState extends State<SleepPerformanceCard> {
             children: _CorrelationView.values
                 .map(
                   (view) => ChoiceChip(
-                    label: Text(view.label),
+                    label: Text(
+                      view == _CorrelationView.byReadiness
+                          ? l10n.progressSleepByReadiness
+                          : l10n.progressSleepByHours,
+                    ),
                     selected: _view == view,
                     onSelected: (_) => setState(() => _view = view),
                   ),
@@ -93,8 +97,7 @@ class _SleepPerformanceCardState extends State<SleepPerformanceCard> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                'Registra tu check-in matutino en la pestaña Hoy los días que entrenes '
-                'para descubrir cómo impacta tu descanso en el volumen levantado.',
+                l10n.progressSleepEmpty,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   height: 1.4,
@@ -116,6 +119,7 @@ class _SleepPerformanceCardState extends State<SleepPerformanceCard> {
     List<ReadinessVolumeBucket> buckets,
     FormLabColors colors,
   ) {
+    final l10n = context.l10n;
     final maxAvg = buckets.fold<double>(
       0,
       (m, b) => b.averageVolumeKg > m ? b.averageVolumeKg : m,
@@ -127,7 +131,7 @@ class _SleepPerformanceCardState extends State<SleepPerformanceCard> {
         for (var i = 0; i < buckets.length; i++) ...<Widget>[
           if (i > 0) const SizedBox(height: 10),
           _CorrelationBarRow(
-            label: buckets[i].level.label,
+            label: buckets[i].level.localizedLabel(l10n),
             sessionsCount: buckets[i].sessionsCount,
             averageVolumeKg: buckets[i].averageVolumeKg,
             ratio: buckets[i].sessionsCount > 0
@@ -151,6 +155,7 @@ class _SleepPerformanceCardState extends State<SleepPerformanceCard> {
     ColorScheme colorScheme,
     FormLabColors colors,
   ) {
+    final l10n = context.l10n;
     final maxAvg = buckets.fold<double>(
       0,
       (m, b) => b.averageVolumeKg > m ? b.averageVolumeKg : m,
@@ -168,7 +173,7 @@ class _SleepPerformanceCardState extends State<SleepPerformanceCard> {
         for (var i = 0; i < buckets.length; i++) ...<Widget>[
           if (i > 0) const SizedBox(height: 10),
           _CorrelationBarRow(
-            label: 'Sueño ${buckets[i].label}',
+            label: l10n.progressSleepRangeLabel(buckets[i].label),
             sessionsCount: buckets[i].sessionsCount,
             averageVolumeKg: buckets[i].averageVolumeKg,
             ratio: buckets[i].sessionsCount > 0
@@ -199,6 +204,7 @@ class _CorrelationBarRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -218,8 +224,11 @@ class _CorrelationBarRow extends StatelessWidget {
             ),
             Text(
               sessionsCount > 0
-                  ? '${WeeklyVolumeChartCard.formatCompactVolume(averageVolumeKg)} kg/ses. ($sessionsCount)'
-                  : 'Sin sesiones',
+                  ? l10n.progressSleepPerSession(
+                      WeeklyVolumeChartCard.formatCompactVolume(averageVolumeKg),
+                      sessionsCount,
+                    )
+                  : l10n.progressSleepNoSessions,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ai/gemini_coach_service.dart';
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../data/routine_repository.dart';
@@ -86,23 +87,24 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
     if (id == null) {
       return;
     }
+    final l10n = context.l10n;
     final controller = TextEditingController(text: _routine.name);
     final newName = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Renombrar rutina'),
+          title: Text(l10n.workoutRenameRoutineTitle),
           content: TextField(
             controller: controller,
             autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Nombre de la rutina',
+            decoration: InputDecoration(
+              labelText: l10n.workoutRoutineNameLabel,
             ),
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancelar'),
+              child: Text(l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () {
@@ -111,7 +113,7 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                   Navigator.of(dialogContext).pop(trimmed);
                 }
               },
-              child: const Text('Guardar'),
+              child: Text(l10n.commonSave),
             ),
           ],
         );
@@ -153,22 +155,21 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
     if (id == null) {
       return;
     }
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Eliminar rutina'),
-          content: Text(
-            '¿Seguro que quieres eliminar "${_routine.name}"? Esta acción no se puede deshacer.',
-          ),
+          title: Text(l10n.workoutDeleteRoutineTitle),
+          content: Text(l10n.workoutDeleteRoutineConfirmDetail(_routine.name)),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancelar'),
+              child: Text(l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Eliminar'),
+              child: Text(l10n.commonDelete),
             ),
           ],
         );
@@ -235,7 +236,12 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('${exercise.name} agregado a ${day.dayName}.'),
+          content: Text(
+            context.l10n.routineDetailComplementaryAdded(
+              exercise.name,
+              day.dayName,
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -258,6 +264,7 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final currentDay = _routine.days.isNotEmpty
@@ -276,12 +283,12 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
           title: Text(_routine.name),
           actions: <Widget>[
             IconButton(
-              tooltip: 'Preguntar al Coach IA',
+              tooltip: l10n.activeWorkoutAskCoachTooltip,
               onPressed: () => _openAiCoach(currentDay),
               icon: const Icon(Icons.auto_awesome_outlined),
             ),
             IconButton(
-              tooltip: 'Editar rutina',
+              tooltip: l10n.routineDetailEditTooltip,
               onPressed: _editRoutine,
               icon: const Icon(Icons.edit_outlined),
             ),
@@ -294,14 +301,14 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                     _deleteRoutine();
                 }
               },
-              itemBuilder: (_) => const <PopupMenuEntry<String>>[
+              itemBuilder: (_) => <PopupMenuEntry<String>>[
                 PopupMenuItem<String>(
                   value: 'rename',
                   child: ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.drive_file_rename_outline),
-                    title: Text('Renombrar'),
+                    leading: const Icon(Icons.drive_file_rename_outline),
+                    title: Text(l10n.commonRename),
                   ),
                 ),
                 PopupMenuItem<String>(
@@ -309,8 +316,8 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                   child: ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.delete_outline),
-                    title: Text('Eliminar'),
+                    leading: const Icon(Icons.delete_outline),
+                    title: Text(l10n.commonDelete),
                   ),
                 ),
               ],
@@ -329,21 +336,25 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                     runSpacing: 8,
                     children: <Widget>[
                       StatusPill(
-                        label: _routine.goal.label,
+                        label: _routine.goal.localizedLabel(l10n),
                         color: colorScheme.primary,
                       ),
                       StatusPill(
-                        label: '${_routine.daysPerWeek} días/sem',
+                        label: l10n.routineDetailDaysPerWeek(
+                          _routine.daysPerWeek,
+                        ),
                         color: colorScheme.secondary,
                         icon: Icons.calendar_today_outlined,
                       ),
                       StatusPill(
-                        label: '~${_routine.estimatedMinutes} min',
+                        label: l10n.commonApproxMin(_routine.estimatedMinutes),
                         color: colorScheme.secondary,
                         icon: Icons.schedule_rounded,
                       ),
                       StatusPill(
-                        label: _routine.isGenerated ? 'Generada' : 'Manual',
+                        label: _routine.isGenerated
+                            ? l10n.workoutBadgeGenerated
+                            : l10n.workoutBadgeManual,
                         color: colorScheme.primary,
                         icon: _routine.isGenerated
                             ? Icons.auto_awesome_outlined
@@ -365,12 +376,12 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
               ),
             ),
             const SizedBox(height: 18),
-            const SectionHeader(title: 'Días de entrenamiento'),
+            SectionHeader(title: l10n.routineDetailDaysHeader),
             const SizedBox(height: 10),
             if (_routine.days.isEmpty)
               SectionCard(
                 child: Text(
-                  'Esta rutina aún no tiene ejercicios configurados.',
+                  l10n.routineDetailEmpty,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -386,7 +397,9 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                   itemBuilder: (context, index) {
                     final day = _routine.days[index];
                     return ChoiceChip(
-                      label: Text('Día ${day.dayIndex}: ${day.dayName}'),
+                      label: Text(
+                        l10n.routineDetailDayLabel(day.dayIndex, day.dayName),
+                      ),
                       selected: index == _selectedDayIndex,
                       onSelected: (_) {
                         setState(() => _selectedDayIndex = index);
@@ -405,7 +418,10 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                     ),
                     const Spacer(),
                     Text(
-                      '${currentDay.exercises.length} ejercicios · ${currentDay.totalSets} series',
+                      l10n.routineDetailDayMeta(
+                        currentDay.exercises.length,
+                        currentDay.totalSets,
+                      ),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -426,7 +442,7 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                   child: OutlinedButton.icon(
                     onPressed: () => _openAiCoach(currentDay),
                     icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                    label: const Text('Preguntar al Coach IA'),
+                    label: Text(l10n.coachSubmitBtn),
                   ),
                 ),
                 if (_catalog.isNotEmpty) ...<Widget>[
@@ -443,7 +459,7 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                 ],
                 const SizedBox(height: 14),
                 Text(
-                  'Toca cualquier ejercicio para abrir su guía visual de postura y técnica.',
+                  l10n.routineDetailTapHint,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -469,7 +485,9 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                     child: FilledButton.icon(
                       onPressed: () => _startActiveWorkout(currentDay),
                       icon: const Icon(Icons.play_arrow_rounded),
-                      label: Text('Iniciar entrenamiento · ${currentDay.dayName}'),
+                      label: Text(
+                        l10n.routineDetailStartBtn(currentDay.dayName),
+                      ),
                     ),
                   ),
                 ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/progress_analytics.dart';
 import 'weekly_volume_chart.dart';
@@ -17,6 +18,7 @@ class MuscleDistributionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -34,7 +36,7 @@ class MuscleDistributionCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Distribución por grupo muscular',
+                  l10n.progressMuscleTitle,
                   style: theme.textTheme.titleMedium,
                 ),
               ),
@@ -43,7 +45,7 @@ class MuscleDistributionCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Series efectivas y volumen acumulado por músculo principal.',
+            l10n.progressMuscleSubtitle,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -58,7 +60,7 @@ class MuscleDistributionCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                'Completa series en una sesión para visualizar el balance entre grupos musculares.',
+                l10n.progressMuscleEmpty,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   height: 1.4,
@@ -92,6 +94,7 @@ class _MuscleBarRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final barColor = isTop ? colorScheme.primary : colorScheme.secondary;
@@ -103,12 +106,15 @@ class _MuscleBarRow extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                item.muscle.label,
+                item.muscle.localizedLabel(l10n),
                 style: theme.textTheme.labelLarge,
               ),
             ),
             Text(
-              '${item.setsCount} series · ${WeeklyVolumeChartCard.formatCompactVolume(item.volumeKg)} kg',
+              l10n.progressMuscleRowMeta(
+                item.setsCount,
+                WeeklyVolumeChartCard.formatCompactVolume(item.volumeKg),
+              ),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],

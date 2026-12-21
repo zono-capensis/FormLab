@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/routine.dart';
 import 'exercise_detail_sheet.dart';
@@ -30,6 +31,7 @@ class RoutineExerciseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -97,14 +99,14 @@ class RoutineExerciseTile extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '· Descanso ${_formatRest(item.restSeconds)}',
+                          '· ${l10n.routineExerciseRest(_formatRest(item.restSeconds))}',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                         if (exercise != null)
                           Text(
-                            '· ${exercise.primaryMuscle.label}',
+                            '· ${exercise.primaryMuscle.localizedLabel(l10n)}',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),

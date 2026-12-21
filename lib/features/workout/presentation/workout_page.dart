@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
@@ -151,23 +152,24 @@ class _WorkoutPageState extends State<WorkoutPage> {
     if (id == null) {
       return;
     }
+    final l10n = context.l10n;
     final controller = TextEditingController(text: routine.name);
     final updatedName = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Renombrar rutina'),
+          title: Text(l10n.workoutRenameRoutineTitle),
           content: TextField(
             controller: controller,
             autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Nombre de la rutina',
+            decoration: InputDecoration(
+              labelText: l10n.workoutRoutineNameLabel,
             ),
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancelar'),
+              child: Text(l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () {
@@ -176,7 +178,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
                   Navigator.of(dialogContext).pop(trimmed);
                 }
               },
-              child: const Text('Guardar'),
+              child: Text(l10n.commonSave),
             ),
           ],
         );
@@ -195,22 +197,21 @@ class _WorkoutPageState extends State<WorkoutPage> {
     if (id == null) {
       return;
     }
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Eliminar rutina'),
-          content: Text(
-            '¿Seguro que quieres eliminar "${routine.name}"?',
-          ),
+          title: Text(l10n.workoutDeleteRoutineTitle),
+          content: Text(l10n.workoutDeleteRoutineConfirm(routine.name)),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancelar'),
+              child: Text(l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Eliminar'),
+              child: Text(l10n.commonDelete),
             ),
           ],
         );
@@ -231,6 +232,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -239,7 +241,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: <Widget>[
         Text(
-          'ENTRENAMIENTO',
+          l10n.workoutEyebrow,
           style: theme.textTheme.labelSmall?.copyWith(
             color: colorScheme.primary,
             letterSpacing: 1.2,
@@ -248,7 +250,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Sesiones, rutinas y cardio',
+          l10n.workoutHeadline,
           style: theme.textTheme.headlineSmall,
         ),
         const SizedBox(height: 16),
@@ -257,8 +259,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
             Expanded(
               child: _QuickRoutineActionCard(
                 icon: Icons.play_circle_outline_rounded,
-                title: 'Entreno libre',
-                subtitle: 'Sesión en vivo',
+                title: l10n.workoutFreeTitle,
+                subtitle: l10n.workoutFreeSub,
                 accentColor: colors.readinessGreen,
                 onTap: _openFreeWorkout,
               ),
@@ -267,10 +269,10 @@ class _WorkoutPageState extends State<WorkoutPage> {
             Expanded(
               child: _QuickRoutineActionCard(
                 icon: Icons.directions_run_rounded,
-                title: 'Registrar Cardio',
+                title: l10n.workoutCardioTitle,
                 subtitle: _recentCardio.isEmpty
-                    ? 'Caminadora / MET'
-                    : '${_recentCardio.length} recientes',
+                    ? l10n.workoutCardioSubDefault
+                    : l10n.workoutCardioSubRecent(_recentCardio.length),
                 accentColor: colors.cardioAccent,
                 onTap: _openCardio,
               ),
@@ -283,8 +285,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
             Expanded(
               child: _QuickRoutineActionCard(
                 icon: Icons.auto_awesome_rounded,
-                title: 'Generar rutina',
-                subtitle: 'Asistente offline',
+                title: l10n.workoutGenerateTitle,
+                subtitle: l10n.workoutGenerateSub,
                 accentColor: colorScheme.primary,
                 onTap: _openGenerator,
               ),
@@ -293,8 +295,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
             Expanded(
               child: _QuickRoutineActionCard(
                 icon: Icons.edit_note_rounded,
-                title: 'Crear manual',
-                subtitle: 'A tu medida',
+                title: l10n.workoutManualTitle,
+                subtitle: l10n.workoutManualSub,
                 accentColor: colorScheme.secondary,
                 onTap: () => _openManualBuilder(),
               ),
@@ -303,7 +305,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         ),
         const SizedBox(height: 20),
         SectionHeader(
-          title: 'Mis Rutinas',
+          title: l10n.workoutMyRoutinesHeader,
           trailing: _routines.isNotEmpty
               ? StatusPill(
                   label: '${_routines.length}',
@@ -344,7 +346,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         if (_recentWorkouts.isNotEmpty) ...<Widget>[
           const SizedBox(height: 20),
           SectionHeader(
-            title: 'Últimas sesiones',
+            title: l10n.workoutRecentSessionsHeader,
             trailing: StatusPill(
               label: '${_recentWorkouts.length}',
               color: colors.readinessGreen,
@@ -357,7 +359,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
           ],
         ],
         const SizedBox(height: 20),
-        const SectionHeader(title: 'Técnica y catálogo'),
+        SectionHeader(title: l10n.workoutCatalogHeader),
         const SizedBox(height: 10),
         _ExerciseCatalogAccessCard(
           exerciseCount: _exerciseCount,
@@ -376,6 +378,7 @@ class _RecentWorkoutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -414,7 +417,12 @@ class _RecentWorkoutRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${session.completedSetsCount} series · $volumeLabel · $minutes min · ${session.estimatedCalories} kcal',
+                  l10n.workoutRecentSessionMeta(
+                    session.completedSetsCount,
+                    volumeLabel,
+                    minutes,
+                    session.estimatedCalories,
+                  ),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -499,6 +507,7 @@ class _EmptyRoutinesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -515,15 +524,14 @@ class _EmptyRoutinesCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Aún no tienes rutinas guardadas',
+                l10n.workoutEmptyRoutinesTitle,
                 style: theme.textTheme.titleSmall,
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            'Genera un plan balanceado offline en segundos según tus días y equipo, '
-            'o construye tu propia rutina paso a paso.',
+            l10n.workoutEmptyRoutinesDesc,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
               height: 1.4,
@@ -536,13 +544,13 @@ class _EmptyRoutinesCard extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: onGenerate,
                   icon: const Icon(Icons.auto_awesome_outlined, size: 17),
-                  label: const Text('Generar plan'),
+                  label: Text(l10n.workoutGeneratePlanBtn),
                 ),
               ),
               const SizedBox(width: 10),
               OutlinedButton(
                 onPressed: onCreateManual,
-                child: const Text('Manual'),
+                child: Text(l10n.workoutManualShortBtn),
               ),
             ],
           ),
@@ -569,6 +577,7 @@ class _SavedRoutineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -603,26 +612,31 @@ class _SavedRoutineCard extends StatelessWidget {
                       runSpacing: 6,
                       children: <Widget>[
                         StatusPill(
-                          label: routine.goal.label,
+                          label: routine.goal.localizedLabel(l10n),
                           color: colorScheme.primary,
                         ),
                         StatusPill(
-                          label: '${routine.daysPerWeek} días',
+                          label: l10n.commonDaysCount(routine.daysPerWeek),
                           color: colorScheme.secondary,
                         ),
                         StatusPill(
-                          label: '~${routine.estimatedMinutes} min',
+                          label: l10n.commonApproxMin(routine.estimatedMinutes),
                           color: colorScheme.secondary,
                         ),
                         StatusPill(
-                          label: routine.isGenerated ? 'Generada' : 'Manual',
+                          label: routine.isGenerated
+                              ? l10n.workoutBadgeGenerated
+                              : l10n.workoutBadgeManual,
                           color: colorScheme.primary,
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${routine.totalExercises} ejercicios · ${routine.totalSets} series semanales',
+                      l10n.workoutRoutineStats(
+                        routine.totalExercises,
+                        routine.totalSets,
+                      ),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -641,14 +655,14 @@ class _SavedRoutineCard extends StatelessWidget {
                       onDelete();
                   }
                 },
-                itemBuilder: (_) => const <PopupMenuEntry<String>>[
+                itemBuilder: (_) => <PopupMenuEntry<String>>[
                   PopupMenuItem<String>(
                     value: 'rename',
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.drive_file_rename_outline),
-                      title: Text('Renombrar'),
+                      leading: const Icon(Icons.drive_file_rename_outline),
+                      title: Text(l10n.commonRename),
                     ),
                   ),
                   PopupMenuItem<String>(
@@ -656,8 +670,8 @@ class _SavedRoutineCard extends StatelessWidget {
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.edit_outlined),
-                      title: Text('Editar'),
+                      leading: const Icon(Icons.edit_outlined),
+                      title: Text(l10n.commonEdit),
                     ),
                   ),
                   PopupMenuItem<String>(
@@ -665,8 +679,8 @@ class _SavedRoutineCard extends StatelessWidget {
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.delete_outline),
-                      title: Text('Eliminar'),
+                      leading: const Icon(Icons.delete_outline),
+                      title: Text(l10n.commonDelete),
                     ),
                   ),
                 ],
@@ -701,6 +715,7 @@ class _ExerciseCatalogAccessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -731,12 +746,12 @@ class _ExerciseCatalogAccessCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Catálogo de ejercicios',
+                      l10n.workoutCatalogTitle,
                       style: theme.textTheme.titleMedium,
                     ),
                     const SizedBox(height: 4),
                     StatusPill(
-                      label: '$exerciseCount ejercicios · Offline',
+                      label: l10n.workoutCatalogBadge(exerciseCount),
                       color: colorScheme.primary,
                       icon: Icons.check_circle_outline_rounded,
                     ),
@@ -747,8 +762,7 @@ class _ExerciseCatalogAccessCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Explora técnicas posturales, claves de ejecución, errores comunes '
-            'y etiquetas de fatiga o cuidado articular por músculo y equipo.',
+            l10n.workoutCatalogDesc,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
               height: 1.4,
@@ -761,7 +775,7 @@ class _ExerciseCatalogAccessCard extends StatelessWidget {
             children: _quickMuscles
                 .map(
                   (muscle) => ActionChip(
-                    label: Text(muscle.label),
+                    label: Text(muscle.localizedLabel(l10n)),
                     onPressed: () => onSelectMuscle(muscle),
                   ),
                 )
@@ -773,7 +787,7 @@ class _ExerciseCatalogAccessCard extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onOpenAll,
               icon: const Icon(Icons.explore_outlined, size: 18),
-              label: const Text('Explorar catálogo completo'),
+              label: Text(l10n.workoutCatalogExploreBtn),
             ),
           ),
         ],

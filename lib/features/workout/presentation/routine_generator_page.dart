@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../data/routine_repository.dart';
@@ -67,11 +68,12 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
     });
   }
 
-  String _splitHint(int days) {
+  String _splitHint(BuildContext context, int days) {
+    final l10n = context.l10n;
     return switch (days) {
-      2 || 3 => 'Split automático: Full Body',
-      4 => 'Split automático: Torso / Pierna',
-      _ => 'Split automático: Push / Pull / Legs + Torso / Pierna',
+      2 || 3 => l10n.generatorSplitFullBody,
+      4 => l10n.generatorSplitUpperLower,
+      _ => l10n.generatorSplitPpl,
     };
   }
 
@@ -145,26 +147,32 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isPreviewStep = _previewRoutine != null;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isPreviewStep ? 'Vista previa de rutina' : 'Generar rutina offline',
+          isPreviewStep
+              ? l10n.generatorTitlePreview
+              : l10n.generatorTitleConfig,
         ),
         leading: isPreviewStep
             ? IconButton(
-                tooltip: 'Volver a configuración',
+                tooltip: l10n.generatorBackTooltip,
                 onPressed: () => setState(() => _previewRoutine = null),
                 icon: const Icon(Icons.arrow_back_rounded),
               )
             : null,
       ),
-      body: isPreviewStep ? _buildPreviewStep(context) : _buildConfigStep(context),
+      body: isPreviewStep
+          ? _buildPreviewStep(context)
+          : _buildConfigStep(context),
     );
   }
 
   Widget _buildConfigStep(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -172,7 +180,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: <Widget>[
         StatusPill(
-          label: 'Paso 1 de 2 · Motor 100% offline',
+          label: l10n.generatorStep1Badge,
           color: colorScheme.primary,
           icon: Icons.auto_awesome_outlined,
         ),
@@ -182,12 +190,12 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                '¿Cuántos días por semana entrenas?',
+                l10n.generatorDaysQuestion,
                 style: theme.textTheme.titleSmall,
               ),
               const SizedBox(height: 4),
               Text(
-                _splitHint(_daysPerWeek),
+                _splitHint(context, _daysPerWeek),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.primary,
                   fontWeight: FontWeight.w600,
@@ -200,7 +208,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
                 children: RoutineGeneratorService.supportedDays
                     .map(
                       (days) => ChoiceChip(
-                        label: Text('$days días'),
+                        label: Text(l10n.commonDaysCount(days)),
                         selected: _daysPerWeek == days,
                         onSelected: (_) => setState(() => _daysPerWeek = days),
                       ),
@@ -216,12 +224,12 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Tiempo disponible por sesión',
+                l10n.generatorTimeTitle,
                 style: theme.textTheme.titleSmall,
               ),
               const SizedBox(height: 4),
               Text(
-                'Ajusta automáticamente el número de ejercicios y series.',
+                l10n.generatorTimeDesc,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -233,7 +241,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
                 children: RoutineGeneratorService.supportedMinutes
                     .map(
                       (minutes) => ChoiceChip(
-                        label: Text('$minutes min'),
+                        label: Text(l10n.commonMinCount(minutes)),
                         selected: _estimatedMinutes == minutes,
                         onSelected: (_) =>
                             setState(() => _estimatedMinutes = minutes),
@@ -250,12 +258,12 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Objetivo principal',
+                l10n.generatorGoalTitle,
                 style: theme.textTheme.titleSmall,
               ),
               const SizedBox(height: 4),
               Text(
-                'Define los rangos de repeticiones y tiempos de descanso.',
+                l10n.generatorGoalDesc,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -267,7 +275,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
                 children: RoutineGoal.values
                     .map(
                       (goal) => ChoiceChip(
-                        label: Text(goal.label),
+                        label: Text(goal.localizedLabel(l10n)),
                         selected: _goal == goal,
                         onSelected: (_) => setState(() => _goal = goal),
                       ),
@@ -283,12 +291,12 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Equipamiento disponible',
+                l10n.generatorEquipmentTitle,
                 style: theme.textTheme.titleSmall,
               ),
               const SizedBox(height: 4),
               Text(
-                'Selecciona uno o varios equipos según tu lugar de entrenamiento.',
+                l10n.generatorEquipmentDesc,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -300,7 +308,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
                 children: GeneratorEquipmentOption.values
                     .map(
                       (option) => FilterChip(
-                        label: Text(option.label),
+                        label: Text(option.localizedLabel(l10n)),
                         selected: _equipment.contains(option),
                         onSelected: (selected) =>
                             _toggleEquipment(option, selected),
@@ -317,7 +325,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
           child: FilledButton.icon(
             onPressed: _generatePreview,
             icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: const Text('Generar vista previa'),
+            label: Text(l10n.generatorPreviewBtn),
           ),
         ),
       ],
@@ -325,6 +333,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
   }
 
   Widget _buildPreviewStep(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final routine = _previewRoutine!;
@@ -337,7 +346,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
             children: <Widget>[
               StatusPill(
-                label: 'Paso 2 de 2 · Revisa y guarda tu plan',
+                label: l10n.generatorStep2Badge,
                 color: colorScheme.primary,
                 icon: Icons.check_circle_outline_rounded,
               ),
@@ -345,7 +354,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
               TextField(
                 controller: _nameController,
                 decoration: InputDecoration(
-                  labelText: 'Nombre de la rutina',
+                  labelText: l10n.workoutRoutineNameLabel,
                   filled: true,
                   fillColor: colorScheme.surfaceContainer,
                   border: OutlineInputBorder(
@@ -364,15 +373,15 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
                       runSpacing: 8,
                       children: <Widget>[
                         StatusPill(
-                          label: '${routine.daysPerWeek} días',
+                          label: l10n.commonDaysCount(routine.daysPerWeek),
                           color: colorScheme.primary,
                         ),
                         StatusPill(
-                          label: '~${routine.estimatedMinutes} min',
+                          label: l10n.commonApproxMin(routine.estimatedMinutes),
                           color: colorScheme.secondary,
                         ),
                         StatusPill(
-                          label: routine.goal.label,
+                          label: routine.goal.localizedLabel(l10n),
                           color: colorScheme.secondary,
                         ),
                       ],
@@ -397,7 +406,9 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
                   itemBuilder: (context, index) {
                     final day = routine.days[index];
                     return ChoiceChip(
-                      label: Text('Día ${day.dayIndex}: ${day.dayName}'),
+                      label: Text(
+                        l10n.routineDetailDayLabel(day.dayIndex, day.dayName),
+                      ),
                       selected: index == _previewDayIndex,
                       onSelected: (_) =>
                           setState(() => _previewDayIndex = index),
@@ -414,7 +425,10 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
                   ),
                   const Spacer(),
                   Text(
-                    '${currentDay.exercises.length} ejercicios · ${currentDay.totalSets} series',
+                    l10n.routineDetailDayMeta(
+                      currentDay.exercises.length,
+                      currentDay.totalSets,
+                    ),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -447,14 +461,14 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
                       ? null
                       : () => _generatePreview(nextVariant: true),
                   icon: const Icon(Icons.shuffle_rounded, size: 18),
-                  label: const Text('Variante'),
+                  label: Text(l10n.generatorVariantBtn),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton.icon(
                     onPressed: _isSaving ? null : _savePreview,
                     icon: const Icon(Icons.bookmark_added_outlined, size: 18),
-                    label: const Text('Guardar rutina'),
+                    label: Text(l10n.generatorSaveBtn),
                   ),
                 ),
               ],

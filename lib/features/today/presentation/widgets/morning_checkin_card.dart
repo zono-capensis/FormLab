@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/database/models/daily_checkin.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 
@@ -17,6 +18,7 @@ class MorningCheckinCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -47,12 +49,14 @@ class MorningCheckinCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Check-in matutino',
+                  l10n.checkinTitle,
                   style: theme.textTheme.titleMedium,
                 ),
               ),
               StatusPill(
-                label: isCompleted ? 'Completado' : 'Pendiente',
+                label: isCompleted
+                    ? l10n.checkinStatusCompleted
+                    : l10n.checkinStatusPending,
                 color:
                     isCompleted ? colors.readinessGreen : colorScheme.secondary,
               ),
@@ -61,8 +65,10 @@ class MorningCheckinCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             isCompleted
-                ? 'Registro de hoy guardado (${checkin!.sleepQuality ?? '-'}★ calidad de sueño). Puedes ajustarlo en cualquier momento.'
-                : 'Registra horas de sueño, calidad, energía y estrés en 10 segundos para calcular tu readiness.',
+                ? l10n.checkinCompletedDesc(
+                    '${checkin!.sleepQuality ?? '-'}',
+                  )
+                : l10n.checkinPendingDesc,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
               height: 1.4,
@@ -74,7 +80,7 @@ class MorningCheckinCard extends StatelessWidget {
               Expanded(
                 child: _MetricBox(
                   icon: Icons.bedtime_outlined,
-                  label: 'Sueño',
+                  label: l10n.checkinMetricSleep,
                   value: sleepText,
                 ),
               ),
@@ -82,7 +88,7 @@ class MorningCheckinCard extends StatelessWidget {
               Expanded(
                 child: _MetricBox(
                   icon: Icons.bolt_outlined,
-                  label: 'Energía',
+                  label: l10n.checkinMetricEnergy,
                   value: energyText,
                 ),
               ),
@@ -90,7 +96,7 @@ class MorningCheckinCard extends StatelessWidget {
               Expanded(
                 child: _MetricBox(
                   icon: Icons.psychology_outlined,
-                  label: 'Estrés',
+                  label: l10n.checkinMetricStress,
                   value: stressText,
                 ),
               ),
@@ -104,7 +110,7 @@ class MorningCheckinCard extends StatelessWidget {
               children: checkin!.soreMuscles
                   .map(
                     (muscle) => StatusPill(
-                      label: muscle,
+                      label: LocalizedTagHelpers.soreMuscleLabel(muscle, l10n),
                       color: colors.readinessYellow,
                       icon: Icons.healing_outlined,
                     ),
@@ -119,12 +125,12 @@ class MorningCheckinCard extends StatelessWidget {
                 ? OutlinedButton.icon(
                     onPressed: onStartCheckin,
                     icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: const Text('Actualizar check-in de hoy'),
+                    label: Text(l10n.checkinUpdateBtn),
                   )
                 : FilledButton.icon(
                     onPressed: onStartCheckin,
                     icon: const Icon(Icons.fact_check_outlined, size: 18),
-                    label: const Text('Registrar check-in diario'),
+                    label: Text(l10n.checkinStartBtn),
                   ),
           ),
         ],

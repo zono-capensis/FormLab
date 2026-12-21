@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n_extensions.dart';
 import 'ecosystem_sync_service.dart';
 
 /// Ejecuta el Deep Link a ChefIA y muestra un SnackBar con copia de prompt si no responde.
@@ -9,6 +10,10 @@ Future<ChefIaLaunchResult> launchChefIaWithFeedback(
   required int caloriesBurned,
   String? workoutType,
 }) async {
+  final l10n = context.l10n;
+  final safeKcal = caloriesBurned > 0 ? caloriesBurned : 350;
+  final localizedPrompt = l10n.chefIaFallbackPromptTemplate(safeKcal);
+
   final result = await service.openChefIaPostWorkout(
     caloriesBurned: caloriesBurned,
     workoutType: workoutType,
@@ -20,23 +25,21 @@ Future<ChefIaLaunchResult> launchChefIaWithFeedback(
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            'ChefIA no está instalado. Prompt sugerido: "${result.fallbackPrompt}"',
-          ),
+          content: Text(l10n.chefIaNotInstalled(localizedPrompt)),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 6),
           action: SnackBarAction(
-            label: 'Copiar prompt',
+            label: l10n.chefIaCopyPrompt,
             onPressed: () async {
-              await service.copyPromptToClipboard(result.fallbackPrompt);
+              await service.copyPromptToClipboard(localizedPrompt);
               if (!context.mounted) {
                 return;
               }
               messenger
                 ..hideCurrentSnackBar()
                 ..showSnackBar(
-                  const SnackBar(
-                    content: Text('Prompt post-entreno copiado al portapapeles.'),
+                  SnackBar(
+                    content: Text(l10n.chefIaPromptCopied),
                     behavior: SnackBarBehavior.floating,
                   ),
                 );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/database/models/daily_checkin.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/readiness_calculator_service.dart';
@@ -101,6 +102,7 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -153,12 +155,13 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'Check-in matutino',
+                              l10n.checkinTitle,
                               style: theme.textTheme.titleLarge,
                             ),
                             const SizedBox(height: 4),
                             StatusPill(
-                              label: '${preview.score}/100 · ${preview.headline}',
+                              label:
+                                  '${preview.score}/100 · ${preview.level.localizedLabel(l10n)}',
                               color: statusColor,
                               icon: Icons.circle,
                             ),
@@ -166,7 +169,7 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Cerrar',
+                        tooltip: l10n.commonClose,
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.close_rounded),
                       ),
@@ -189,7 +192,7 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                                 const Icon(Icons.bedtime_outlined, size: 18),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Horas de sueño',
+                                  l10n.checkinSleepHoursLabel,
                                   style: theme.textTheme.titleSmall,
                                 ),
                                 const Spacer(),
@@ -220,27 +223,27 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                       const SizedBox(height: 12),
                       _ScaleSelectorCard(
                         icon: Icons.nights_stay_outlined,
-                        title: 'Calidad del sueño',
-                        lowLabel: 'Mala',
-                        highLabel: 'Excelente',
+                        title: l10n.checkinSleepQualityLabel,
+                        lowLabel: l10n.checkinSleepQualityLow,
+                        highLabel: l10n.checkinSleepQualityHigh,
                         value: _sleepQuality,
                         onChanged: (val) => setState(() => _sleepQuality = val),
                       ),
                       const SizedBox(height: 12),
                       _ScaleSelectorCard(
                         icon: Icons.bolt_outlined,
-                        title: 'Nivel de energía',
-                        lowLabel: 'Baja',
-                        highLabel: 'A tope',
+                        title: l10n.checkinEnergyLabel,
+                        lowLabel: l10n.checkinEnergyLow,
+                        highLabel: l10n.checkinEnergyHigh,
                         value: _energyLevel,
                         onChanged: (val) => setState(() => _energyLevel = val),
                       ),
                       const SizedBox(height: 12),
                       _ScaleSelectorCard(
                         icon: Icons.psychology_outlined,
-                        title: 'Nivel de estrés / fatiga',
-                        lowLabel: 'Relajado',
-                        highLabel: 'Muy alto',
+                        title: l10n.checkinStressLabel,
+                        lowLabel: l10n.checkinStressLow,
+                        highLabel: l10n.checkinStressHigh,
                         value: _stressLevel,
                         onChanged: (val) => setState(() => _stressLevel = val),
                       ),
@@ -251,7 +254,7 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'Músculos adoloridos (opcional)',
+                              l10n.checkinSoreMusclesLabel,
                               style: theme.textTheme.titleSmall,
                             ),
                             const SizedBox(height: 8),
@@ -262,7 +265,12 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                                   .commonSoreMuscleOptions
                                   .map(
                                     (muscle) => FilterChip(
-                                      label: Text(muscle),
+                                      label: Text(
+                                        LocalizedTagHelpers.soreMuscleLabel(
+                                          muscle,
+                                          l10n,
+                                        ),
+                                      ),
                                       selected: _soreMuscles.contains(muscle),
                                       onSelected: (selected) {
                                         setState(() {
@@ -285,8 +293,8 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                         controller: _notesController,
                         maxLines: 2,
                         decoration: InputDecoration(
-                          labelText: 'Notas (opcional)',
-                          hintText: 'Ej. Dormí cortado o jornada larga en PC',
+                          labelText: l10n.checkinNotesLabel,
+                          hintText: l10n.checkinNotesHint,
                           filled: true,
                           fillColor: colorScheme.surfaceContainer,
                           border: OutlineInputBorder(
@@ -312,7 +320,7 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                       child: FilledButton.icon(
                         onPressed: _save,
                         icon: const Icon(Icons.check_rounded, size: 18),
-                        label: const Text('Guardar check-in'),
+                        label: Text(l10n.checkinSaveBtn),
                       ),
                     ),
                   ),

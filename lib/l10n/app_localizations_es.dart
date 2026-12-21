@@ -1,0 +1,1493 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appName => 'FormLab';
+
+  @override
+  String get navToday => 'Hoy';
+
+  @override
+  String get navWorkout => 'Entreno';
+
+  @override
+  String get navMobility => 'Movilidad';
+
+  @override
+  String get navProgress => 'Progreso';
+
+  @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
+  String get commonClose => 'Cerrar';
+
+  @override
+  String get commonCancel => 'Cancelar';
+
+  @override
+  String get commonSave => 'Guardar';
+
+  @override
+  String get commonDelete => 'Eliminar';
+
+  @override
+  String get commonEdit => 'Editar';
+
+  @override
+  String get commonRename => 'Renombrar';
+
+  @override
+  String get commonContinue => 'Continuar';
+
+  @override
+  String get commonAdd => 'Agregar';
+
+  @override
+  String get commonAll => 'Todos';
+
+  @override
+  String get commonAllFem => 'Todas';
+
+  @override
+  String get commonView => 'Ver';
+
+  @override
+  String get commonOffline => 'Offline';
+
+  @override
+  String get commonCopyLink => 'Copiar enlace';
+
+  @override
+  String get commonLinkCopied => 'Enlace copiado al portapapeles';
+
+  @override
+  String commonDaysCount(int count) {
+    return '$count días';
+  }
+
+  @override
+  String commonMinCount(int count) {
+    return '$count min';
+  }
+
+  @override
+  String commonApproxMin(int count) {
+    return '~$count min';
+  }
+
+  @override
+  String commonSetsCount(int count) {
+    return '$count series';
+  }
+
+  @override
+  String commonExercisesCount(int count) {
+    return '$count ejercicios';
+  }
+
+  @override
+  String commonStepsCount(int count) {
+    return '$count pasos';
+  }
+
+  @override
+  String get settingsAppearanceSection => 'Apariencia';
+
+  @override
+  String get settingsThemeTitle => 'Tema de la aplicación';
+
+  @override
+  String get settingsThemeSubtitle =>
+      'Guardado localmente en user_preferences (SQLite).';
+
+  @override
+  String get settingsThemeSystem => 'Sistema';
+
+  @override
+  String get settingsThemeLight => 'Claro';
+
+  @override
+  String get settingsThemeDark => 'Oscuro';
+
+  @override
+  String get settingsLanguageSection => 'Idioma';
+
+  @override
+  String get settingsLanguageTitle => 'Idioma de la aplicación';
+
+  @override
+  String get settingsLanguageSubtitle =>
+      'Se aplica al instante y se guarda localmente en este dispositivo.';
+
+  @override
+  String get settingsLanguageSystem => 'Sistema';
+
+  @override
+  String get settingsLanguageSpanish => 'Español';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsAiSection => 'Inteligencia Artificial (BYOK)';
+
+  @override
+  String get settingsGeminiKeyTitle => 'Gemini API Key';
+
+  @override
+  String get settingsGeminiKeyConfigured => 'Configurada';
+
+  @override
+  String get settingsGeminiKeyOfflineMode => 'Modo offline';
+
+  @override
+  String get settingsGeminiKeyDesc =>
+      'Opcional (Bring Your Own Key). Se guarda únicamente en tu dispositivo para el botón \"Preguntar al Coach IA\". Sin clave, FormLab usa su motor de adaptación 100% offline.';
+
+  @override
+  String get settingsGeminiKeyLabel => 'Tu API Key de Google AI Studio';
+
+  @override
+  String get settingsGeminiShowKey => 'Mostrar clave';
+
+  @override
+  String get settingsGeminiHideKey => 'Ocultar clave';
+
+  @override
+  String get settingsGeminiSaveKey => 'Guardar clave';
+
+  @override
+  String get settingsGeminiKeySavedMsg =>
+      'API Key de Gemini guardada localmente en este dispositivo.';
+
+  @override
+  String get settingsGeminiKeyClearedMsg =>
+      'API Key eliminada. Coach IA funcionará en modo offline.';
+
+  @override
+  String get settingsMobilityReminderSection => 'Recordatorio de movilidad';
+
+  @override
+  String get settingsMobilityReminderTitle => 'Pausa postural diaria';
+
+  @override
+  String settingsMobilityReminderActive(String time) {
+    return 'Preferencia activa: $time';
+  }
+
+  @override
+  String settingsMobilityReminderInactive(String time) {
+    return 'Desactivado · hora sugerida $time';
+  }
+
+  @override
+  String get settingsEcosystemSection => 'Ecosistema (Macrolab & ChefIA)';
+
+  @override
+  String get settingsHealthConnectTitle => 'Preparación Health Connect';
+
+  @override
+  String get settingsHealthConnectOn =>
+      'Adaptador listo (minSdk 26) · sincronización preparada';
+
+  @override
+  String get settingsHealthConnectOff =>
+      'Interfaz lista para vincular gasto calórico en Android';
+
+  @override
+  String get settingsMacrolabDesc =>
+      'Exporta fecha, duración, volumen, calorías y readiness en JSON.';
+
+  @override
+  String get settingsMacrolabExportBtn => 'Exportar resumen de hoy (JSON)';
+
+  @override
+  String get settingsMacrolabDialogTitle => 'Resumen de hoy (Macrolab)';
+
+  @override
+  String get settingsMacrolabDialogDesc =>
+      'JSON estructurado listo para importar o compartir con Macrolab:';
+
+  @override
+  String get settingsMacrolabCopyJson => 'Copiar JSON';
+
+  @override
+  String get settingsMacrolabCopiedMsg =>
+      'Resumen JSON de hoy copiado al portapapeles.';
+
+  @override
+  String get settingsChefIaDesc =>
+      'Deep Link post-entreno (chefia://recipes) con copia de prompt de respaldo.';
+
+  @override
+  String get settingsChefIaBtn => 'Buscar comida post-entreno en ChefIA';
+
+  @override
+  String get settingsStorageSection => 'Almacenamiento local';
+
+  @override
+  String get settingsStorageTitle => 'SQLite Offline-First';
+
+  @override
+  String settingsStorageSubtitle(String dbName, int version) {
+    return 'Base $dbName · esquema v$version (preferencias, check-ins, ejercicios, rutinas, sesiones, cardio y movilidad)';
+  }
+
+  @override
+  String chefIaNotInstalled(String prompt) {
+    return 'ChefIA no está instalado. Prompt sugerido: \"$prompt\"';
+  }
+
+  @override
+  String get chefIaCopyPrompt => 'Copiar prompt';
+
+  @override
+  String get chefIaPromptCopied =>
+      'Prompt post-entreno copiado al portapapeles.';
+
+  @override
+  String chefIaFallbackPromptTemplate(int kcal) {
+    return 'Receta alta en proteína para post-entreno (~$kcal kcal quemadas)';
+  }
+
+  @override
+  String get todayEyebrow => 'PANEL DIARIO';
+
+  @override
+  String get todayHeadline => 'Recuperación y foco de hoy';
+
+  @override
+  String get todayQuickActionsHeader => 'Accesos rápidos de hoy';
+
+  @override
+  String get todayCardioRecommendedTitle => 'Cardio suave recomendado';
+
+  @override
+  String get todayCardioRecommendedDesc =>
+      'Readiness bajo: prioriza caminadora Zona 2 y recuperación.';
+
+  @override
+  String get todayCardioRecommendedBtn => 'Registrar cardio suave';
+
+  @override
+  String get todayConfigureRoutineTitle =>
+      'Configura tu rutina de entrenamiento';
+
+  @override
+  String get todayConfigureRoutineDesc =>
+      'Genera tu primer plan offline en menos de 30 segundos.';
+
+  @override
+  String todayRoutineSummary(int exercises, int minutes) {
+    return '$exercises ejercicios · ~$minutes min';
+  }
+
+  @override
+  String get todayStartSessionBtn => 'Iniciar sesión de hoy';
+
+  @override
+  String get todayGenerateOfflineBtn => 'Generar rutina offline';
+
+  @override
+  String todayMobilitySummary(int minutes, int steps) {
+    return 'Micro-rutina recomendada · $minutes min · $steps pasos';
+  }
+
+  @override
+  String get todayStartMobilityBtn => 'Iniciar pausa postural';
+
+  @override
+  String get todayChefIaTitle => 'Nutrición post-entreno (ChefIA)';
+
+  @override
+  String todayChefIaDescActive(int kcal) {
+    return 'Hoy estimas $kcal kcal activas · busca recetas altas en proteína.';
+  }
+
+  @override
+  String get todayChefIaDescDefault =>
+      'Encuentra ideas altas en proteína al terminar tu sesión.';
+
+  @override
+  String get readinessTitle => 'Semáforo de Readiness';
+
+  @override
+  String get readinessPending => 'Sin registrar';
+
+  @override
+  String get readinessOptimalLabel => 'Listo para apretar';
+
+  @override
+  String get readinessModerateLabel => 'Modo mantenimiento';
+
+  @override
+  String get readinessLowLabel => 'Descarga / Recuperación';
+
+  @override
+  String get readinessLightOptimal => 'Óptimo';
+
+  @override
+  String get readinessLightOptimalSub => '75–100 · Apretar';
+
+  @override
+  String get readinessLightModerate => 'Moderado';
+
+  @override
+  String get readinessLightModerateSub => '50–74 · Mantener';
+
+  @override
+  String get readinessLightLow => 'Descarga';
+
+  @override
+  String get readinessLightLowSub => '<50 · Recuperar';
+
+  @override
+  String get readinessPendingDesc =>
+      'Completa tu check-in matutino para calcular tu nivel de recuperación y adaptar el volumen e intensidad del entrenamiento.';
+
+  @override
+  String get readinessOptimalRec =>
+      'Tu recuperación está en zona óptima. Aprovecha para buscar sobrecarga progresiva (+2.5% de carga o +1 repetición) en la rutina de hoy.';
+
+  @override
+  String get readinessModerateRec =>
+      'Recuperación moderada. Mantén tus cargas habituales con técnica limpia o reduce 1 serie en ejercicios compuestos si notas fatiga.';
+
+  @override
+  String get readinessLowRec =>
+      'Fatiga acumulada o descanso insuficiente. Prioriza cardio suave en caminadora (Zona 2) y completa una micro-rutina de movilidad postural.';
+
+  @override
+  String get checkinTitle => 'Check-in matutino';
+
+  @override
+  String get checkinStatusCompleted => 'Completado';
+
+  @override
+  String get checkinStatusPending => 'Pendiente';
+
+  @override
+  String checkinCompletedDesc(String quality) {
+    return 'Registro de hoy guardado ($quality★ calidad de sueño). Puedes ajustarlo en cualquier momento.';
+  }
+
+  @override
+  String get checkinPendingDesc =>
+      'Registra horas de sueño, calidad, energía y estrés en 10 segundos para calcular tu readiness.';
+
+  @override
+  String get checkinMetricSleep => 'Sueño';
+
+  @override
+  String get checkinMetricEnergy => 'Energía';
+
+  @override
+  String get checkinMetricStress => 'Estrés';
+
+  @override
+  String get checkinUpdateBtn => 'Actualizar check-in de hoy';
+
+  @override
+  String get checkinStartBtn => 'Registrar check-in diario';
+
+  @override
+  String get checkinSleepHoursLabel => 'Horas de sueño';
+
+  @override
+  String get checkinSleepQualityLabel => 'Calidad del sueño';
+
+  @override
+  String get checkinSleepQualityLow => 'Mala';
+
+  @override
+  String get checkinSleepQualityHigh => 'Excelente';
+
+  @override
+  String get checkinEnergyLabel => 'Nivel de energía';
+
+  @override
+  String get checkinEnergyLow => 'Baja';
+
+  @override
+  String get checkinEnergyHigh => 'A tope';
+
+  @override
+  String get checkinStressLabel => 'Nivel de estrés / fatiga';
+
+  @override
+  String get checkinStressLow => 'Relajado';
+
+  @override
+  String get checkinStressHigh => 'Muy alto';
+
+  @override
+  String get checkinSoreMusclesLabel => 'Músculos adoloridos (opcional)';
+
+  @override
+  String get checkinNotesLabel => 'Notas (opcional)';
+
+  @override
+  String get checkinNotesHint => 'Ej. Dormí cortado o jornada larga en PC';
+
+  @override
+  String get checkinSaveBtn => 'Guardar check-in';
+
+  @override
+  String get soreNeckUpperBack => 'Cuello / Espalda alta';
+
+  @override
+  String get soreLowerBack => 'Zona lumbar';
+
+  @override
+  String get soreChest => 'Pecho';
+
+  @override
+  String get soreShoulders => 'Hombros';
+
+  @override
+  String get soreQuads => 'Cuádriceps';
+
+  @override
+  String get soreHamstringsGlutes => 'Femoral / Glúteo';
+
+  @override
+  String get soreArmsWrists => 'Brazos / Muñecas';
+
+  @override
+  String get workoutEyebrow => 'ENTRENAMIENTO';
+
+  @override
+  String get workoutHeadline => 'Sesiones, rutinas y cardio';
+
+  @override
+  String get workoutFreeTitle => 'Entreno libre';
+
+  @override
+  String get workoutFreeSub => 'Sesión en vivo';
+
+  @override
+  String get workoutCardioTitle => 'Registrar Cardio';
+
+  @override
+  String get workoutCardioSubDefault => 'Caminadora / MET';
+
+  @override
+  String workoutCardioSubRecent(int count) {
+    return '$count recientes';
+  }
+
+  @override
+  String get workoutGenerateTitle => 'Generar rutina';
+
+  @override
+  String get workoutGenerateSub => 'Asistente offline';
+
+  @override
+  String get workoutManualTitle => 'Crear manual';
+
+  @override
+  String get workoutManualSub => 'A tu medida';
+
+  @override
+  String get workoutMyRoutinesHeader => 'Mis Rutinas';
+
+  @override
+  String get workoutEmptyRoutinesTitle => 'Aún no tienes rutinas guardadas';
+
+  @override
+  String get workoutEmptyRoutinesDesc =>
+      'Genera un plan balanceado offline en segundos según tus días y equipo, o construye tu propia rutina paso a paso.';
+
+  @override
+  String get workoutGeneratePlanBtn => 'Generar plan';
+
+  @override
+  String get workoutManualShortBtn => 'Manual';
+
+  @override
+  String get workoutBadgeGenerated => 'Generada';
+
+  @override
+  String get workoutBadgeManual => 'Manual';
+
+  @override
+  String workoutRoutineStats(int exercises, int sets) {
+    return '$exercises ejercicios · $sets series semanales';
+  }
+
+  @override
+  String get workoutRecentSessionsHeader => 'Últimas sesiones';
+
+  @override
+  String workoutRecentSessionMeta(
+    int sets,
+    String volume,
+    int minutes,
+    int kcal,
+  ) {
+    return '$sets series · $volume · $minutes min · $kcal kcal';
+  }
+
+  @override
+  String get workoutCatalogHeader => 'Técnica y catálogo';
+
+  @override
+  String get workoutCatalogTitle => 'Catálogo de ejercicios';
+
+  @override
+  String workoutCatalogBadge(int count) {
+    return '$count ejercicios · Offline';
+  }
+
+  @override
+  String get workoutCatalogDesc =>
+      'Explora técnicas posturales, claves de ejecución, errores comunes y etiquetas de fatiga o cuidado articular por músculo y equipo.';
+
+  @override
+  String get workoutCatalogExploreBtn => 'Explorar catálogo completo';
+
+  @override
+  String get workoutRenameRoutineTitle => 'Renombrar rutina';
+
+  @override
+  String get workoutRoutineNameLabel => 'Nombre de la rutina';
+
+  @override
+  String get workoutDeleteRoutineTitle => 'Eliminar rutina';
+
+  @override
+  String workoutDeleteRoutineConfirm(String name) {
+    return '¿Seguro que quieres eliminar \"$name\"?';
+  }
+
+  @override
+  String workoutDeleteRoutineConfirmDetail(String name) {
+    return '¿Seguro que quieres eliminar \"$name\"? Esta acción no se puede deshacer.';
+  }
+
+  @override
+  String get catalogSearchHint => 'Buscar ejercicio por nombre...';
+
+  @override
+  String get catalogClearSearchTooltip => 'Limpiar búsqueda';
+
+  @override
+  String get catalogFilterMuscle => 'Músculo';
+
+  @override
+  String get catalogFilterEquipment => 'Equipo';
+
+  @override
+  String catalogResultsCount(int count) {
+    return '$count resultados';
+  }
+
+  @override
+  String get catalogClearFilters => 'Limpiar filtros';
+
+  @override
+  String get catalogEmptyTitle => 'No encontramos ejercicios con esos filtros';
+
+  @override
+  String get catalogEmptyDesc =>
+      'Prueba con otro término de búsqueda o restablece los filtros activos.';
+
+  @override
+  String get catalogShowAll => 'Mostrar todos';
+
+  @override
+  String exerciseFatigueBadge(String level) {
+    return 'Fatiga $level';
+  }
+
+  @override
+  String get detailEyebrow => 'GUÍA DE POSTURA Y TÉCNICA';
+
+  @override
+  String get detailPostureCuesTitle => 'Claves posturales';
+
+  @override
+  String get detailCommonMistakeTitle => 'Error común a evitar';
+
+  @override
+  String get detailWatchVideoBtn => 'Ver video de técnica';
+
+  @override
+  String get detailVideoDialogTitle => 'Video de técnica';
+
+  @override
+  String detailVideoDialogBody(String name) {
+    return 'Abre este enlace en tu navegador para ver la demostración de $name:';
+  }
+
+  @override
+  String get detailVisualBadge => 'Animación GIF/WebP';
+
+  @override
+  String get detailPrimaryMusclePrefix => 'Principal';
+
+  @override
+  String get pickerTitle => 'Agregar ejercicio del catálogo';
+
+  @override
+  String get pickerSearchHint => 'Buscar ejercicio...';
+
+  @override
+  String get pickerAlreadyInDay => 'Ya en este día';
+
+  @override
+  String get pickerViewTechniqueTooltip => 'Ver técnica';
+
+  @override
+  String get routineDetailDaysHeader => 'Días de entrenamiento';
+
+  @override
+  String get routineDetailEmpty =>
+      'Esta rutina aún no tiene ejercicios configurados.';
+
+  @override
+  String routineDetailDayLabel(int index, String name) {
+    return 'Día $index: $name';
+  }
+
+  @override
+  String routineDetailDayMeta(int exercises, int sets) {
+    return '$exercises ejercicios · $sets series';
+  }
+
+  @override
+  String get routineDetailTapHint =>
+      'Toca cualquier ejercicio para abrir su guía visual de postura y técnica.';
+
+  @override
+  String routineDetailStartBtn(String dayName) {
+    return 'Iniciar entrenamiento · $dayName';
+  }
+
+  @override
+  String get routineDetailEditTooltip => 'Editar rutina';
+
+  @override
+  String routineDetailDaysPerWeek(int count) {
+    return '$count días/sem';
+  }
+
+  @override
+  String routineDetailComplementaryAdded(String exercise, String dayName) {
+    return '$exercise agregado a $dayName.';
+  }
+
+  @override
+  String routineExerciseRest(String time) {
+    return 'Descanso $time';
+  }
+
+  @override
+  String get generatorTitleConfig => 'Generar rutina offline';
+
+  @override
+  String get generatorTitlePreview => 'Vista previa de rutina';
+
+  @override
+  String get generatorBackTooltip => 'Volver a configuración';
+
+  @override
+  String get generatorStep1Badge => 'Paso 1 de 2 · Motor 100% offline';
+
+  @override
+  String get generatorStep2Badge => 'Paso 2 de 2 · Revisa y guarda tu plan';
+
+  @override
+  String get generatorDaysQuestion => '¿Cuántos días por semana entrenas?';
+
+  @override
+  String get generatorSplitFullBody => 'Split automático: Full Body';
+
+  @override
+  String get generatorSplitUpperLower => 'Split automático: Torso / Pierna';
+
+  @override
+  String get generatorSplitPpl =>
+      'Split automático: Push / Pull / Legs + Torso / Pierna';
+
+  @override
+  String get generatorTimeTitle => 'Tiempo disponible por sesión';
+
+  @override
+  String get generatorTimeDesc =>
+      'Ajusta automáticamente el número de ejercicios y series.';
+
+  @override
+  String get generatorGoalTitle => 'Objetivo principal';
+
+  @override
+  String get generatorGoalDesc =>
+      'Define los rangos de repeticiones y tiempos de descanso.';
+
+  @override
+  String get generatorEquipmentTitle => 'Equipamiento disponible';
+
+  @override
+  String get generatorEquipmentDesc =>
+      'Selecciona uno o varios equipos según tu lugar de entrenamiento.';
+
+  @override
+  String get generatorPreviewBtn => 'Generar vista previa';
+
+  @override
+  String get generatorVariantBtn => 'Variante';
+
+  @override
+  String get generatorSaveBtn => 'Guardar rutina';
+
+  @override
+  String get builderTitleCreate => 'Crear rutina manual';
+
+  @override
+  String get builderTitleEdit => 'Editar rutina';
+
+  @override
+  String get builderNameHint => 'Ej. Torso / Pierna personal';
+
+  @override
+  String get builderDescLabel => 'Descripción (opcional)';
+
+  @override
+  String get builderDescHint => 'Notas o enfoque de la rutina';
+
+  @override
+  String get builderGoalLabel => 'Objetivo';
+
+  @override
+  String get builderDurationLabel => 'Duración estimada';
+
+  @override
+  String builderDaysHeader(int count) {
+    return 'Días ($count)';
+  }
+
+  @override
+  String get builderAddDay => 'Añadir día';
+
+  @override
+  String get builderDayNameLabel => 'Nombre del día (ej. Torso A, Pierna B)';
+
+  @override
+  String get builderDeleteDayTooltip => 'Eliminar este día';
+
+  @override
+  String get builderDayExercisesHeader => 'Ejercicios del día';
+
+  @override
+  String get builderReorderHint => 'Arrastra para reordenar';
+
+  @override
+  String get builderEmptyDayTitle => 'Sin ejercicios en este día todavía';
+
+  @override
+  String get builderEmptyDayDesc =>
+      'Agrega ejercicios desde el catálogo para configurar series, reps y descansos.';
+
+  @override
+  String get builderAddFromCatalogBtn => 'Agregar ejercicio del catálogo';
+
+  @override
+  String get builderSaveChangesBtn => 'Guardar cambios';
+
+  @override
+  String get builderValidationNoName => 'Escribe un nombre para tu rutina.';
+
+  @override
+  String get builderValidationNoExercises =>
+      'Agrega al menos un ejercicio desde el catálogo antes de guardar.';
+
+  @override
+  String get builderEditSetsTooltip => 'Ajustar series y reps';
+
+  @override
+  String get builderRemoveExerciseTooltip => 'Quitar ejercicio';
+
+  @override
+  String get builderPrescriptionSets => 'Series';
+
+  @override
+  String get builderPrescriptionRepsLabel =>
+      'Repeticiones objetivo (ej. 8-12 o 10)';
+
+  @override
+  String get builderPrescriptionRestLabel => 'Descanso (segundos)';
+
+  @override
+  String get builderPrescriptionApply => 'Aplicar cambios';
+
+  @override
+  String get activeWorkoutCloseTooltip => 'Cerrar sesión';
+
+  @override
+  String get activeWorkoutFinishBtn => 'Terminar';
+
+  @override
+  String get activeWorkoutFreeEmptyTitle => 'Sesión libre lista para empezar';
+
+  @override
+  String get activeWorkoutFreeEmptyDesc =>
+      'Agrega ejercicios desde el catálogo para registrar series, ver tu historial fantasma y activar el temporizador de descanso.';
+
+  @override
+  String get activeWorkoutAddExerciseBtn => 'Agregar ejercicio';
+
+  @override
+  String get activeWorkoutCoachBtn => 'Coach IA';
+
+  @override
+  String get activeWorkoutAskCoachTooltip => 'Preguntar al Coach IA';
+
+  @override
+  String get activeWorkoutNotesLabel => 'Notas de la sesión (opcional)';
+
+  @override
+  String get activeWorkoutNotesHint =>
+      'Sensaciones, energía o ajustes para la próxima';
+
+  @override
+  String get activeWorkoutNoSetsWarning =>
+      'Marca al menos una serie como completada antes de terminar.';
+
+  @override
+  String get activeWorkoutRestDoneMsg =>
+      'Descanso completado · ¡Listo para la siguiente serie!';
+
+  @override
+  String get activeWorkoutExitTitle => '¿Salir de la sesión?';
+
+  @override
+  String get activeWorkoutExitBody =>
+      'Tienes series registradas en esta sesión. Si sales ahora sin terminar, se perderá el progreso actual.';
+
+  @override
+  String get activeWorkoutKeepTraining => 'Seguir entrenando';
+
+  @override
+  String get activeWorkoutDiscard => 'Descartar sesión';
+
+  @override
+  String activeWorkoutTargetMeta(String reps, int seconds) {
+    return 'Objetivo: $reps reps · Descanso ${seconds}s';
+  }
+
+  @override
+  String get activeWorkoutSwapBtn => 'Cambiar';
+
+  @override
+  String get activeWorkoutTechniqueTooltip => 'Ver postura y técnica';
+
+  @override
+  String get activeWorkoutColHistory => 'Historial';
+
+  @override
+  String get activeWorkoutColWeight => 'kg';
+
+  @override
+  String get activeWorkoutColReps => 'Reps';
+
+  @override
+  String activeWorkoutGhostPrefix(String weight, int reps) {
+    return 'Últ: $weight kg × $reps';
+  }
+
+  @override
+  String get activeWorkoutAddSetBtn => 'Añadir serie';
+
+  @override
+  String get activeWorkoutCompleteSetTooltip => 'Completar serie';
+
+  @override
+  String get activeWorkoutUncheckSetTooltip => 'Desmarcar serie';
+
+  @override
+  String activeWorkoutSwappedToday(String name) {
+    return 'Cambiado a $name solo para hoy.';
+  }
+
+  @override
+  String activeWorkoutSwappedRoutine(String name) {
+    return 'Cambiado a $name y actualizado en la rutina.';
+  }
+
+  @override
+  String get activeWorkoutComplementaryTitle =>
+      'Complementarios para cerrar tu sesión';
+
+  @override
+  String activeWorkoutExerciseAdded(String name) {
+    return '$name agregado a la sesión.';
+  }
+
+  @override
+  String get activeWorkoutSummaryTitle => '¡Entrenamiento guardado!';
+
+  @override
+  String get activeWorkoutSummaryDuration => 'Duración';
+
+  @override
+  String get activeWorkoutSummarySets => 'Series';
+
+  @override
+  String get activeWorkoutSummaryVolume => 'Volumen';
+
+  @override
+  String get activeWorkoutSummaryCalories => 'Calorías est.';
+
+  @override
+  String get restTimerActive => 'Descanso activo';
+
+  @override
+  String get restTimerSkip => 'Omitir';
+
+  @override
+  String get cardioTitle => 'Cardio y caminadora';
+
+  @override
+  String get cardioFormHeader => 'Registrar sesión de cardio';
+
+  @override
+  String get cardioDurationLabel => 'Duración (minutos)';
+
+  @override
+  String get cardioSpeedLabel => 'Velocidad (km/h)';
+
+  @override
+  String get cardioInclineLabel => 'Inclinación (%)';
+
+  @override
+  String get cardioDistanceLabel => 'Distancia (km, opc.)';
+
+  @override
+  String get cardioStepsLabel => 'Pasos (opc.)';
+
+  @override
+  String get cardioCaloriesLabel => 'Calorías estimadas (kcal)';
+
+  @override
+  String get cardioCaloriesManual => 'Editado manualmente';
+
+  @override
+  String get cardioCaloriesAuto => 'Estimado automático por fórmula MET';
+
+  @override
+  String get cardioRecalculate => 'Recalcular';
+
+  @override
+  String get cardioNotesLabel => 'Notas (opcional)';
+
+  @override
+  String get cardioNotesHint => 'Ej. Zona 2 post-pierna';
+
+  @override
+  String get cardioSaveBtn => 'Guardar sesión de cardio';
+
+  @override
+  String get cardioInvalidDuration => 'Ingresa una duración válida en minutos.';
+
+  @override
+  String cardioSavedMsg(String type, int kcal) {
+    return 'Sesión de $type guardada ($kcal kcal est.).';
+  }
+
+  @override
+  String get cardioRecentHeader => 'Sesiones recientes';
+
+  @override
+  String get cardioEmptyHistory =>
+      'Aún no hay sesiones de cardio registradas. Guarda tu primera caminata o sesión de caminadora arriba.';
+
+  @override
+  String get cardioDeleteTooltip => 'Eliminar sesión';
+
+  @override
+  String cardioInclineTag(String value) {
+    return '$value% incl.';
+  }
+
+  @override
+  String cardioStepsTag(int steps) {
+    return '$steps pasos';
+  }
+
+  @override
+  String get swapEyebrow => 'REEMPLAZO EN VIVO · OFFLINE';
+
+  @override
+  String swapTitle(String name) {
+    return 'Cambiar $name';
+  }
+
+  @override
+  String get swapTodayOnly => 'Solo para hoy';
+
+  @override
+  String get swapUpdateRoutine => 'Actualizar en la rutina';
+
+  @override
+  String get swapNoAlternatives =>
+      'No encontramos alternativas adicionales con ese criterio.';
+
+  @override
+  String get swapAskWhy => '¿Por qué?';
+
+  @override
+  String get swapUseReplacement => 'Usar reemplazo';
+
+  @override
+  String get complementaryDefaultTitle =>
+      'Ejercicios complementarios sugeridos';
+
+  @override
+  String get complementaryBadge => 'Equilibrio';
+
+  @override
+  String coachSheetTitle(String session) {
+    return 'Coach IA · $session';
+  }
+
+  @override
+  String get coachSheetSubtitle =>
+      'Gemini BYOK con respaldo automático offline';
+
+  @override
+  String get coachQuickPromptsLabel => 'Consultas rápidas';
+
+  @override
+  String get coachQuickPrompt1 =>
+      'Solo tengo 30 min hoy y me duele la espalda baja';
+
+  @override
+  String get coachQuickPrompt2 => 'Estoy fatigado hoy, ¿cómo adapto la sesión?';
+
+  @override
+  String get coachQuickPrompt3 =>
+      'Tengo molestia en la muñeca, ¿qué debería cambiar?';
+
+  @override
+  String get coachInputLabel => '¿Cómo te sientes o qué necesitas ajustar hoy?';
+
+  @override
+  String get coachInputHint =>
+      'Ej. Solo tengo 30 min hoy y me duele la espalda baja';
+
+  @override
+  String get coachSubmitBtn => 'Preguntar al Coach IA';
+
+  @override
+  String get coachSubmittingBtn => 'Consultando...';
+
+  @override
+  String get mobilityEyebrow => 'MOVILIDAD POSTURAL';
+
+  @override
+  String get mobilityHeadline => 'Micro-rutinas guiadas (5–8 min)';
+
+  @override
+  String mobilityWeeklyBadge(int count) {
+    return '$count esta sem.';
+  }
+
+  @override
+  String get mobilityReminderCardTitle => 'Recordatorio diario de pausa';
+
+  @override
+  String mobilityReminderScheduled(String time) {
+    return 'Programado a las $time (toca para cambiar)';
+  }
+
+  @override
+  String mobilityReminderOptional(String time) {
+    return 'Opcional · toca para elegir hora ($time)';
+  }
+
+  @override
+  String get mobilityEmptyCategory =>
+      'No hay micro-rutinas en esta categoría todavía.';
+
+  @override
+  String get mobilityStartGuidedBtn => 'Iniciar sesión guiada';
+
+  @override
+  String get mobilityPlayerNoSteps =>
+      'Esta micro-rutina no tiene pasos configurados.';
+
+  @override
+  String get mobilityPlayerPaused => 'En pausa';
+
+  @override
+  String get mobilityPlayerRunning => 'En curso';
+
+  @override
+  String get mobilityPlayerRightSide => 'Lado derecho · segunda mitad';
+
+  @override
+  String get mobilityPlayerLeftSide =>
+      'Lado izquierdo · cambia a mitad del tiempo';
+
+  @override
+  String mobilityPlayerNextLabel(String title) {
+    return 'Siguiente: $title';
+  }
+
+  @override
+  String get mobilityPlayerPrev => 'Anterior';
+
+  @override
+  String get mobilityPlayerPause => 'Pausa';
+
+  @override
+  String get mobilityPlayerResume => 'Reanudar';
+
+  @override
+  String get mobilityPlayerNextTooltip => 'Siguiente';
+
+  @override
+  String get mobilityPlayerFinishTooltip => 'Finalizar';
+
+  @override
+  String get mobilityPlayerDoneTitle => '¡Pausa completada!';
+
+  @override
+  String mobilityPlayerDoneBody(String name, int steps, String duration) {
+    return 'Completaste \"$name\" ($steps pasos · $duration). Registro guardado en tu historial local.';
+  }
+
+  @override
+  String get progressEyebrow => 'ANALÍTICAS';
+
+  @override
+  String get progressHeadline => 'Volumen, 1RM y recuperación';
+
+  @override
+  String get progressRefreshTooltip => 'Actualizar analíticas';
+
+  @override
+  String get progressRange7d => '7D';
+
+  @override
+  String get progressRange30d => '30D';
+
+  @override
+  String get progressRange90d => '90D';
+
+  @override
+  String get progressRangeAll => 'Todo';
+
+  @override
+  String get progressKpiWorkouts => 'Entrenamientos';
+
+  @override
+  String get progressKpiVolume => 'Volumen total';
+
+  @override
+  String get progressKpiCardio => 'Cardio';
+
+  @override
+  String get progressKpiStreak => 'Racha actual';
+
+  @override
+  String progressStreakDays(int days) {
+    return '$days d';
+  }
+
+  @override
+  String get progressConsistencyTitle => 'Consistencia (7D / 30D)';
+
+  @override
+  String progressConsistencyStrength(int d7, int d30) {
+    return 'Fuerza: $d7 / $d30';
+  }
+
+  @override
+  String progressConsistencyCardio(int d7, int d30) {
+    return 'Cardio: ${d7}m / ${d30}m';
+  }
+
+  @override
+  String progressConsistencyMobility(int d7, int d30) {
+    return 'Movilidad: ${d7}m / ${d30}m';
+  }
+
+  @override
+  String progressConsistencyCheckins(int d7, int d30) {
+    return 'Check-ins: $d7 / $d30';
+  }
+
+  @override
+  String get progressWeeklyVolumeTitle => 'Volumen semanal';
+
+  @override
+  String progressWeeklyVolumePeak(String value) {
+    return 'Pico $value kg';
+  }
+
+  @override
+  String get progressWeeklyVolumeSubtitle =>
+      'Suma semanal de peso × repeticiones en sesiones completadas.';
+
+  @override
+  String get progressWeeklyVolumeEmpty =>
+      'Registra tu primera sesión de fuerza para ver tu tendencia de volumen semanal.';
+
+  @override
+  String get progressMuscleTitle => 'Distribución por grupo muscular';
+
+  @override
+  String get progressMuscleSubtitle =>
+      'Series efectivas y volumen acumulado por músculo principal.';
+
+  @override
+  String get progressMuscleEmpty =>
+      'Completa series en una sesión para visualizar el balance entre grupos musculares.';
+
+  @override
+  String progressMuscleRowMeta(int sets, String volume) {
+    return '$sets series · $volume kg';
+  }
+
+  @override
+  String get progressExerciseTitle => 'Progreso por ejercicio';
+
+  @override
+  String progressExercisePrBadge(String value) {
+    return 'PR $value';
+  }
+
+  @override
+  String get progressExerciseLabel => 'Ejercicio';
+
+  @override
+  String progressExercisePrDetail(String weight, int reps, String oneRm) {
+    return 'PR actual: $weight × $reps · 1RM est. $oneRm';
+  }
+
+  @override
+  String get progressMetric1Rm => '1RM est. (Epley)';
+
+  @override
+  String get progressMetricMaxWeight => 'Peso máximo';
+
+  @override
+  String get progressExerciseEmpty =>
+      'Registra 2 sesiones de este ejercicio para ver tu curva de progreso.';
+
+  @override
+  String progressExerciseSingle(String weight) {
+    return 'Tienes 1 sesión registrada ($weight). Registra una segunda sesión para ver tu curva de progreso.';
+  }
+
+  @override
+  String get progressSleepTitle => 'Sueño y Readiness vs. Rendimiento';
+
+  @override
+  String progressSleepAvgBadge(String hours) {
+    return '$hours h prom.';
+  }
+
+  @override
+  String get progressSleepSubtitle =>
+      'Volumen promedio levantado en los días que coinciden con tu check-in matutino.';
+
+  @override
+  String get progressSleepByReadiness => 'Por Readiness';
+
+  @override
+  String get progressSleepByHours => 'Por horas de sueño';
+
+  @override
+  String get progressSleepEmpty =>
+      'Registra tu check-in matutino en la pestaña Hoy los días que entrenes para descubrir cómo impacta tu descanso en el volumen levantado.';
+
+  @override
+  String progressSleepRangeLabel(String range) {
+    return 'Sueño $range';
+  }
+
+  @override
+  String progressSleepPerSession(String volume, int count) {
+    return '$volume kg/ses. ($count)';
+  }
+
+  @override
+  String get progressSleepNoSessions => 'Sin sesiones';
+
+  @override
+  String get muscleChest => 'Pecho';
+
+  @override
+  String get muscleBack => 'Espalda';
+
+  @override
+  String get muscleShoulders => 'Hombro';
+
+  @override
+  String get muscleQuads => 'Cuádriceps';
+
+  @override
+  String get muscleHamstringsGlutes => 'Femoral / Glúteo';
+
+  @override
+  String get muscleBiceps => 'Bíceps';
+
+  @override
+  String get muscleTriceps => 'Tríceps';
+
+  @override
+  String get muscleCore => 'Core';
+
+  @override
+  String get patternHorizontalPush => 'Empuje horizontal';
+
+  @override
+  String get patternVerticalPush => 'Empuje vertical';
+
+  @override
+  String get patternHorizontalPull => 'Jalón horizontal';
+
+  @override
+  String get patternVerticalPull => 'Jalón vertical';
+
+  @override
+  String get patternKneeDominant => 'Dominante de rodilla';
+
+  @override
+  String get patternHipHinge => 'Bisagra de cadera';
+
+  @override
+  String get patternCore => 'Core';
+
+  @override
+  String get patternIsolation => 'Aislamiento';
+
+  @override
+  String get equipBarbell => 'Barra';
+
+  @override
+  String get equipDumbbells => 'Mancuernas';
+
+  @override
+  String get equipCable => 'Polea';
+
+  @override
+  String get equipMachine => 'Máquina';
+
+  @override
+  String get equipBodyweight => 'Peso corporal';
+
+  @override
+  String get equipBand => 'Banda';
+
+  @override
+  String get equipFullGym => 'Gimnasio completo';
+
+  @override
+  String get fatigueLow => 'Bajo';
+
+  @override
+  String get fatigueMedium => 'Medio';
+
+  @override
+  String get fatigueHigh => 'Alto';
+
+  @override
+  String get jointLowBackSafe => 'Cuida zona lumbar';
+
+  @override
+  String get jointWristFriendly => 'Amigable con muñecas';
+
+  @override
+  String get jointKneeFriendly => 'Amigable con rodillas';
+
+  @override
+  String get jointShoulderFriendly => 'Cuida hombros';
+
+  @override
+  String get jointElbowFriendly => 'Amigable con codos';
+
+  @override
+  String get goalRecomposition => 'Recomposición';
+
+  @override
+  String get goalStrength => 'Fuerza';
+
+  @override
+  String get goalHypertrophy => 'Hipertrofia';
+
+  @override
+  String get goalEndurance => 'Resistencia';
+
+  @override
+  String get cardioTreadmill => 'Caminadora';
+
+  @override
+  String get cardioWalk => 'Caminata';
+
+  @override
+  String get cardioBike => 'Bicicleta';
+
+  @override
+  String get cardioElliptical => 'Elíptica';
+
+  @override
+  String get cardioOther => 'Otro';
+
+  @override
+  String get swapReasonNoEquip => 'Sin equipo';
+
+  @override
+  String get swapReasonNoEquipDesc => 'Equipo ocupado o no disponible';
+
+  @override
+  String get swapReasonLowerFatigue => 'Menor fatiga';
+
+  @override
+  String get swapReasonLowerFatigueDesc =>
+      'Fatiga acumulada o baja energía hoy';
+
+  @override
+  String get swapReasonLowBack => 'Cuidar espalda';
+
+  @override
+  String get swapReasonLowBackDesc => 'Alternativas amigables con zona lumbar';
+
+  @override
+  String get swapReasonWrists => 'Cuidar muñecas';
+
+  @override
+  String get swapReasonWristsDesc => 'Menor estrés articular en muñecas';
+
+  @override
+  String get swapReasonKnees => 'Cuidar rodillas';
+
+  @override
+  String get swapReasonKneesDesc => 'Menor carga o impacto sobre rodillas';
+
+  @override
+  String get mobilityCatNeckBack => 'Cuello y espalda';
+
+  @override
+  String get mobilityCatHips => 'Caderas';
+
+  @override
+  String get mobilityCatWrists => 'Muñecas';
+
+  @override
+  String get mobilityCatWarmup => 'Calentamiento';
+
+  @override
+  String get mobilityCatCooldown => 'Enfriamiento';
+}

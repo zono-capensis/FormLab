@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ai/gemini_coach_service.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/exercise.dart';
@@ -112,6 +113,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -154,7 +156,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'REEMPLAZO EN VIVO · OFFLINE',
+                            l10n.swapEyebrow,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: colorScheme.primary,
                               letterSpacing: 1.1,
@@ -163,7 +165,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Cambiar ${widget.currentExercise.name}',
+                            l10n.swapTitle(widget.currentExercise.name),
                             style: theme.textTheme.titleMedium,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -172,7 +174,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Cerrar',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -188,7 +190,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                     for (var i = 0; i < SwapReason.values.length; i++) ...<Widget>[
                       if (i > 0) const SizedBox(width: 8),
                       ChoiceChip(
-                        label: Text(SwapReason.values[i].label),
+                        label: Text(SwapReason.values[i].localizedLabel(l10n)),
                         selected: _selectedReason == SwapReason.values[i],
                         onSelected: (_) {
                           setState(() {
@@ -208,7 +210,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        _selectedReason.description,
+                        _selectedReason.localizedDescription(l10n),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -221,16 +223,16 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                   child: SegmentedButton<bool>(
-                    segments: const <ButtonSegment<bool>>[
+                    segments: <ButtonSegment<bool>>[
                       ButtonSegment<bool>(
                         value: false,
-                        icon: Icon(Icons.today_outlined, size: 16),
-                        label: Text('Solo para hoy'),
+                        icon: const Icon(Icons.today_outlined, size: 16),
+                        label: Text(l10n.swapTodayOnly),
                       ),
                       ButtonSegment<bool>(
                         value: true,
-                        icon: Icon(Icons.update_rounded, size: 16),
-                        label: Text('Actualizar en la rutina'),
+                        icon: const Icon(Icons.update_rounded, size: 16),
+                        label: Text(l10n.swapUpdateRoutine),
                       ),
                     ],
                     selected: <bool>{_updateRoutine},
@@ -246,7 +248,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Text(
-                            'No encontramos alternativas adicionales con ese criterio.',
+                            l10n.swapNoAlternatives,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -300,7 +302,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                       ),
                                     ),
                                     IconButton(
-                                      tooltip: 'Ver técnica',
+                                      tooltip: l10n.pickerViewTechniqueTooltip,
                                       onPressed: () => ExerciseDetailSheet.show(
                                         context,
                                         candidate,
@@ -318,7 +320,8 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                   runSpacing: 6,
                                   children: <Widget>[
                                     StatusPill(
-                                      label: candidate.equipment.label,
+                                      label:
+                                          candidate.equipment.localizedLabel(l10n),
                                       color: colorScheme.secondary,
                                       icon:
                                           ExerciseVisualHelpers.iconForEquipment(
@@ -326,8 +329,10 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                       ),
                                     ),
                                     StatusPill(
-                                      label:
-                                          'Fatiga ${candidate.fatigueLevel.label}',
+                                      label: l10n.exerciseFatigueBadge(
+                                        candidate.fatigueLevel
+                                            .localizedLabel(l10n),
+                                      ),
                                       color: fatigueColor,
                                       icon: Icons.bolt_rounded,
                                     ),
@@ -336,8 +341,9 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                           _selectedReason.jointTag,
                                         ))
                                       StatusPill(
-                                        label: JointFriendlyTags.labelFor(
+                                        label: LocalizedTagHelpers.jointTagLabel(
                                           _selectedReason.jointTag!,
+                                          l10n,
                                         ),
                                         color: colors.readinessGreen,
                                         icon: Icons.verified_user_outlined,
@@ -391,7 +397,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                         Icons.auto_awesome_outlined,
                                         size: 16,
                                       ),
-                                      label: const Text('¿Por qué?'),
+                                      label: Text(l10n.swapAskWhy),
                                     ),
                                     const Spacer(),
                                     FilledButton.icon(
@@ -411,7 +417,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                         Icons.swap_horiz_rounded,
                                         size: 18,
                                       ),
-                                      label: const Text('Usar reemplazo'),
+                                      label: Text(l10n.swapUseReplacement),
                                     ),
                                   ],
                                 ),

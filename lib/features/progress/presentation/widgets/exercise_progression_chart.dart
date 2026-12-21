@@ -2,18 +2,15 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../workout/domain/exercise.dart';
 import '../../domain/progress_analytics.dart';
 
 enum _ExerciseChartMetric {
-  estimated1Rm('1RM est. (Epley)'),
-  maxWeight('Peso máximo');
-
-  const _ExerciseChartMetric(this.label);
-
-  final String label;
+  estimated1Rm,
+  maxWeight,
 }
 
 /// Tarjeta de progresión por ejercicio con selector, insignia PR y curva `CustomPaint`.
@@ -63,6 +60,7 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -84,13 +82,13 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Progreso por ejercicio',
+                  l10n.progressExerciseTitle,
                   style: theme.textTheme.titleMedium,
                 ),
               ),
               if (pr != null)
                 StatusPill(
-                  label: 'PR ${_formatKg(pr.maxWeightKg)}',
+                  label: l10n.progressExercisePrBadge(_formatKg(pr.maxWeightKg)),
                   color: colors.readinessGreen,
                   icon: Icons.emoji_events_outlined,
                 ),
@@ -101,7 +99,7 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
             initialValue: widget.selectedExercise.id,
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: 'Ejercicio',
+              labelText: l10n.progressExerciseLabel,
               filled: true,
               fillColor: colorScheme.surfaceContainerHigh,
               isDense: true,
@@ -152,8 +150,11 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'PR actual: ${_formatKg(pr.maxWeightKg)} × ${pr.repsAtMaxWeight} · '
-                      '1RM est. ${_formatKg(pr.bestEstimated1RmKg)}',
+                      l10n.progressExercisePrDetail(
+                        _formatKg(pr.maxWeightKg),
+                        pr.repsAtMaxWeight,
+                        _formatKg(pr.bestEstimated1RmKg),
+                      ),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colorScheme.onSurface,
                         fontFeatures: const <FontFeature>[
@@ -172,7 +173,11 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
             children: _ExerciseChartMetric.values
                 .map(
                   (metric) => ChoiceChip(
-                    label: Text(metric.label),
+                    label: Text(
+                      metric == _ExerciseChartMetric.estimated1Rm
+                          ? l10n.progressMetric1Rm
+                          : l10n.progressMetricMaxWeight,
+                    ),
                     selected: _metric == metric,
                     onSelected: (_) => setState(() => _metric = metric),
                   ),
@@ -198,8 +203,10 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
                   const SizedBox(height: 8),
                   Text(
                     points.isEmpty
-                        ? 'Registra 2 sesiones de este ejercicio para ver tu curva de progreso.'
-                        : 'Tienes 1 sesión registrada (${_formatKg(points.first.maxWeightKg)}). Registra una segunda sesión para ver tu curva de progreso.',
+                        ? l10n.progressExerciseEmpty
+                        : l10n.progressExerciseSingle(
+                            _formatKg(points.first.maxWeightKg),
+                          ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       height: 1.4,

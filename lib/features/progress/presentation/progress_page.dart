@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../workout/data/exercise_seed.dart';
@@ -94,6 +95,7 @@ class _ProgressPageState extends State<ProgressPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -118,6 +120,7 @@ class _ProgressPageState extends State<ProgressPage> {
     );
 
     final summary = snapshot.summary;
+    final rangeLabel = _selectedRange.localizedLabel(l10n);
 
     return RefreshIndicator(
       onRefresh: _loadData,
@@ -132,7 +135,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'ANALÍTICAS',
+                      l10n.progressEyebrow,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.primary,
                         letterSpacing: 1.2,
@@ -141,14 +144,14 @@ class _ProgressPageState extends State<ProgressPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Volumen, 1RM y recuperación',
+                      l10n.progressHeadline,
                       style: theme.textTheme.headlineSmall,
                     ),
                   ],
                 ),
               ),
               IconButton(
-                tooltip: 'Actualizar analíticas',
+                tooltip: l10n.progressRefreshTooltip,
                 onPressed: _loadData,
                 icon: const Icon(Icons.refresh_rounded),
               ),
@@ -162,7 +165,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   .map(
                     (range) => ButtonSegment<ProgressTimeRange>(
                       value: range,
-                      label: Text(range.label),
+                      label: Text(range.localizedLabel(l10n)),
                     ),
                   )
                   .toList(growable: false),
@@ -185,7 +188,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   child: _KpiTile(
                     icon: Icons.fitness_center_rounded,
                     accentColor: colorScheme.primary,
-                    label: 'Entrenamientos',
+                    label: l10n.progressKpiWorkouts,
                     value: '${summary.strengthSessions}',
                   ),
                 ),
@@ -194,7 +197,7 @@ class _ProgressPageState extends State<ProgressPage> {
                   child: _KpiTile(
                     icon: Icons.bar_chart_rounded,
                     accentColor: colorScheme.secondary,
-                    label: 'Volumen total',
+                    label: l10n.progressKpiVolume,
                     value:
                         '${WeeklyVolumeChartCard.formatCompactVolume(summary.totalVolumeKg)} kg',
                   ),
@@ -208,8 +211,8 @@ class _ProgressPageState extends State<ProgressPage> {
                   child: _KpiTile(
                     icon: Icons.directions_run_rounded,
                     accentColor: colors.cardioAccent,
-                    label: 'Cardio',
-                    value: '${summary.cardioMinutes} min',
+                    label: l10n.progressKpiCardio,
+                    value: l10n.commonMinCount(summary.cardioMinutes),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -217,8 +220,8 @@ class _ProgressPageState extends State<ProgressPage> {
                   child: _KpiTile(
                     icon: Icons.local_fire_department_outlined,
                     accentColor: colors.readinessGreen,
-                    label: 'Racha actual',
-                    value: '${summary.currentStreakDays} d',
+                    label: l10n.progressKpiStreak,
+                    value: l10n.progressStreakDays(summary.currentStreakDays),
                   ),
                 ),
               ],
@@ -231,12 +234,12 @@ class _ProgressPageState extends State<ProgressPage> {
             const SizedBox(height: 16),
             WeeklyVolumeChartCard(
               points: snapshot.weeklyVolume,
-              rangeLabel: _selectedRange.label,
+              rangeLabel: rangeLabel,
             ),
             const SizedBox(height: 16),
             MuscleDistributionCard(
               breakdown: snapshot.muscleBreakdown,
-              rangeLabel: _selectedRange.label,
+              rangeLabel: rangeLabel,
             ),
             const SizedBox(height: 16),
             ExerciseProgressionCard(
@@ -314,6 +317,7 @@ class _ConsistencyStripCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -323,26 +327,38 @@ class _ConsistencyStripCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('Consistencia (7D / 30D)', style: theme.textTheme.titleSmall),
+          Text(l10n.progressConsistencyTitle, style: theme.textTheme.titleSmall),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: <Widget>[
               StatusPill(
-                label: 'Fuerza: ${last7.strengthSessions} / ${last30.strengthSessions}',
+                label: l10n.progressConsistencyStrength(
+                  last7.strengthSessions,
+                  last30.strengthSessions,
+                ),
                 color: colorScheme.primary,
               ),
               StatusPill(
-                label: 'Cardio: ${last7.cardioMinutes}m / ${last30.cardioMinutes}m',
+                label: l10n.progressConsistencyCardio(
+                  last7.cardioMinutes,
+                  last30.cardioMinutes,
+                ),
                 color: colors.cardioAccent,
               ),
               StatusPill(
-                label: 'Movilidad: ${last7.mobilityMinutes}m / ${last30.mobilityMinutes}m',
+                label: l10n.progressConsistencyMobility(
+                  last7.mobilityMinutes,
+                  last30.mobilityMinutes,
+                ),
                 color: colors.mobilityAccent,
               ),
               StatusPill(
-                label: 'Check-ins: ${last7.checkinDays} / ${last30.checkinDays}',
+                label: l10n.progressConsistencyCheckins(
+                  last7.checkinDays,
+                  last30.checkinDays,
+                ),
                 color: colors.readinessGreen,
               ),
             ],

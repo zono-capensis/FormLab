@@ -11,6 +11,7 @@ import 'package:formlab/features/today/domain/readiness_calculator_service.dart'
 import 'package:formlab/features/today/presentation/today_page.dart';
 import 'package:formlab/features/workout/data/routine_repository.dart';
 import 'package:formlab/features/workout/domain/routine.dart';
+import 'package:formlab/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -83,6 +84,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: TodayPage(
             checkinRepository: checkinRepo,
@@ -128,6 +132,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: MobilityPage(repository: mobilityRepo)),
       ),
     );
@@ -173,6 +180,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: MobilityPlayerScreen(
           routine: shortRoutine,
           repository: mobilityRepo,

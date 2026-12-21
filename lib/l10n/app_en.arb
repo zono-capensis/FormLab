@@ -1,0 +1,755 @@
+{
+  "@@locale": "en",
+  "appName": "FormLab",
+  "navToday": "Today",
+  "navWorkout": "Workout",
+  "navMobility": "Mobility",
+  "navProgress": "Progress",
+  "settingsTitle": "Settings",
+  "commonClose": "Close",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonDelete": "Delete",
+  "commonEdit": "Edit",
+  "commonRename": "Rename",
+  "commonContinue": "Continue",
+  "commonAdd": "Add",
+  "commonAll": "All",
+  "commonAllFem": "All",
+  "commonView": "View",
+  "commonOffline": "Offline",
+  "commonCopyLink": "Copy link",
+  "commonLinkCopied": "Link copied to clipboard",
+  "commonDaysCount": "{count} days",
+  "@commonDaysCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "commonMinCount": "{count} min",
+  "@commonMinCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "commonApproxMin": "~{count} min",
+  "@commonApproxMin": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "commonSetsCount": "{count} sets",
+  "@commonSetsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "commonExercisesCount": "{count} exercises",
+  "@commonExercisesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "commonStepsCount": "{count} steps",
+  "@commonStepsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsAppearanceSection": "Appearance",
+  "settingsThemeTitle": "App theme",
+  "settingsThemeSubtitle": "Saved locally in user_preferences (SQLite).",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsLanguageSection": "Language",
+  "settingsLanguageTitle": "App language",
+  "settingsLanguageSubtitle": "Changes immediately and persists locally on this device.",
+  "settingsLanguageSystem": "System",
+  "settingsLanguageSpanish": "Español",
+  "settingsLanguageEnglish": "English",
+  "settingsAiSection": "Artificial Intelligence (BYOK)",
+  "settingsGeminiKeyTitle": "Gemini API Key",
+  "settingsGeminiKeyConfigured": "Configured",
+  "settingsGeminiKeyOfflineMode": "Offline mode",
+  "settingsGeminiKeyDesc": "Optional (Bring Your Own Key). Stored only on your device for \"Ask AI Coach\". Without a key, FormLab runs 100% offline.",
+  "settingsGeminiKeyLabel": "Your Google AI Studio API Key",
+  "settingsGeminiShowKey": "Show key",
+  "settingsGeminiHideKey": "Hide key",
+  "settingsGeminiSaveKey": "Save key",
+  "settingsGeminiKeySavedMsg": "Gemini API Key saved locally on this device.",
+  "settingsGeminiKeyClearedMsg": "API Key removed. AI Coach will run in offline mode.",
+  "settingsMobilityReminderSection": "Mobility reminder",
+  "settingsMobilityReminderTitle": "Daily postural break",
+  "settingsMobilityReminderActive": "Active preference: {time}",
+  "@settingsMobilityReminderActive": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "settingsMobilityReminderInactive": "Off · suggested time {time}",
+  "@settingsMobilityReminderInactive": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "settingsEcosystemSection": "Ecosystem (Macrolab & ChefIA)",
+  "settingsHealthConnectTitle": "Health Connect readiness",
+  "settingsHealthConnectOn": "Adapter ready (minSdk 26) · sync prepared",
+  "settingsHealthConnectOff": "Interface ready to sync calorie burn on Android",
+  "settingsMacrolabDesc": "Export date, duration, volume, calories and readiness as JSON.",
+  "settingsMacrolabExportBtn": "Export today's summary (JSON)",
+  "settingsMacrolabDialogTitle": "Today's summary (Macrolab)",
+  "settingsMacrolabDialogDesc": "Structured JSON ready to import or share with Macrolab:",
+  "settingsMacrolabCopyJson": "Copy JSON",
+  "settingsMacrolabCopiedMsg": "Today's JSON summary copied to clipboard.",
+  "settingsChefIaDesc": "Post-workout Deep Link (chefia://recipes) with fallback prompt copy.",
+  "settingsChefIaBtn": "Find post-workout meal in ChefIA",
+  "settingsStorageSection": "Local storage",
+  "settingsStorageTitle": "Offline-First SQLite",
+  "settingsStorageSubtitle": "Database {dbName} · schema v{version} (preferences, check-ins, exercises, routines, sessions, cardio & mobility)",
+  "@settingsStorageSubtitle": {
+    "placeholders": {
+      "dbName": { "type": "String" },
+      "version": { "type": "int" }
+    }
+  },
+  "chefIaNotInstalled": "ChefIA is not installed. Suggested prompt: \"{prompt}\"",
+  "@chefIaNotInstalled": {
+    "placeholders": {
+      "prompt": { "type": "String" }
+    }
+  },
+  "chefIaCopyPrompt": "Copy prompt",
+  "chefIaPromptCopied": "Post-workout prompt copied to clipboard.",
+  "chefIaFallbackPromptTemplate": "High-protein post-workout recipe (~{kcal} kcal burned)",
+  "@chefIaFallbackPromptTemplate": {
+    "placeholders": {
+      "kcal": { "type": "int" }
+    }
+  },
+  "todayEyebrow": "DAILY DASHBOARD",
+  "todayHeadline": "Recovery and today's focus",
+  "todayQuickActionsHeader": "Today's quick actions",
+  "todayCardioRecommendedTitle": "Light cardio recommended",
+  "todayCardioRecommendedDesc": "Low readiness: prioritize Zone 2 treadmill walking and recovery.",
+  "todayCardioRecommendedBtn": "Log light cardio",
+  "todayConfigureRoutineTitle": "Set up your workout routine",
+  "todayConfigureRoutineDesc": "Generate your first offline plan in under 30 seconds.",
+  "todayRoutineSummary": "{exercises} exercises · ~{minutes} min",
+  "@todayRoutineSummary": {
+    "placeholders": {
+      "exercises": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "todayStartSessionBtn": "Start today's session",
+  "todayGenerateOfflineBtn": "Generate offline routine",
+  "todayMobilitySummary": "Recommended micro-routine · {minutes} min · {steps} steps",
+  "@todayMobilitySummary": {
+    "placeholders": {
+      "minutes": { "type": "int" },
+      "steps": { "type": "int" }
+    }
+  },
+  "todayStartMobilityBtn": "Start postural break",
+  "todayChefIaTitle": "Post-workout nutrition (ChefIA)",
+  "todayChefIaDescActive": "Estimated {kcal} active kcal today · find high-protein recipes.",
+  "@todayChefIaDescActive": {
+    "placeholders": {
+      "kcal": { "type": "int" }
+    }
+  },
+  "todayChefIaDescDefault": "Find high-protein meal ideas right after finishing your session.",
+  "readinessTitle": "Readiness Traffic Light",
+  "readinessPending": "Not logged",
+  "readinessOptimalLabel": "Ready to push",
+  "readinessModerateLabel": "Maintenance mode",
+  "readinessLowLabel": "Deload / Recovery",
+  "readinessLightOptimal": "Optimal",
+  "readinessLightOptimalSub": "75–100 · Push",
+  "readinessLightModerate": "Moderate",
+  "readinessLightModerateSub": "50–74 · Maintain",
+  "readinessLightLow": "Deload",
+  "readinessLightLowSub": "<50 · Recover",
+  "readinessPendingDesc": "Complete your morning check-in to calculate your recovery score and adapt training volume and intensity.",
+  "readinessOptimalRec": "Your recovery is in the optimal zone. Aim for progressive overload (+2.5% weight or +1 rep) in today's routine.",
+  "readinessModerateRec": "Moderate recovery. Keep your working weights with clean form or drop 1 set on high-fatigue compounds.",
+  "readinessLowRec": "Accumulated fatigue or low sleep. Prioritize light Zone 2 treadmill cardio and a postural mobility micro-routine.",
+  "checkinTitle": "Morning check-in",
+  "checkinStatusCompleted": "Completed",
+  "checkinStatusPending": "Pending",
+  "checkinCompletedDesc": "Today's check-in saved ({quality}★ sleep quality). You can update it anytime.",
+  "@checkinCompletedDesc": {
+    "placeholders": {
+      "quality": { "type": "String" }
+    }
+  },
+  "checkinPendingDesc": "Log sleep hours, quality, energy and stress in 10 seconds to calculate your readiness.",
+  "checkinMetricSleep": "Sleep",
+  "checkinMetricEnergy": "Energy",
+  "checkinMetricStress": "Stress",
+  "checkinUpdateBtn": "Update today's check-in",
+  "checkinStartBtn": "Log daily check-in",
+  "checkinSleepHoursLabel": "Sleep hours",
+  "checkinSleepQualityLabel": "Sleep quality",
+  "checkinSleepQualityLow": "Poor",
+  "checkinSleepQualityHigh": "Excellent",
+  "checkinEnergyLabel": "Energy level",
+  "checkinEnergyLow": "Low",
+  "checkinEnergyHigh": "High",
+  "checkinStressLabel": "Stress / fatigue level",
+  "checkinStressLow": "Relaxed",
+  "checkinStressHigh": "Very high",
+  "checkinSoreMusclesLabel": "Sore muscles (optional)",
+  "checkinNotesLabel": "Notes (optional)",
+  "checkinNotesHint": "E.g. Broken sleep or long day at the PC",
+  "checkinSaveBtn": "Save check-in",
+  "soreNeckUpperBack": "Neck / Upper back",
+  "soreLowerBack": "Lower back",
+  "soreChest": "Chest",
+  "soreShoulders": "Shoulders",
+  "soreQuads": "Quads",
+  "soreHamstringsGlutes": "Hamstrings / Glutes",
+  "soreArmsWrists": "Arms / Wrists",
+  "workoutEyebrow": "TRAINING",
+  "workoutHeadline": "Sessions, routines & cardio",
+  "workoutFreeTitle": "Free workout",
+  "workoutFreeSub": "Live session",
+  "workoutCardioTitle": "Log Cardio",
+  "workoutCardioSubDefault": "Treadmill / MET",
+  "workoutCardioSubRecent": "{count} recent",
+  "@workoutCardioSubRecent": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "workoutGenerateTitle": "Generate routine",
+  "workoutGenerateSub": "Offline assistant",
+  "workoutManualTitle": "Create manual",
+  "workoutManualSub": "Custom plan",
+  "workoutMyRoutinesHeader": "My Routines",
+  "workoutEmptyRoutinesTitle": "No saved routines yet",
+  "workoutEmptyRoutinesDesc": "Generate a balanced offline plan in seconds based on your schedule and equipment, or build your own step by step.",
+  "workoutGeneratePlanBtn": "Generate plan",
+  "workoutManualShortBtn": "Manual",
+  "workoutBadgeGenerated": "Generated",
+  "workoutBadgeManual": "Manual",
+  "workoutRoutineStats": "{exercises} exercises · {sets} weekly sets",
+  "@workoutRoutineStats": {
+    "placeholders": {
+      "exercises": { "type": "int" },
+      "sets": { "type": "int" }
+    }
+  },
+  "workoutRecentSessionsHeader": "Recent sessions",
+  "workoutRecentSessionMeta": "{sets} sets · {volume} · {minutes} min · {kcal} kcal",
+  "@workoutRecentSessionMeta": {
+    "placeholders": {
+      "sets": { "type": "int" },
+      "volume": { "type": "String" },
+      "minutes": { "type": "int" },
+      "kcal": { "type": "int" }
+    }
+  },
+  "workoutCatalogHeader": "Technique & catalog",
+  "workoutCatalogTitle": "Exercise catalog",
+  "workoutCatalogBadge": "{count} exercises · Offline",
+  "@workoutCatalogBadge": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "workoutCatalogDesc": "Explore posture guides, execution cues, common mistakes, fatigue levels and joint-friendly tags by muscle and equipment.",
+  "workoutCatalogExploreBtn": "Explore full catalog",
+  "workoutRenameRoutineTitle": "Rename routine",
+  "workoutRoutineNameLabel": "Routine name",
+  "workoutDeleteRoutineTitle": "Delete routine",
+  "workoutDeleteRoutineConfirm": "Are you sure you want to delete \"{name}\"?",
+  "@workoutDeleteRoutineConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "workoutDeleteRoutineConfirmDetail": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+  "@workoutDeleteRoutineConfirmDetail": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "catalogSearchHint": "Search exercise by name...",
+  "catalogClearSearchTooltip": "Clear search",
+  "catalogFilterMuscle": "Muscle",
+  "catalogFilterEquipment": "Equipment",
+  "catalogResultsCount": "{count} results",
+  "@catalogResultsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "catalogClearFilters": "Clear filters",
+  "catalogEmptyTitle": "No exercises match these filters",
+  "catalogEmptyDesc": "Try another search term or reset active filters.",
+  "catalogShowAll": "Show all",
+  "exerciseFatigueBadge": "Fatigue: {level}",
+  "@exerciseFatigueBadge": {
+    "placeholders": {
+      "level": { "type": "String" }
+    }
+  },
+  "detailEyebrow": "POSTURE & TECHNIQUE GUIDE",
+  "detailPostureCuesTitle": "Posture cues",
+  "detailCommonMistakeTitle": "Common mistake to avoid",
+  "detailWatchVideoBtn": "Watch technique video",
+  "detailVideoDialogTitle": "Technique video",
+  "detailVideoDialogBody": "Open this link in your browser to watch the demonstration for {name}:",
+  "@detailVideoDialogBody": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "detailVisualBadge": "GIF/WebP Animation",
+  "detailPrimaryMusclePrefix": "Primary",
+  "pickerTitle": "Add exercise from catalog",
+  "pickerSearchHint": "Search exercise...",
+  "pickerAlreadyInDay": "Already in this day",
+  "pickerViewTechniqueTooltip": "View technique",
+  "routineDetailDaysHeader": "Training days",
+  "routineDetailEmpty": "This routine has no configured exercises yet.",
+  "routineDetailDayLabel": "Day {index}: {name}",
+  "@routineDetailDayLabel": {
+    "placeholders": {
+      "index": { "type": "int" },
+      "name": { "type": "String" }
+    }
+  },
+  "routineDetailDayMeta": "{exercises} exercises · {sets} sets",
+  "@routineDetailDayMeta": {
+    "placeholders": {
+      "exercises": { "type": "int" },
+      "sets": { "type": "int" }
+    }
+  },
+  "routineDetailTapHint": "Tap any exercise to open its visual posture and technique guide.",
+  "routineDetailStartBtn": "Start workout · {dayName}",
+  "@routineDetailStartBtn": {
+    "placeholders": {
+      "dayName": { "type": "String" }
+    }
+  },
+  "routineDetailEditTooltip": "Edit routine",
+  "routineDetailDaysPerWeek": "{count} days/wk",
+  "@routineDetailDaysPerWeek": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "routineDetailComplementaryAdded": "{exercise} added to {dayName}.",
+  "@routineDetailComplementaryAdded": {
+    "placeholders": {
+      "exercise": { "type": "String" },
+      "dayName": { "type": "String" }
+    }
+  },
+  "routineExerciseRest": "Rest {time}",
+  "@routineExerciseRest": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "generatorTitleConfig": "Generate offline routine",
+  "generatorTitlePreview": "Routine preview",
+  "generatorBackTooltip": "Back to setup",
+  "generatorStep1Badge": "Step 1 of 2 · 100% offline engine",
+  "generatorStep2Badge": "Step 2 of 2 · Review and save your plan",
+  "generatorDaysQuestion": "How many days per week do you train?",
+  "generatorSplitFullBody": "Auto split: Full Body",
+  "generatorSplitUpperLower": "Auto split: Upper / Lower",
+  "generatorSplitPpl": "Auto split: Push / Pull / Legs + Upper / Lower",
+  "generatorTimeTitle": "Available time per session",
+  "generatorTimeDesc": "Automatically scales exercise count and working sets.",
+  "generatorGoalTitle": "Main goal",
+  "generatorGoalDesc": "Sets target rep ranges and rest intervals.",
+  "generatorEquipmentTitle": "Available equipment",
+  "generatorEquipmentDesc": "Select one or more equipment options for your training space.",
+  "generatorPreviewBtn": "Generate preview",
+  "generatorVariantBtn": "Variant",
+  "generatorSaveBtn": "Save routine",
+  "builderTitleCreate": "Create manual routine",
+  "builderTitleEdit": "Edit routine",
+  "builderNameHint": "E.g. Custom Upper / Lower",
+  "builderDescLabel": "Description (optional)",
+  "builderDescHint": "Notes or focus of the routine",
+  "builderGoalLabel": "Goal",
+  "builderDurationLabel": "Estimated duration",
+  "builderDaysHeader": "Days ({count})",
+  "@builderDaysHeader": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "builderAddDay": "Add day",
+  "builderDayNameLabel": "Day name (e.g. Upper A, Lower B)",
+  "builderDeleteDayTooltip": "Remove this day",
+  "builderDayExercisesHeader": "Day exercises",
+  "builderReorderHint": "Drag to reorder",
+  "builderEmptyDayTitle": "No exercises in this day yet",
+  "builderEmptyDayDesc": "Add exercises from the catalog to configure sets, reps and rest.",
+  "builderAddFromCatalogBtn": "Add exercise from catalog",
+  "builderSaveChangesBtn": "Save changes",
+  "builderValidationNoName": "Enter a name for your routine.",
+  "builderValidationNoExercises": "Add at least one exercise from the catalog before saving.",
+  "builderEditSetsTooltip": "Adjust sets and reps",
+  "builderRemoveExerciseTooltip": "Remove exercise",
+  "builderPrescriptionSets": "Sets",
+  "builderPrescriptionRepsLabel": "Target reps (e.g. 8-12 or 10)",
+  "builderPrescriptionRestLabel": "Rest (seconds)",
+  "builderPrescriptionApply": "Apply changes",
+  "activeWorkoutCloseTooltip": "Close session",
+  "activeWorkoutFinishBtn": "Finish",
+  "activeWorkoutFreeEmptyTitle": "Free session ready to start",
+  "activeWorkoutFreeEmptyDesc": "Add exercises from the catalog to log sets, view ghost history and activate the rest timer.",
+  "activeWorkoutAddExerciseBtn": "Add exercise",
+  "activeWorkoutCoachBtn": "AI Coach",
+  "activeWorkoutAskCoachTooltip": "Ask AI Coach",
+  "activeWorkoutNotesLabel": "Session notes (optional)",
+  "activeWorkoutNotesHint": "Feelings, energy or adjustments for next time",
+  "activeWorkoutNoSetsWarning": "Mark at least one set as completed before finishing.",
+  "activeWorkoutRestDoneMsg": "Rest complete · Ready for your next set!",
+  "activeWorkoutExitTitle": "Leave session?",
+  "activeWorkoutExitBody": "You have logged sets in this session. Leaving now without finishing will discard your current progress.",
+  "activeWorkoutKeepTraining": "Keep training",
+  "activeWorkoutDiscard": "Discard session",
+  "activeWorkoutTargetMeta": "Target: {reps} reps · Rest {seconds}s",
+  "@activeWorkoutTargetMeta": {
+    "placeholders": {
+      "reps": { "type": "String" },
+      "seconds": { "type": "int" }
+    }
+  },
+  "activeWorkoutSwapBtn": "Swap",
+  "activeWorkoutTechniqueTooltip": "View posture and technique",
+  "activeWorkoutColHistory": "History",
+  "activeWorkoutColWeight": "kg",
+  "activeWorkoutColReps": "Reps",
+  "activeWorkoutGhostPrefix": "Last: {weight} kg × {reps}",
+  "@activeWorkoutGhostPrefix": {
+    "placeholders": {
+      "weight": { "type": "String" },
+      "reps": { "type": "int" }
+    }
+  },
+  "activeWorkoutAddSetBtn": "Add set",
+  "activeWorkoutCompleteSetTooltip": "Complete set",
+  "activeWorkoutUncheckSetTooltip": "Unmark set",
+  "activeWorkoutSwappedToday": "Swapped to {name} for today only.",
+  "@activeWorkoutSwappedToday": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "activeWorkoutSwappedRoutine": "Swapped to {name} and updated in the routine.",
+  "@activeWorkoutSwappedRoutine": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "activeWorkoutComplementaryTitle": "Complementary finishers for your session",
+  "activeWorkoutExerciseAdded": "{name} added to session.",
+  "@activeWorkoutExerciseAdded": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "activeWorkoutSummaryTitle": "Workout saved!",
+  "activeWorkoutSummaryDuration": "Duration",
+  "activeWorkoutSummarySets": "Sets",
+  "activeWorkoutSummaryVolume": "Volume",
+  "activeWorkoutSummaryCalories": "Est. calories",
+  "restTimerActive": "Rest active",
+  "restTimerSkip": "Skip",
+  "cardioTitle": "Cardio & treadmill",
+  "cardioFormHeader": "Log cardio session",
+  "cardioDurationLabel": "Duration (minutes)",
+  "cardioSpeedLabel": "Speed (km/h)",
+  "cardioInclineLabel": "Incline (%)",
+  "cardioDistanceLabel": "Distance (km, opt.)",
+  "cardioStepsLabel": "Steps (opt.)",
+  "cardioCaloriesLabel": "Estimated calories (kcal)",
+  "cardioCaloriesManual": "Manually edited",
+  "cardioCaloriesAuto": "Auto-estimated via MET formula",
+  "cardioRecalculate": "Recalculate",
+  "cardioNotesLabel": "Notes (optional)",
+  "cardioNotesHint": "E.g. Post-leg Zone 2 walk",
+  "cardioSaveBtn": "Save cardio session",
+  "cardioInvalidDuration": "Enter a valid duration in minutes.",
+  "cardioSavedMsg": "{type} session saved ({kcal} est. kcal).",
+  "@cardioSavedMsg": {
+    "placeholders": {
+      "type": { "type": "String" },
+      "kcal": { "type": "int" }
+    }
+  },
+  "cardioRecentHeader": "Recent sessions",
+  "cardioEmptyHistory": "No cardio sessions logged yet. Save your first walk or treadmill session above.",
+  "cardioDeleteTooltip": "Delete session",
+  "cardioInclineTag": "{value}% incl.",
+  "@cardioInclineTag": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "cardioStepsTag": "{steps} steps",
+  "@cardioStepsTag": {
+    "placeholders": {
+      "steps": { "type": "int" }
+    }
+  },
+  "swapEyebrow": "LIVE SWAP · OFFLINE",
+  "swapTitle": "Swap {name}",
+  "@swapTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "swapTodayOnly": "Today only",
+  "swapUpdateRoutine": "Update routine",
+  "swapNoAlternatives": "No additional alternatives found for that criterion.",
+  "swapAskWhy": "Why?",
+  "swapUseReplacement": "Use swap",
+  "complementaryDefaultTitle": "Suggested complementary exercises",
+  "complementaryBadge": "Balance",
+  "coachSheetTitle": "AI Coach · {session}",
+  "@coachSheetTitle": {
+    "placeholders": {
+      "session": { "type": "String" }
+    }
+  },
+  "coachSheetSubtitle": "Gemini BYOK with automatic offline fallback",
+  "coachQuickPromptsLabel": "Quick prompts",
+  "coachQuickPrompt1": "I only have 30 min today and my lower back feels tight",
+  "coachQuickPrompt2": "I feel fatigued today, how should I adapt the session?",
+  "coachQuickPrompt3": "My wrist hurts a bit, what should I swap?",
+  "coachInputLabel": "How do you feel or what do you need to adjust today?",
+  "coachInputHint": "E.g. Only 30 min today and lower back feels sore",
+  "coachSubmitBtn": "Ask AI Coach",
+  "coachSubmittingBtn": "Consulting...",
+  "mobilityEyebrow": "POSTURAL MOBILITY",
+  "mobilityHeadline": "Guided micro-routines (5–8 min)",
+  "mobilityWeeklyBadge": "{count} this wk",
+  "@mobilityWeeklyBadge": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "mobilityReminderCardTitle": "Daily break reminder",
+  "mobilityReminderScheduled": "Scheduled at {time} (tap to change)",
+  "@mobilityReminderScheduled": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "mobilityReminderOptional": "Optional · tap to choose time ({time})",
+  "@mobilityReminderOptional": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "mobilityEmptyCategory": "No micro-routines in this category yet.",
+  "mobilityStartGuidedBtn": "Start guided session",
+  "mobilityPlayerNoSteps": "This micro-routine has no configured steps.",
+  "mobilityPlayerPaused": "Paused",
+  "mobilityPlayerRunning": "Running",
+  "mobilityPlayerRightSide": "Right side · second half",
+  "mobilityPlayerLeftSide": "Left side · switch halfway",
+  "mobilityPlayerNextLabel": "Next: {title}",
+  "@mobilityPlayerNextLabel": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "mobilityPlayerPrev": "Previous",
+  "mobilityPlayerPause": "Pause",
+  "mobilityPlayerResume": "Resume",
+  "mobilityPlayerNextTooltip": "Next",
+  "mobilityPlayerFinishTooltip": "Finish",
+  "mobilityPlayerDoneTitle": "Break completed!",
+  "mobilityPlayerDoneBody": "You completed \"{name}\" ({steps} steps · {duration}). Logged to your local history.",
+  "@mobilityPlayerDoneBody": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "steps": { "type": "int" },
+      "duration": { "type": "String" }
+    }
+  },
+  "progressEyebrow": "ANALYTICS",
+  "progressHeadline": "Volume, 1RM & recovery",
+  "progressRefreshTooltip": "Refresh analytics",
+  "progressRange7d": "7D",
+  "progressRange30d": "30D",
+  "progressRange90d": "90D",
+  "progressRangeAll": "All",
+  "progressKpiWorkouts": "Workouts",
+  "progressKpiVolume": "Total volume",
+  "progressKpiCardio": "Cardio",
+  "progressKpiStreak": "Current streak",
+  "progressStreakDays": "{days} d",
+  "@progressStreakDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "progressConsistencyTitle": "Consistency (7D / 30D)",
+  "progressConsistencyStrength": "Strength: {d7} / {d30}",
+  "@progressConsistencyStrength": {
+    "placeholders": {
+      "d7": { "type": "int" },
+      "d30": { "type": "int" }
+    }
+  },
+  "progressConsistencyCardio": "Cardio: {d7}m / {d30}m",
+  "@progressConsistencyCardio": {
+    "placeholders": {
+      "d7": { "type": "int" },
+      "d30": { "type": "int" }
+    }
+  },
+  "progressConsistencyMobility": "Mobility: {d7}m / {d30}m",
+  "@progressConsistencyMobility": {
+    "placeholders": {
+      "d7": { "type": "int" },
+      "d30": { "type": "int" }
+    }
+  },
+  "progressConsistencyCheckins": "Check-ins: {d7} / {d30}",
+  "@progressConsistencyCheckins": {
+    "placeholders": {
+      "d7": { "type": "int" },
+      "d30": { "type": "int" }
+    }
+  },
+  "progressWeeklyVolumeTitle": "Weekly volume",
+  "progressWeeklyVolumePeak": "Peak {value} kg",
+  "@progressWeeklyVolumePeak": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "progressWeeklyVolumeSubtitle": "Weekly sum of weight × reps in completed sessions.",
+  "progressWeeklyVolumeEmpty": "Log your first strength session to see your weekly volume trend.",
+  "progressMuscleTitle": "Muscle group distribution",
+  "progressMuscleSubtitle": "Effective sets and accumulated volume by primary muscle.",
+  "progressMuscleEmpty": "Complete sets in a session to see the balance across muscle groups.",
+  "progressMuscleRowMeta": "{sets} sets · {volume} kg",
+  "@progressMuscleRowMeta": {
+    "placeholders": {
+      "sets": { "type": "int" },
+      "volume": { "type": "String" }
+    }
+  },
+  "progressExerciseTitle": "Exercise progression",
+  "progressExercisePrBadge": "PR {value}",
+  "@progressExercisePrBadge": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "progressExerciseLabel": "Exercise",
+  "progressExercisePrDetail": "Current PR: {weight} × {reps} · Est. 1RM {oneRm}",
+  "@progressExercisePrDetail": {
+    "placeholders": {
+      "weight": { "type": "String" },
+      "reps": { "type": "int" },
+      "oneRm": { "type": "String" }
+    }
+  },
+  "progressMetric1Rm": "Est. 1RM (Epley)",
+  "progressMetricMaxWeight": "Max weight",
+  "progressExerciseEmpty": "Log 2 sessions of this exercise to see your progress curve.",
+  "progressExerciseSingle": "You have 1 logged session ({weight}). Log a second session to see your progress curve.",
+  "@progressExerciseSingle": {
+    "placeholders": {
+      "weight": { "type": "String" }
+    }
+  },
+  "progressSleepTitle": "Sleep & Readiness vs. Performance",
+  "progressSleepAvgBadge": "{hours} h avg.",
+  "@progressSleepAvgBadge": {
+    "placeholders": {
+      "hours": { "type": "String" }
+    }
+  },
+  "progressSleepSubtitle": "Average volume lifted on days matched with your morning check-in.",
+  "progressSleepByReadiness": "By Readiness",
+  "progressSleepByHours": "By sleep hours",
+  "progressSleepEmpty": "Log your morning check-in on the Today tab on workout days to see how rest impacts volume lifted.",
+  "progressSleepRangeLabel": "Sleep {range}",
+  "@progressSleepRangeLabel": {
+    "placeholders": {
+      "range": { "type": "String" }
+    }
+  },
+  "progressSleepPerSession": "{volume} kg/sess. ({count})",
+  "@progressSleepPerSession": {
+    "placeholders": {
+      "volume": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "progressSleepNoSessions": "No sessions",
+  "muscleChest": "Chest",
+  "muscleBack": "Back",
+  "muscleShoulders": "Shoulders",
+  "muscleQuads": "Quads",
+  "muscleHamstringsGlutes": "Hamstrings / Glutes",
+  "muscleBiceps": "Biceps",
+  "muscleTriceps": "Triceps",
+  "muscleCore": "Core",
+  "patternHorizontalPush": "Horizontal push",
+  "patternVerticalPush": "Vertical push",
+  "patternHorizontalPull": "Horizontal pull",
+  "patternVerticalPull": "Vertical pull",
+  "patternKneeDominant": "Knee dominant",
+  "patternHipHinge": "Hip hinge",
+  "patternCore": "Core",
+  "patternIsolation": "Isolation",
+  "equipBarbell": "Barbell",
+  "equipDumbbells": "Dumbbells",
+  "equipCable": "Cable",
+  "equipMachine": "Machine",
+  "equipBodyweight": "Bodyweight",
+  "equipBand": "Band",
+  "equipFullGym": "Full gym",
+  "fatigueLow": "Low",
+  "fatigueMedium": "Medium",
+  "fatigueHigh": "High",
+  "jointLowBackSafe": "Lower-back safe",
+  "jointWristFriendly": "Wrist-friendly",
+  "jointKneeFriendly": "Knee-friendly",
+  "jointShoulderFriendly": "Shoulder-friendly",
+  "jointElbowFriendly": "Elbow-friendly",
+  "goalRecomposition": "Recomposition",
+  "goalStrength": "Strength",
+  "goalHypertrophy": "Hypertrophy",
+  "goalEndurance": "Endurance",
+  "cardioTreadmill": "Treadmill",
+  "cardioWalk": "Walk",
+  "cardioBike": "Bike",
+  "cardioElliptical": "Elliptical",
+  "cardioOther": "Other",
+  "swapReasonNoEquip": "No equipment",
+  "swapReasonNoEquipDesc": "Equipment busy or unavailable",
+  "swapReasonLowerFatigue": "Lower fatigue",
+  "swapReasonLowerFatigueDesc": "Accumulated fatigue or low energy today",
+  "swapReasonLowBack": "Protect lower back",
+  "swapReasonLowBackDesc": "Lower-back friendly alternatives",
+  "swapReasonWrists": "Protect wrists",
+  "swapReasonWristsDesc": "Lower joint stress on wrists",
+  "swapReasonKnees": "Protect knees",
+  "swapReasonKneesDesc": "Lower load or impact on knees",
+  "mobilityCatNeckBack": "Neck & back",
+  "mobilityCatHips": "Hips",
+  "mobilityCatWrists": "Wrists",
+  "mobilityCatWarmup": "Warm-up",
+  "mobilityCatCooldown": "Cool-down"
+}

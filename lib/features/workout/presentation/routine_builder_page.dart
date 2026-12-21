@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../data/routine_repository.dart';
@@ -157,6 +158,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
   }
 
   Future<void> _editExercisePrescription(int index) async {
+    final l10n = context.l10n;
     final current = _currentDay.exercises[index];
     var sets = current.targetSets;
     final repsController = TextEditingController(text: current.targetReps);
@@ -188,7 +190,10 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                   const SizedBox(height: 16),
                   Row(
                     children: <Widget>[
-                      Text('Series', style: theme.textTheme.titleSmall),
+                      Text(
+                        l10n.builderPrescriptionSets,
+                        style: theme.textTheme.titleSmall,
+                      ),
                       const Spacer(),
                       IconButton(
                         onPressed: sets > 1
@@ -211,9 +216,9 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: repsController,
-                    decoration: const InputDecoration(
-                      labelText: 'Repeticiones objetivo (ej. 8-12 o 10)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.builderPrescriptionRepsLabel,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -231,7 +236,10 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                         .toList(growable: false),
                   ),
                   const SizedBox(height: 14),
-                  Text('Descanso (segundos)', style: theme.textTheme.titleSmall),
+                  Text(
+                    l10n.builderPrescriptionRestLabel,
+                    style: theme.textTheme.titleSmall,
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -263,7 +271,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                           ),
                         );
                       },
-                      child: const Text('Aplicar cambios'),
+                      child: Text(l10n.builderPrescriptionApply),
                     ),
                   ),
                 ],
@@ -293,9 +301,10 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
     if (_isSaving) {
       return;
     }
+    final l10n = context.l10n;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      _showValidationMessage('Escribe un nombre para tu rutina.');
+      _showValidationMessage(l10n.builderValidationNoName);
       return;
     }
 
@@ -303,9 +312,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
         .where((day) => day.exercises.isNotEmpty)
         .toList(growable: false);
     if (nonEmptyDays.isEmpty) {
-      _showValidationMessage(
-        'Agrega al menos un ejercicio desde el catálogo antes de guardar.',
-      );
+      _showValidationMessage(l10n.builderValidationNoExercises);
       return;
     }
 
@@ -367,12 +374,15 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Editar rutina' : 'Crear rutina manual'),
+        title: Text(
+          _isEditing ? l10n.builderTitleEdit : l10n.builderTitleCreate,
+        ),
       ),
       body: Column(
         children: <Widget>[
@@ -386,24 +396,27 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                     children: <Widget>[
                       TextField(
                         controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Nombre de la rutina',
-                          hintText: 'Ej. Torso / Pierna personal',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.workoutRoutineNameLabel,
+                          hintText: l10n.builderNameHint,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: _descriptionController,
                         maxLines: 2,
-                        decoration: const InputDecoration(
-                          labelText: 'Descripción (opcional)',
-                          hintText: 'Notas o enfoque de la rutina',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.builderDescLabel,
+                          hintText: l10n.builderDescHint,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Text('Objetivo', style: theme.textTheme.labelLarge),
+                      Text(
+                        l10n.builderGoalLabel,
+                        style: theme.textTheme.labelLarge,
+                      ),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -411,7 +424,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                         children: RoutineGoal.values
                             .map(
                               (goal) => ChoiceChip(
-                                label: Text(goal.label),
+                                label: Text(goal.localizedLabel(l10n)),
                                 selected: _goal == goal,
                                 onSelected: (_) => setState(() => _goal = goal),
                               ),
@@ -420,7 +433,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        'Duración estimada',
+                        l10n.builderDurationLabel,
                         style: theme.textTheme.labelLarge,
                       ),
                       const SizedBox(height: 8),
@@ -430,7 +443,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                         children: RoutineGeneratorService.supportedMinutes
                             .map(
                               (minutes) => ChoiceChip(
-                                label: Text('$minutes min'),
+                                label: Text(l10n.commonMinCount(minutes)),
                                 selected: _estimatedMinutes == minutes,
                                 onSelected: (_) =>
                                     setState(() => _estimatedMinutes = minutes),
@@ -443,11 +456,11 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                 ),
                 const SizedBox(height: 18),
                 SectionHeader(
-                  title: 'Días (${_days.length})',
+                  title: l10n.builderDaysHeader(_days.length),
                   trailing: TextButton.icon(
                     onPressed: _addDay,
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Añadir día'),
+                    label: Text(l10n.builderAddDay),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -477,9 +490,9 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                             _currentDay.name = value;
                           });
                         },
-                        decoration: const InputDecoration(
-                          labelText: 'Nombre del día (ej. Torso A, Pierna B)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.builderDayNameLabel,
+                          border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                       ),
@@ -487,7 +500,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                     if (_days.length > 1) ...<Widget>[
                       const SizedBox(width: 8),
                       IconButton(
-                        tooltip: 'Eliminar este día',
+                        tooltip: l10n.builderDeleteDayTooltip,
                         onPressed: _removeCurrentDay,
                         icon: Icon(
                           Icons.delete_outline_rounded,
@@ -499,9 +512,9 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                 ),
                 const SizedBox(height: 14),
                 SectionHeader(
-                  title: 'Ejercicios del día',
+                  title: l10n.builderDayExercisesHeader,
                   trailing: Text(
-                    'Arrastra para reordenar',
+                    l10n.builderReorderHint,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -519,12 +532,12 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Sin ejercicios en este día todavía',
+                          l10n.builderEmptyDayTitle,
                           style: theme.textTheme.titleSmall,
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Agrega ejercicios desde el catálogo para configurar series, reps y descansos.',
+                          l10n.builderEmptyDayDesc,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -554,13 +567,13 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
                               IconButton(
-                                tooltip: 'Ajustar series y reps',
+                                tooltip: l10n.builderEditSetsTooltip,
                                 onPressed: () =>
                                     _editExercisePrescription(index),
                                 icon: const Icon(Icons.tune_rounded, size: 19),
                               ),
                               IconButton(
-                                tooltip: 'Quitar ejercicio',
+                                tooltip: l10n.builderRemoveExerciseTooltip,
                                 onPressed: () {
                                   setState(() {
                                     _currentDay.exercises.removeAt(index);
@@ -588,7 +601,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                 OutlinedButton.icon(
                   onPressed: _addExerciseFromCatalog,
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Agregar ejercicio del catálogo'),
+                  label: Text(l10n.builderAddFromCatalogBtn),
                 ),
               ],
             ),
@@ -609,7 +622,9 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                   onPressed: _isSaving ? null : _saveRoutine,
                   icon: const Icon(Icons.save_outlined, size: 18),
                   label: Text(
-                    _isEditing ? 'Guardar cambios' : 'Guardar rutina',
+                    _isEditing
+                        ? l10n.builderSaveChangesBtn
+                        : l10n.generatorSaveBtn,
                   ),
                 ),
               ),

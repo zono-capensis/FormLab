@@ -4,22 +4,26 @@ import '../../../core/ai/ai_settings_repository.dart';
 import '../../../core/database/database_tables.dart';
 import '../../../core/ecosystem/chefia_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
+import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../mobility/data/mobility_repository.dart';
 
-/// Pantalla de Ajustes: Tema, Gemini API Key (BYOK), Recordatorio, Ecosistema y SQLite local.
+/// Pantalla de Ajustes: Tema, Idioma, Gemini BYOK, Recordatorio, Ecosistema y SQLite.
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({
+  SettingsPage({
     super.key,
     required this.themeController,
+    LocaleController? localeController,
     this.aiSettingsRepository,
     this.mobilityRepository,
     this.ecosystemService,
-  });
+  }) : localeController = localeController ?? LocaleController();
 
   final ThemeController themeController;
+  final LocaleController localeController;
   final AiSettingsRepository? aiSettingsRepository;
   final MobilityRepository? mobilityRepository;
   final EcosystemSyncService? ecosystemService;
@@ -84,6 +88,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _exportTodayJsonForMacrolab() async {
+    final l10n = context.l10n;
     final export = await _ecosystemService.buildDailyExport();
     if (!mounted) {
       return;
@@ -95,14 +100,14 @@ class _SettingsPageState extends State<SettingsPage> {
       builder: (dialogContext) {
         final theme = Theme.of(dialogContext);
         return AlertDialog(
-          title: const Text('Resumen de hoy (Macrolab)'),
+          title: Text(l10n.settingsMacrolabDialogTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'JSON estructurado listo para importar o compartir con Macrolab:',
+                  l10n.settingsMacrolabDialogDesc,
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
@@ -126,7 +131,7 @@ class _SettingsPageState extends State<SettingsPage> {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cerrar'),
+              child: Text(l10n.commonClose),
             ),
             FilledButton.icon(
               onPressed: () async {
@@ -138,17 +143,15 @@ class _SettingsPageState extends State<SettingsPage> {
                   ScaffoldMessenger.of(context)
                     ..hideCurrentSnackBar()
                     ..showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Resumen JSON de hoy copiado al portapapeles.',
-                        ),
+                      SnackBar(
+                        content: Text(l10n.settingsMacrolabCopiedMsg),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
                 }
               },
               icon: const Icon(Icons.copy_rounded, size: 17),
-              label: const Text('Copiar JSON'),
+              label: Text(l10n.settingsMacrolabCopyJson),
             ),
           ],
         );
@@ -198,6 +201,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _saveApiKey() async {
+    final l10n = context.l10n;
     final raw = _apiKeyController.text.trim();
     if (raw.isEmpty) {
       await _clearApiKey();
@@ -211,14 +215,15 @@ class _SettingsPageState extends State<SettingsPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('API Key de Gemini guardada localmente en este dispositivo.'),
+        SnackBar(
+          content: Text(l10n.settingsGeminiKeySavedMsg),
           behavior: SnackBarBehavior.floating,
         ),
       );
   }
 
   Future<void> _clearApiKey() async {
+    final l10n = context.l10n;
     await _aiSettingsRepository.clearGeminiApiKey();
     _apiKeyController.clear();
     if (!mounted) {
@@ -228,8 +233,8 @@ class _SettingsPageState extends State<SettingsPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('API Key eliminada. Coach IA funcionará en modo offline.'),
+        SnackBar(
+          content: Text(l10n.settingsGeminiKeyClearedMsg),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -237,30 +242,31 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ajustes'),
+        title: Text(l10n.settingsTitle),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: <Widget>[
-          const SectionHeader(title: 'Apariencia'),
+          SectionHeader(title: l10n.settingsAppearanceSection),
           const SizedBox(height: 10),
           SectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Tema de la aplicación',
+                  l10n.settingsThemeTitle,
                   style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Guardado localmente en user_preferences (SQLite).',
+                  l10n.settingsThemeSubtitle,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -272,21 +278,30 @@ class _SettingsPageState extends State<SettingsPage> {
                     return SizedBox(
                       width: double.infinity,
                       child: SegmentedButton<ThemeMode>(
-                        segments: const <ButtonSegment<ThemeMode>>[
+                        segments: <ButtonSegment<ThemeMode>>[
                           ButtonSegment<ThemeMode>(
                             value: ThemeMode.system,
-                            icon: Icon(Icons.brightness_auto_outlined, size: 18),
-                            label: Text('Sistema'),
+                            icon: const Icon(
+                              Icons.brightness_auto_outlined,
+                              size: 18,
+                            ),
+                            label: Text(l10n.settingsThemeSystem),
                           ),
                           ButtonSegment<ThemeMode>(
                             value: ThemeMode.light,
-                            icon: Icon(Icons.light_mode_outlined, size: 18),
-                            label: Text('Claro'),
+                            icon: const Icon(
+                              Icons.light_mode_outlined,
+                              size: 18,
+                            ),
+                            label: Text(l10n.settingsThemeLight),
                           ),
                           ButtonSegment<ThemeMode>(
                             value: ThemeMode.dark,
-                            icon: Icon(Icons.dark_mode_outlined, size: 18),
-                            label: Text('Oscuro'),
+                            icon: const Icon(
+                              Icons.dark_mode_outlined,
+                              size: 18,
+                            ),
+                            label: Text(l10n.settingsThemeDark),
                           ),
                         ],
                         selected: <ThemeMode>{widget.themeController.themeMode},
@@ -301,7 +316,72 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Inteligencia Artificial (BYOK)'),
+          SectionHeader(title: l10n.settingsLanguageSection),
+          const SizedBox(height: 10),
+          SectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.translate_rounded,
+                      color: colorScheme.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.settingsLanguageTitle,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.settingsLanguageSubtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ListenableBuilder(
+                  listenable: widget.localeController,
+                  builder: (context, _) {
+                    return SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<AppLocaleOption>(
+                        segments: <ButtonSegment<AppLocaleOption>>[
+                          ButtonSegment<AppLocaleOption>(
+                            value: AppLocaleOption.system,
+                            label: Text(l10n.settingsLanguageSystem),
+                          ),
+                          ButtonSegment<AppLocaleOption>(
+                            value: AppLocaleOption.spanish,
+                            label: Text(l10n.settingsLanguageSpanish),
+                          ),
+                          ButtonSegment<AppLocaleOption>(
+                            value: AppLocaleOption.english,
+                            label: Text(l10n.settingsLanguageEnglish),
+                          ),
+                        ],
+                        selected: <AppLocaleOption>{
+                          widget.localeController.option,
+                        },
+                        onSelectionChanged: (selection) {
+                          widget.localeController
+                              .setLocaleOption(selection.first);
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          SectionHeader(title: l10n.settingsAiSection),
           const SizedBox(height: 10),
           SectionCard(
             child: Column(
@@ -317,13 +397,15 @@ class _SettingsPageState extends State<SettingsPage> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Gemini API Key',
+                        l10n.settingsGeminiKeyTitle,
                         style: theme.textTheme.titleSmall,
                       ),
                     ),
                     if (!_loadingKey)
                       StatusPill(
-                        label: _hasSavedKey ? 'Configurada' : 'Modo offline',
+                        label: _hasSavedKey
+                            ? l10n.settingsGeminiKeyConfigured
+                            : l10n.settingsGeminiKeyOfflineMode,
                         color: _hasSavedKey
                             ? colors.readinessGreen
                             : colorScheme.secondary,
@@ -332,9 +414,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Opcional (Bring Your Own Key). Se guarda únicamente en tu '
-                  'dispositivo para el botón "Preguntar al Coach IA". Sin clave, '
-                  'FormLab usa su motor de adaptación 100% offline.',
+                  l10n.settingsGeminiKeyDesc,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                     height: 1.4,
@@ -347,12 +427,14 @@ class _SettingsPageState extends State<SettingsPage> {
                   enableSuggestions: false,
                   autocorrect: false,
                   decoration: InputDecoration(
-                    labelText: 'Tu API Key de Google AI Studio',
+                    labelText: l10n.settingsGeminiKeyLabel,
                     hintText: 'AIza...',
                     border: const OutlineInputBorder(),
                     isDense: true,
                     suffixIcon: IconButton(
-                      tooltip: _obscureKey ? 'Mostrar clave' : 'Ocultar clave',
+                      tooltip: _obscureKey
+                          ? l10n.settingsGeminiShowKey
+                          : l10n.settingsGeminiHideKey,
                       onPressed: () {
                         setState(() => _obscureKey = !_obscureKey);
                       },
@@ -371,14 +453,14 @@ class _SettingsPageState extends State<SettingsPage> {
                       child: FilledButton.icon(
                         onPressed: _saveApiKey,
                         icon: const Icon(Icons.save_outlined, size: 18),
-                        label: const Text('Guardar clave'),
+                        label: Text(l10n.settingsGeminiSaveKey),
                       ),
                     ),
                     if (_hasSavedKey) ...<Widget>[
                       const SizedBox(width: 10),
                       OutlinedButton(
                         onPressed: _clearApiKey,
-                        child: const Text('Eliminar'),
+                        child: Text(l10n.commonDelete),
                       ),
                     ],
                   ],
@@ -387,7 +469,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Recordatorio de movilidad'),
+          SectionHeader(title: l10n.settingsMobilityReminderSection),
           const SizedBox(height: 10),
           SectionCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -405,13 +487,17 @@ class _SettingsPageState extends State<SettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Pausa postural diaria',
+                          l10n.settingsMobilityReminderTitle,
                           style: theme.textTheme.titleSmall,
                         ),
                         Text(
                           _mobilityReminder.enabled
-                              ? 'Preferencia activa: ${_mobilityReminder.formattedTime}'
-                              : 'Desactivado · hora sugerida ${_mobilityReminder.formattedTime}',
+                              ? l10n.settingsMobilityReminderActive(
+                                  _mobilityReminder.formattedTime,
+                                )
+                              : l10n.settingsMobilityReminderInactive(
+                                  _mobilityReminder.formattedTime,
+                                ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -428,7 +514,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Ecosistema (Macrolab & ChefIA)'),
+          SectionHeader(title: l10n.settingsEcosystemSection),
           const SizedBox(height: 10),
           SectionCard(
             child: Column(
@@ -447,13 +533,13 @@ class _SettingsPageState extends State<SettingsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'Preparación Health Connect',
+                            l10n.settingsHealthConnectTitle,
                             style: theme.textTheme.titleSmall,
                           ),
                           Text(
                             _healthConnectEnabled
-                                ? 'Adaptador listo (minSdk 26) · sincronización preparada'
-                                : 'Interfaz lista para vincular gasto calórico en Android',
+                                ? l10n.settingsHealthConnectOn
+                                : l10n.settingsHealthConnectOff,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -485,7 +571,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             style: theme.textTheme.titleSmall,
                           ),
                           Text(
-                            'Exporta fecha, duración, volumen, calorías y readiness en JSON.',
+                            l10n.settingsMacrolabDesc,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -501,7 +587,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: FilledButton.icon(
                     onPressed: _exportTodayJsonForMacrolab,
                     icon: const Icon(Icons.data_object_rounded, size: 18),
-                    label: const Text('Exportar resumen de hoy (JSON)'),
+                    label: Text(l10n.settingsMacrolabExportBtn),
                   ),
                 ),
                 const Divider(height: 24),
@@ -522,7 +608,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             style: theme.textTheme.titleSmall,
                           ),
                           Text(
-                            'Deep Link post-entreno (chefia://recipes) con copia de prompt de respaldo.',
+                            l10n.settingsChefIaDesc,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -538,14 +624,14 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: OutlinedButton.icon(
                     onPressed: _launchChefIaPreview,
                     icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: const Text('Buscar comida post-entreno en ChefIA'),
+                    label: Text(l10n.settingsChefIaBtn),
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Almacenamiento local'),
+          SectionHeader(title: l10n.settingsStorageSection),
           const SizedBox(height: 10),
           SectionCard(
             child: Row(
@@ -561,13 +647,15 @@ class _SettingsPageState extends State<SettingsPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'SQLite Offline-First',
+                        l10n.settingsStorageTitle,
                         style: theme.textTheme.titleSmall,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Base ${DatabaseTables.databaseName} · esquema v${DatabaseTables.databaseVersion} '
-                        '(preferencias, check-ins, ejercicios, rutinas, sesiones, cardio y movilidad)',
+                        l10n.settingsStorageSubtitle(
+                          DatabaseTables.databaseName,
+                          DatabaseTables.databaseVersion,
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),

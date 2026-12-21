@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/exercise.dart';
@@ -55,18 +56,17 @@ class ExerciseDetailSheet extends StatelessWidget {
     BuildContext context,
     String url,
   ) {
+    final l10n = context.l10n;
     return showDialog<void>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Video de técnica'),
+          title: Text(l10n.detailVideoDialogTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                'Abre este enlace en tu navegador para ver la demostración de ${exercise.name}:',
-              ),
+              Text(l10n.detailVideoDialogBody(exercise.name)),
               const SizedBox(height: 12),
               SelectableText(
                 url,
@@ -87,18 +87,18 @@ class ExerciseDetailSheet extends StatelessWidget {
                   ScaffoldMessenger.of(context)
                     ..hideCurrentSnackBar()
                     ..showSnackBar(
-                      const SnackBar(
-                        content: Text('Enlace copiado al portapapeles'),
+                      SnackBar(
+                        content: Text(l10n.commonLinkCopied),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
                 }
               },
-              child: const Text('Copiar enlace'),
+              child: Text(l10n.commonCopyLink),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cerrar'),
+              child: Text(l10n.commonClose),
             ),
           ],
         );
@@ -108,6 +108,7 @@ class ExerciseDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -153,7 +154,7 @@ class ExerciseDetailSheet extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'GUÍA DE POSTURA Y TÉCNICA',
+                            l10n.detailEyebrow,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: colorScheme.primary,
                               letterSpacing: 1.1,
@@ -169,7 +170,7 @@ class ExerciseDetailSheet extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Cerrar',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -197,21 +198,23 @@ class ExerciseDetailSheet extends StatelessWidget {
                       runSpacing: 8,
                       children: <Widget>[
                         StatusPill(
-                          label: exercise.equipment.label,
+                          label: exercise.equipment.localizedLabel(l10n),
                           color: colorScheme.secondary,
                           icon: ExerciseVisualHelpers.iconForEquipment(
                             exercise.equipment,
                           ),
                         ),
                         StatusPill(
-                          label: exercise.movementPattern.label,
+                          label: exercise.movementPattern.localizedLabel(l10n),
                           color: colorScheme.primary,
                           icon: ExerciseVisualHelpers.iconForPattern(
                             exercise.movementPattern,
                           ),
                         ),
                         StatusPill(
-                          label: 'Fatiga ${exercise.fatigueLevel.label}',
+                          label: l10n.exerciseFatigueBadge(
+                            exercise.fatigueLevel.localizedLabel(l10n),
+                          ),
                           color: fatigueColor,
                           icon: Icons.bolt_rounded,
                         ),
@@ -225,14 +228,17 @@ class ExerciseDetailSheet extends StatelessWidget {
                         children: exercise.jointFriendlyTags
                             .map(
                               (tag) => _JointFriendlyChip(
-                                label: JointFriendlyTags.labelFor(tag),
+                                label: LocalizedTagHelpers.jointTagLabel(
+                                  tag,
+                                  l10n,
+                                ),
                               ),
                             )
                             .toList(growable: false),
                       ),
                     ],
                     const SizedBox(height: 20),
-                    const SectionHeader(title: 'Claves posturales'),
+                    SectionHeader(title: l10n.detailPostureCuesTitle),
                     const SizedBox(height: 10),
                     SectionCard(
                       child: Column(
@@ -292,7 +298,7 @@ class ExerciseDetailSheet extends StatelessWidget {
                         child: FilledButton.icon(
                           onPressed: () => _openTechniqueVideo(context),
                           icon: const Icon(Icons.play_circle_outline_rounded),
-                          label: const Text('Ver video de técnica'),
+                          label: Text(l10n.detailWatchVideoBtn),
                         ),
                       ),
                     ],
@@ -357,6 +363,7 @@ class _VisualStagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -368,13 +375,13 @@ class _VisualStagePlaceholder extends StatelessWidget {
           Row(
             children: <Widget>[
               StatusPill(
-                label: 'Animación GIF/WebP',
+                label: l10n.detailVisualBadge,
                 color: colorScheme.primary,
                 icon: Icons.animation_rounded,
               ),
               const Spacer(),
               Text(
-                exercise.movementPattern.label,
+                exercise.movementPattern.localizedLabel(l10n),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -407,8 +414,8 @@ class _VisualStagePlaceholder extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               _MuscleIndicatorChip(
-                prefix: 'Principal',
-                label: exercise.primaryMuscle.label,
+                prefix: l10n.detailPrimaryMusclePrefix,
+                label: exercise.primaryMuscle.localizedLabel(l10n),
                 highlighted: true,
               ),
               for (final muscle in exercise.secondaryMuscles)
@@ -545,7 +552,7 @@ class _CommonMistakeBox extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Error común a evitar',
+                  context.l10n.detailCommonMistakeTitle,
                   style: theme.textTheme.titleSmall?.copyWith(color: tint),
                 ),
                 const SizedBox(height: 4),

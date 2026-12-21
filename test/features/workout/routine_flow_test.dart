@@ -5,6 +5,7 @@ import 'package:formlab/features/workout/data/exercise_seed.dart';
 import 'package:formlab/features/workout/data/routine_repository.dart';
 import 'package:formlab/features/workout/domain/routine.dart';
 import 'package:formlab/features/workout/presentation/workout_page.dart';
+import 'package:formlab/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -19,6 +20,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.dark,
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: WorkoutPage(
               exerciseRepository: exerciseRepo,

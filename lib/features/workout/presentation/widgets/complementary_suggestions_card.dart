@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/exercise.dart';
@@ -12,12 +13,12 @@ class ComplementarySuggestionsCard extends StatelessWidget {
     super.key,
     required this.suggestions,
     required this.onAdd,
-    this.title = 'Ejercicios complementarios sugeridos',
+    this.title,
   });
 
   final List<ComplementarySuggestion> suggestions;
   final ValueChanged<Exercise> onAdd;
-  final String title;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +26,7 @@ class ComplementarySuggestionsCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -43,10 +45,13 @@ class ComplementarySuggestionsCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(title, style: theme.textTheme.titleSmall),
+                child: Text(
+                  title ?? l10n.complementaryDefaultTitle,
+                  style: theme.textTheme.titleSmall,
+                ),
               ),
               StatusPill(
-                label: 'Equilibrio',
+                label: l10n.complementaryBadge,
                 color: colors.mobilityAccent,
               ),
             ],
@@ -81,7 +86,7 @@ class ComplementarySuggestionsCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${suggestions[i].exercise.primaryMuscle.label} · ${suggestions[i].exercise.equipment.label}',
+                          '${suggestions[i].exercise.primaryMuscle.localizedLabel(l10n)} · ${suggestions[i].exercise.equipment.localizedLabel(l10n)}',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.primary,
                           ),
@@ -97,7 +102,7 @@ class ComplementarySuggestionsCard extends StatelessWidget {
                     minimumSize: const Size(0, 36),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
-                  child: const Text('Agregar'),
+                  child: Text(l10n.commonAdd),
                 ),
               ],
             ),

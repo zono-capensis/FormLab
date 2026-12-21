@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/database/models/daily_checkin.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/readiness_calculator_service.dart';
@@ -11,12 +12,10 @@ class ReadinessCard extends StatelessWidget {
     super.key,
     this.level = ReadinessLevel.pending,
     this.score,
-    this.recommendation,
   });
 
   final ReadinessLevel level;
   final int? score;
-  final String? recommendation;
 
   factory ReadinessCard.fromCheckin(
     DailyCheckin? checkin, {
@@ -34,12 +33,12 @@ class ReadinessCard extends StatelessWidget {
       key: key,
       level: assessment?.level ?? checkin.readinessStatus,
       score: resolvedScore,
-      recommendation: assessment?.recommendation,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = theme.extension<FormLabColors>()!;
 
@@ -50,7 +49,8 @@ class ReadinessCard extends StatelessWidget {
       ReadinessLevel.pending => colors.readinessNeutral,
     };
 
-    final pillLabel = score != null ? '$score/100 · ${level.label}' : level.label;
+    final statusLabel = level.localizedLabel(l10n);
+    final pillLabel = score != null ? '$score/100 · $statusLabel' : statusLabel;
 
     return SectionCard(
       borderColor: level != ReadinessLevel.pending
@@ -69,7 +69,7 @@ class ReadinessCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Semáforo de Readiness',
+                  l10n.readinessTitle,
                   style: theme.textTheme.titleMedium,
                 ),
               ),
@@ -85,8 +85,8 @@ class ReadinessCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _ReadinessLightItem(
-                  label: 'Óptimo',
-                  subtitle: '75–100 · Apretar',
+                  label: l10n.readinessLightOptimal,
+                  subtitle: l10n.readinessLightOptimalSub,
                   color: colors.readinessGreen,
                   active: level == ReadinessLevel.optimal,
                 ),
@@ -94,8 +94,8 @@ class ReadinessCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _ReadinessLightItem(
-                  label: 'Moderado',
-                  subtitle: '50–74 · Mantener',
+                  label: l10n.readinessLightModerate,
+                  subtitle: l10n.readinessLightModerateSub,
                   color: colors.readinessYellow,
                   active: level == ReadinessLevel.moderate,
                 ),
@@ -103,8 +103,8 @@ class ReadinessCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _ReadinessLightItem(
-                  label: 'Descarga',
-                  subtitle: '<50 · Recuperar',
+                  label: l10n.readinessLightLow,
+                  subtitle: l10n.readinessLightLowSub,
                   color: colors.readinessRed,
                   active: level == ReadinessLevel.low,
                 ),
@@ -113,9 +113,7 @@ class ReadinessCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            recommendation ??
-                'Completa tu check-in matutino para calcular tu nivel de recuperación '
-                    'y adaptar el volumen e intensidad del entrenamiento.',
+            level.localizedRecommendation(l10n),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               height: 1.4,

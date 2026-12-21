@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/exercise.dart';
@@ -52,6 +53,7 @@ class ExerciseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -104,17 +106,19 @@ class ExerciseCard extends StatelessWidget {
                       runSpacing: 6,
                       children: <Widget>[
                         StatusPill(
-                          label: exercise.primaryMuscle.label,
+                          label: exercise.primaryMuscle.localizedLabel(l10n),
                           color: colorScheme.primary,
                         ),
                         _CompactMetaBadge(
                           icon: ExerciseVisualHelpers.iconForEquipment(
                             exercise.equipment,
                           ),
-                          label: exercise.equipment.label,
+                          label: exercise.equipment.localizedLabel(l10n),
                         ),
                         StatusPill(
-                          label: 'Fatiga ${exercise.fatigueLevel.label}',
+                          label: l10n.exerciseFatigueBadge(
+                            exercise.fatigueLevel.localizedLabel(l10n),
+                          ),
                           color: fatigueColor,
                           icon: Icons.bolt_rounded,
                         ),

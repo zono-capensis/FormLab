@@ -1,0 +1,2740 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'FormLab'**
+  String get appName;
+
+  /// No description provided for @navToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get navToday;
+
+  /// No description provided for @navWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get navWorkout;
+
+  /// No description provided for @navMobility.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility'**
+  String get navMobility;
+
+  /// No description provided for @navProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get navProgress;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// No description provided for @commonRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get commonRename;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get commonContinue;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get commonAdd;
+
+  /// No description provided for @commonAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get commonAll;
+
+  /// No description provided for @commonAllFem.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get commonAllFem;
+
+  /// No description provided for @commonView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get commonView;
+
+  /// No description provided for @commonOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get commonOffline;
+
+  /// No description provided for @commonCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get commonCopyLink;
+
+  /// No description provided for @commonLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied to clipboard'**
+  String get commonLinkCopied;
+
+  /// No description provided for @commonDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String commonDaysCount(int count);
+
+  /// No description provided for @commonMinCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String commonMinCount(int count);
+
+  /// No description provided for @commonApproxMin.
+  ///
+  /// In en, this message translates to:
+  /// **'~{count} min'**
+  String commonApproxMin(int count);
+
+  /// No description provided for @commonSetsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sets'**
+  String commonSetsCount(int count);
+
+  /// No description provided for @commonExercisesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} exercises'**
+  String commonExercisesCount(int count);
+
+  /// No description provided for @commonStepsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} steps'**
+  String commonStepsCount(int count);
+
+  /// No description provided for @settingsAppearanceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearanceSection;
+
+  /// No description provided for @settingsThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App theme'**
+  String get settingsThemeTitle;
+
+  /// No description provided for @settingsThemeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved locally in user_preferences (SQLite).'**
+  String get settingsThemeSubtitle;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsLanguageSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageSection;
+
+  /// No description provided for @settingsLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get settingsLanguageTitle;
+
+  /// No description provided for @settingsLanguageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes immediately and persists locally on this device.'**
+  String get settingsLanguageSubtitle;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @settingsLanguageSpanish.
+  ///
+  /// In en, this message translates to:
+  /// **'Español'**
+  String get settingsLanguageSpanish;
+
+  /// No description provided for @settingsLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEnglish;
+
+  /// No description provided for @settingsAiSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Artificial Intelligence (BYOK)'**
+  String get settingsAiSection;
+
+  /// No description provided for @settingsGeminiKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini API Key'**
+  String get settingsGeminiKeyTitle;
+
+  /// No description provided for @settingsGeminiKeyConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get settingsGeminiKeyConfigured;
+
+  /// No description provided for @settingsGeminiKeyOfflineMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode'**
+  String get settingsGeminiKeyOfflineMode;
+
+  /// No description provided for @settingsGeminiKeyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional (Bring Your Own Key). Stored only on your device for \"Ask AI Coach\". Without a key, FormLab runs 100% offline.'**
+  String get settingsGeminiKeyDesc;
+
+  /// No description provided for @settingsGeminiKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google AI Studio API Key'**
+  String get settingsGeminiKeyLabel;
+
+  /// No description provided for @settingsGeminiShowKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Show key'**
+  String get settingsGeminiShowKey;
+
+  /// No description provided for @settingsGeminiHideKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide key'**
+  String get settingsGeminiHideKey;
+
+  /// No description provided for @settingsGeminiSaveKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Save key'**
+  String get settingsGeminiSaveKey;
+
+  /// No description provided for @settingsGeminiKeySavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini API Key saved locally on this device.'**
+  String get settingsGeminiKeySavedMsg;
+
+  /// No description provided for @settingsGeminiKeyClearedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'API Key removed. AI Coach will run in offline mode.'**
+  String get settingsGeminiKeyClearedMsg;
+
+  /// No description provided for @settingsMobilityReminderSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility reminder'**
+  String get settingsMobilityReminderSection;
+
+  /// No description provided for @settingsMobilityReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily postural break'**
+  String get settingsMobilityReminderTitle;
+
+  /// No description provided for @settingsMobilityReminderActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active preference: {time}'**
+  String settingsMobilityReminderActive(String time);
+
+  /// No description provided for @settingsMobilityReminderInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Off · suggested time {time}'**
+  String settingsMobilityReminderInactive(String time);
+
+  /// No description provided for @settingsEcosystemSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Ecosystem (Macrolab & ChefIA)'**
+  String get settingsEcosystemSection;
+
+  /// No description provided for @settingsHealthConnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect readiness'**
+  String get settingsHealthConnectTitle;
+
+  /// No description provided for @settingsHealthConnectOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapter ready (minSdk 26) · sync prepared'**
+  String get settingsHealthConnectOn;
+
+  /// No description provided for @settingsHealthConnectOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface ready to sync calorie burn on Android'**
+  String get settingsHealthConnectOff;
+
+  /// No description provided for @settingsMacrolabDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Export date, duration, volume, calories and readiness as JSON.'**
+  String get settingsMacrolabDesc;
+
+  /// No description provided for @settingsMacrolabExportBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Export today\'s summary (JSON)'**
+  String get settingsMacrolabExportBtn;
+
+  /// No description provided for @settingsMacrolabDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s summary (Macrolab)'**
+  String get settingsMacrolabDialogTitle;
+
+  /// No description provided for @settingsMacrolabDialogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Structured JSON ready to import or share with Macrolab:'**
+  String get settingsMacrolabDialogDesc;
+
+  /// No description provided for @settingsMacrolabCopyJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy JSON'**
+  String get settingsMacrolabCopyJson;
+
+  /// No description provided for @settingsMacrolabCopiedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s JSON summary copied to clipboard.'**
+  String get settingsMacrolabCopiedMsg;
+
+  /// No description provided for @settingsChefIaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-workout Deep Link (chefia://recipes) with fallback prompt copy.'**
+  String get settingsChefIaDesc;
+
+  /// No description provided for @settingsChefIaBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Find post-workout meal in ChefIA'**
+  String get settingsChefIaBtn;
+
+  /// No description provided for @settingsStorageSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Local storage'**
+  String get settingsStorageSection;
+
+  /// No description provided for @settingsStorageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline-First SQLite'**
+  String get settingsStorageTitle;
+
+  /// No description provided for @settingsStorageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Database {dbName} · schema v{version} (preferences, check-ins, exercises, routines, sessions, cardio & mobility)'**
+  String settingsStorageSubtitle(String dbName, int version);
+
+  /// No description provided for @chefIaNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'ChefIA is not installed. Suggested prompt: \"{prompt}\"'**
+  String chefIaNotInstalled(String prompt);
+
+  /// No description provided for @chefIaCopyPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy prompt'**
+  String get chefIaCopyPrompt;
+
+  /// No description provided for @chefIaPromptCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-workout prompt copied to clipboard.'**
+  String get chefIaPromptCopied;
+
+  /// No description provided for @chefIaFallbackPromptTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'High-protein post-workout recipe (~{kcal} kcal burned)'**
+  String chefIaFallbackPromptTemplate(int kcal);
+
+  /// No description provided for @todayEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'DAILY DASHBOARD'**
+  String get todayEyebrow;
+
+  /// No description provided for @todayHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery and today\'s focus'**
+  String get todayHeadline;
+
+  /// No description provided for @todayQuickActionsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s quick actions'**
+  String get todayQuickActionsHeader;
+
+  /// No description provided for @todayCardioRecommendedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Light cardio recommended'**
+  String get todayCardioRecommendedTitle;
+
+  /// No description provided for @todayCardioRecommendedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Low readiness: prioritize Zone 2 treadmill walking and recovery.'**
+  String get todayCardioRecommendedDesc;
+
+  /// No description provided for @todayCardioRecommendedBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log light cardio'**
+  String get todayCardioRecommendedBtn;
+
+  /// No description provided for @todayConfigureRoutineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your workout routine'**
+  String get todayConfigureRoutineTitle;
+
+  /// No description provided for @todayConfigureRoutineDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate your first offline plan in under 30 seconds.'**
+  String get todayConfigureRoutineDesc;
+
+  /// No description provided for @todayRoutineSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{exercises} exercises · ~{minutes} min'**
+  String todayRoutineSummary(int exercises, int minutes);
+
+  /// No description provided for @todayStartSessionBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start today\'s session'**
+  String get todayStartSessionBtn;
+
+  /// No description provided for @todayGenerateOfflineBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate offline routine'**
+  String get todayGenerateOfflineBtn;
+
+  /// No description provided for @todayMobilitySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended micro-routine · {minutes} min · {steps} steps'**
+  String todayMobilitySummary(int minutes, int steps);
+
+  /// No description provided for @todayStartMobilityBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start postural break'**
+  String get todayStartMobilityBtn;
+
+  /// No description provided for @todayChefIaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-workout nutrition (ChefIA)'**
+  String get todayChefIaTitle;
+
+  /// No description provided for @todayChefIaDescActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated {kcal} active kcal today · find high-protein recipes.'**
+  String todayChefIaDescActive(int kcal);
+
+  /// No description provided for @todayChefIaDescDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Find high-protein meal ideas right after finishing your session.'**
+  String get todayChefIaDescDefault;
+
+  /// No description provided for @readinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Readiness Traffic Light'**
+  String get readinessTitle;
+
+  /// No description provided for @readinessPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not logged'**
+  String get readinessPending;
+
+  /// No description provided for @readinessOptimalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to push'**
+  String get readinessOptimalLabel;
+
+  /// No description provided for @readinessModerateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance mode'**
+  String get readinessModerateLabel;
+
+  /// No description provided for @readinessLowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deload / Recovery'**
+  String get readinessLowLabel;
+
+  /// No description provided for @readinessLightOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimal'**
+  String get readinessLightOptimal;
+
+  /// No description provided for @readinessLightOptimalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'75–100 · Push'**
+  String get readinessLightOptimalSub;
+
+  /// No description provided for @readinessLightModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get readinessLightModerate;
+
+  /// No description provided for @readinessLightModerateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'50–74 · Maintain'**
+  String get readinessLightModerateSub;
+
+  /// No description provided for @readinessLightLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Deload'**
+  String get readinessLightLow;
+
+  /// No description provided for @readinessLightLowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'<50 · Recover'**
+  String get readinessLightLowSub;
+
+  /// No description provided for @readinessPendingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your morning check-in to calculate your recovery score and adapt training volume and intensity.'**
+  String get readinessPendingDesc;
+
+  /// No description provided for @readinessOptimalRec.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recovery is in the optimal zone. Aim for progressive overload (+2.5% weight or +1 rep) in today\'s routine.'**
+  String get readinessOptimalRec;
+
+  /// No description provided for @readinessModerateRec.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate recovery. Keep your working weights with clean form or drop 1 set on high-fatigue compounds.'**
+  String get readinessModerateRec;
+
+  /// No description provided for @readinessLowRec.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated fatigue or low sleep. Prioritize light Zone 2 treadmill cardio and a postural mobility micro-routine.'**
+  String get readinessLowRec;
+
+  /// No description provided for @checkinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning check-in'**
+  String get checkinTitle;
+
+  /// No description provided for @checkinStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get checkinStatusCompleted;
+
+  /// No description provided for @checkinStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get checkinStatusPending;
+
+  /// No description provided for @checkinCompletedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s check-in saved ({quality}★ sleep quality). You can update it anytime.'**
+  String checkinCompletedDesc(String quality);
+
+  /// No description provided for @checkinPendingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Log sleep hours, quality, energy and stress in 10 seconds to calculate your readiness.'**
+  String get checkinPendingDesc;
+
+  /// No description provided for @checkinMetricSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get checkinMetricSleep;
+
+  /// No description provided for @checkinMetricEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get checkinMetricEnergy;
+
+  /// No description provided for @checkinMetricStress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress'**
+  String get checkinMetricStress;
+
+  /// No description provided for @checkinUpdateBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Update today\'s check-in'**
+  String get checkinUpdateBtn;
+
+  /// No description provided for @checkinStartBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log daily check-in'**
+  String get checkinStartBtn;
+
+  /// No description provided for @checkinSleepHoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep hours'**
+  String get checkinSleepHoursLabel;
+
+  /// No description provided for @checkinSleepQualityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep quality'**
+  String get checkinSleepQualityLabel;
+
+  /// No description provided for @checkinSleepQualityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get checkinSleepQualityLow;
+
+  /// No description provided for @checkinSleepQualityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get checkinSleepQualityHigh;
+
+  /// No description provided for @checkinEnergyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy level'**
+  String get checkinEnergyLabel;
+
+  /// No description provided for @checkinEnergyLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get checkinEnergyLow;
+
+  /// No description provided for @checkinEnergyHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get checkinEnergyHigh;
+
+  /// No description provided for @checkinStressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress / fatigue level'**
+  String get checkinStressLabel;
+
+  /// No description provided for @checkinStressLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Relaxed'**
+  String get checkinStressLow;
+
+  /// No description provided for @checkinStressHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Very high'**
+  String get checkinStressHigh;
+
+  /// No description provided for @checkinSoreMusclesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sore muscles (optional)'**
+  String get checkinSoreMusclesLabel;
+
+  /// No description provided for @checkinNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get checkinNotesLabel;
+
+  /// No description provided for @checkinNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Broken sleep or long day at the PC'**
+  String get checkinNotesHint;
+
+  /// No description provided for @checkinSaveBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save check-in'**
+  String get checkinSaveBtn;
+
+  /// No description provided for @soreNeckUpperBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck / Upper back'**
+  String get soreNeckUpperBack;
+
+  /// No description provided for @soreLowerBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower back'**
+  String get soreLowerBack;
+
+  /// No description provided for @soreChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get soreChest;
+
+  /// No description provided for @soreShoulders.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulders'**
+  String get soreShoulders;
+
+  /// No description provided for @soreQuads.
+  ///
+  /// In en, this message translates to:
+  /// **'Quads'**
+  String get soreQuads;
+
+  /// No description provided for @soreHamstringsGlutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hamstrings / Glutes'**
+  String get soreHamstringsGlutes;
+
+  /// No description provided for @soreArmsWrists.
+  ///
+  /// In en, this message translates to:
+  /// **'Arms / Wrists'**
+  String get soreArmsWrists;
+
+  /// No description provided for @workoutEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'TRAINING'**
+  String get workoutEyebrow;
+
+  /// No description provided for @workoutHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions, routines & cardio'**
+  String get workoutHeadline;
+
+  /// No description provided for @workoutFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free workout'**
+  String get workoutFreeTitle;
+
+  /// No description provided for @workoutFreeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Live session'**
+  String get workoutFreeSub;
+
+  /// No description provided for @workoutCardioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Cardio'**
+  String get workoutCardioTitle;
+
+  /// No description provided for @workoutCardioSubDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Treadmill / MET'**
+  String get workoutCardioSubDefault;
+
+  /// No description provided for @workoutCardioSubRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} recent'**
+  String workoutCardioSubRecent(int count);
+
+  /// No description provided for @workoutGenerateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate routine'**
+  String get workoutGenerateTitle;
+
+  /// No description provided for @workoutGenerateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline assistant'**
+  String get workoutGenerateSub;
+
+  /// No description provided for @workoutManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create manual'**
+  String get workoutManualTitle;
+
+  /// No description provided for @workoutManualSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom plan'**
+  String get workoutManualSub;
+
+  /// No description provided for @workoutMyRoutinesHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'My Routines'**
+  String get workoutMyRoutinesHeader;
+
+  /// No description provided for @workoutEmptyRoutinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved routines yet'**
+  String get workoutEmptyRoutinesTitle;
+
+  /// No description provided for @workoutEmptyRoutinesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a balanced offline plan in seconds based on your schedule and equipment, or build your own step by step.'**
+  String get workoutEmptyRoutinesDesc;
+
+  /// No description provided for @workoutGeneratePlanBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate plan'**
+  String get workoutGeneratePlanBtn;
+
+  /// No description provided for @workoutManualShortBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get workoutManualShortBtn;
+
+  /// No description provided for @workoutBadgeGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated'**
+  String get workoutBadgeGenerated;
+
+  /// No description provided for @workoutBadgeManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get workoutBadgeManual;
+
+  /// No description provided for @workoutRoutineStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{exercises} exercises · {sets} weekly sets'**
+  String workoutRoutineStats(int exercises, int sets);
+
+  /// No description provided for @workoutRecentSessionsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get workoutRecentSessionsHeader;
+
+  /// No description provided for @workoutRecentSessionMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{sets} sets · {volume} · {minutes} min · {kcal} kcal'**
+  String workoutRecentSessionMeta(
+    int sets,
+    String volume,
+    int minutes,
+    int kcal,
+  );
+
+  /// No description provided for @workoutCatalogHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Technique & catalog'**
+  String get workoutCatalogHeader;
+
+  /// No description provided for @workoutCatalogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise catalog'**
+  String get workoutCatalogTitle;
+
+  /// No description provided for @workoutCatalogBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} exercises · Offline'**
+  String workoutCatalogBadge(int count);
+
+  /// No description provided for @workoutCatalogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore posture guides, execution cues, common mistakes, fatigue levels and joint-friendly tags by muscle and equipment.'**
+  String get workoutCatalogDesc;
+
+  /// No description provided for @workoutCatalogExploreBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore full catalog'**
+  String get workoutCatalogExploreBtn;
+
+  /// No description provided for @workoutRenameRoutineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename routine'**
+  String get workoutRenameRoutineTitle;
+
+  /// No description provided for @workoutRoutineNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine name'**
+  String get workoutRoutineNameLabel;
+
+  /// No description provided for @workoutDeleteRoutineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete routine'**
+  String get workoutDeleteRoutineTitle;
+
+  /// No description provided for @workoutDeleteRoutineConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \"{name}\"?'**
+  String workoutDeleteRoutineConfirm(String name);
+
+  /// No description provided for @workoutDeleteRoutineConfirmDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \"{name}\"? This action cannot be undone.'**
+  String workoutDeleteRoutineConfirmDetail(String name);
+
+  /// No description provided for @catalogSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercise by name...'**
+  String get catalogSearchHint;
+
+  /// No description provided for @catalogClearSearchTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get catalogClearSearchTooltip;
+
+  /// No description provided for @catalogFilterMuscle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle'**
+  String get catalogFilterMuscle;
+
+  /// No description provided for @catalogFilterEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get catalogFilterEquipment;
+
+  /// No description provided for @catalogResultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} results'**
+  String catalogResultsCount(int count);
+
+  /// No description provided for @catalogClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get catalogClearFilters;
+
+  /// No description provided for @catalogEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises match these filters'**
+  String get catalogEmptyTitle;
+
+  /// No description provided for @catalogEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another search term or reset active filters.'**
+  String get catalogEmptyDesc;
+
+  /// No description provided for @catalogShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get catalogShowAll;
+
+  /// No description provided for @exerciseFatigueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Fatigue: {level}'**
+  String exerciseFatigueBadge(String level);
+
+  /// No description provided for @detailEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'POSTURE & TECHNIQUE GUIDE'**
+  String get detailEyebrow;
+
+  /// No description provided for @detailPostureCuesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Posture cues'**
+  String get detailPostureCuesTitle;
+
+  /// No description provided for @detailCommonMistakeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Common mistake to avoid'**
+  String get detailCommonMistakeTitle;
+
+  /// No description provided for @detailWatchVideoBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch technique video'**
+  String get detailWatchVideoBtn;
+
+  /// No description provided for @detailVideoDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technique video'**
+  String get detailVideoDialogTitle;
+
+  /// No description provided for @detailVideoDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this link in your browser to watch the demonstration for {name}:'**
+  String detailVideoDialogBody(String name);
+
+  /// No description provided for @detailVisualBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'GIF/WebP Animation'**
+  String get detailVisualBadge;
+
+  /// No description provided for @detailPrimaryMusclePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get detailPrimaryMusclePrefix;
+
+  /// No description provided for @pickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercise from catalog'**
+  String get pickerTitle;
+
+  /// No description provided for @pickerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercise...'**
+  String get pickerSearchHint;
+
+  /// No description provided for @pickerAlreadyInDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in this day'**
+  String get pickerAlreadyInDay;
+
+  /// No description provided for @pickerViewTechniqueTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'View technique'**
+  String get pickerViewTechniqueTooltip;
+
+  /// No description provided for @routineDetailDaysHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Training days'**
+  String get routineDetailDaysHeader;
+
+  /// No description provided for @routineDetailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This routine has no configured exercises yet.'**
+  String get routineDetailEmpty;
+
+  /// No description provided for @routineDetailDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {index}: {name}'**
+  String routineDetailDayLabel(int index, String name);
+
+  /// No description provided for @routineDetailDayMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{exercises} exercises · {sets} sets'**
+  String routineDetailDayMeta(int exercises, int sets);
+
+  /// No description provided for @routineDetailTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any exercise to open its visual posture and technique guide.'**
+  String get routineDetailTapHint;
+
+  /// No description provided for @routineDetailStartBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start workout · {dayName}'**
+  String routineDetailStartBtn(String dayName);
+
+  /// No description provided for @routineDetailEditTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit routine'**
+  String get routineDetailEditTooltip;
+
+  /// No description provided for @routineDetailDaysPerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days/wk'**
+  String routineDetailDaysPerWeek(int count);
+
+  /// No description provided for @routineDetailComplementaryAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{exercise} added to {dayName}.'**
+  String routineDetailComplementaryAdded(String exercise, String dayName);
+
+  /// No description provided for @routineExerciseRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest {time}'**
+  String routineExerciseRest(String time);
+
+  /// No description provided for @generatorTitleConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate offline routine'**
+  String get generatorTitleConfig;
+
+  /// No description provided for @generatorTitlePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine preview'**
+  String get generatorTitlePreview;
+
+  /// No description provided for @generatorBackTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to setup'**
+  String get generatorBackTooltip;
+
+  /// No description provided for @generatorStep1Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1 of 2 · 100% offline engine'**
+  String get generatorStep1Badge;
+
+  /// No description provided for @generatorStep2Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2 of 2 · Review and save your plan'**
+  String get generatorStep2Badge;
+
+  /// No description provided for @generatorDaysQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days per week do you train?'**
+  String get generatorDaysQuestion;
+
+  /// No description provided for @generatorSplitFullBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto split: Full Body'**
+  String get generatorSplitFullBody;
+
+  /// No description provided for @generatorSplitUpperLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto split: Upper / Lower'**
+  String get generatorSplitUpperLower;
+
+  /// No description provided for @generatorSplitPpl.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto split: Push / Pull / Legs + Upper / Lower'**
+  String get generatorSplitPpl;
+
+  /// No description provided for @generatorTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Available time per session'**
+  String get generatorTimeTitle;
+
+  /// No description provided for @generatorTimeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically scales exercise count and working sets.'**
+  String get generatorTimeDesc;
+
+  /// No description provided for @generatorGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Main goal'**
+  String get generatorGoalTitle;
+
+  /// No description provided for @generatorGoalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets target rep ranges and rest intervals.'**
+  String get generatorGoalDesc;
+
+  /// No description provided for @generatorEquipmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Available equipment'**
+  String get generatorEquipmentTitle;
+
+  /// No description provided for @generatorEquipmentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one or more equipment options for your training space.'**
+  String get generatorEquipmentDesc;
+
+  /// No description provided for @generatorPreviewBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate preview'**
+  String get generatorPreviewBtn;
+
+  /// No description provided for @generatorVariantBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant'**
+  String get generatorVariantBtn;
+
+  /// No description provided for @generatorSaveBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save routine'**
+  String get generatorSaveBtn;
+
+  /// No description provided for @builderTitleCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create manual routine'**
+  String get builderTitleCreate;
+
+  /// No description provided for @builderTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit routine'**
+  String get builderTitleEdit;
+
+  /// No description provided for @builderNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Custom Upper / Lower'**
+  String get builderNameHint;
+
+  /// No description provided for @builderDescLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get builderDescLabel;
+
+  /// No description provided for @builderDescHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes or focus of the routine'**
+  String get builderDescHint;
+
+  /// No description provided for @builderGoalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get builderGoalLabel;
+
+  /// No description provided for @builderDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated duration'**
+  String get builderDurationLabel;
+
+  /// No description provided for @builderDaysHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Days ({count})'**
+  String builderDaysHeader(int count);
+
+  /// No description provided for @builderAddDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add day'**
+  String get builderAddDay;
+
+  /// No description provided for @builderDayNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day name (e.g. Upper A, Lower B)'**
+  String get builderDayNameLabel;
+
+  /// No description provided for @builderDeleteDayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this day'**
+  String get builderDeleteDayTooltip;
+
+  /// No description provided for @builderDayExercisesHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Day exercises'**
+  String get builderDayExercisesHeader;
+
+  /// No description provided for @builderReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get builderReorderHint;
+
+  /// No description provided for @builderEmptyDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises in this day yet'**
+  String get builderEmptyDayTitle;
+
+  /// No description provided for @builderEmptyDayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercises from the catalog to configure sets, reps and rest.'**
+  String get builderEmptyDayDesc;
+
+  /// No description provided for @builderAddFromCatalogBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercise from catalog'**
+  String get builderAddFromCatalogBtn;
+
+  /// No description provided for @builderSaveChangesBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get builderSaveChangesBtn;
+
+  /// No description provided for @builderValidationNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for your routine.'**
+  String get builderValidationNoName;
+
+  /// No description provided for @builderValidationNoExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one exercise from the catalog before saving.'**
+  String get builderValidationNoExercises;
+
+  /// No description provided for @builderEditSetsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust sets and reps'**
+  String get builderEditSetsTooltip;
+
+  /// No description provided for @builderRemoveExerciseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove exercise'**
+  String get builderRemoveExerciseTooltip;
+
+  /// No description provided for @builderPrescriptionSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get builderPrescriptionSets;
+
+  /// No description provided for @builderPrescriptionRepsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target reps (e.g. 8-12 or 10)'**
+  String get builderPrescriptionRepsLabel;
+
+  /// No description provided for @builderPrescriptionRestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest (seconds)'**
+  String get builderPrescriptionRestLabel;
+
+  /// No description provided for @builderPrescriptionApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply changes'**
+  String get builderPrescriptionApply;
+
+  /// No description provided for @activeWorkoutCloseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Close session'**
+  String get activeWorkoutCloseTooltip;
+
+  /// No description provided for @activeWorkoutFinishBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get activeWorkoutFinishBtn;
+
+  /// No description provided for @activeWorkoutFreeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free session ready to start'**
+  String get activeWorkoutFreeEmptyTitle;
+
+  /// No description provided for @activeWorkoutFreeEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercises from the catalog to log sets, view ghost history and activate the rest timer.'**
+  String get activeWorkoutFreeEmptyDesc;
+
+  /// No description provided for @activeWorkoutAddExerciseBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercise'**
+  String get activeWorkoutAddExerciseBtn;
+
+  /// No description provided for @activeWorkoutCoachBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Coach'**
+  String get activeWorkoutCoachBtn;
+
+  /// No description provided for @activeWorkoutAskCoachTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI Coach'**
+  String get activeWorkoutAskCoachTooltip;
+
+  /// No description provided for @activeWorkoutNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Session notes (optional)'**
+  String get activeWorkoutNotesLabel;
+
+  /// No description provided for @activeWorkoutNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Feelings, energy or adjustments for next time'**
+  String get activeWorkoutNotesHint;
+
+  /// No description provided for @activeWorkoutNoSetsWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark at least one set as completed before finishing.'**
+  String get activeWorkoutNoSetsWarning;
+
+  /// No description provided for @activeWorkoutRestDoneMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest complete · Ready for your next set!'**
+  String get activeWorkoutRestDoneMsg;
+
+  /// No description provided for @activeWorkoutExitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave session?'**
+  String get activeWorkoutExitTitle;
+
+  /// No description provided for @activeWorkoutExitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have logged sets in this session. Leaving now without finishing will discard your current progress.'**
+  String get activeWorkoutExitBody;
+
+  /// No description provided for @activeWorkoutKeepTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep training'**
+  String get activeWorkoutKeepTraining;
+
+  /// No description provided for @activeWorkoutDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard session'**
+  String get activeWorkoutDiscard;
+
+  /// No description provided for @activeWorkoutTargetMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {reps} reps · Rest {seconds}s'**
+  String activeWorkoutTargetMeta(String reps, int seconds);
+
+  /// No description provided for @activeWorkoutSwapBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get activeWorkoutSwapBtn;
+
+  /// No description provided for @activeWorkoutTechniqueTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'View posture and technique'**
+  String get activeWorkoutTechniqueTooltip;
+
+  /// No description provided for @activeWorkoutColHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get activeWorkoutColHistory;
+
+  /// No description provided for @activeWorkoutColWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get activeWorkoutColWeight;
+
+  /// No description provided for @activeWorkoutColReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get activeWorkoutColReps;
+
+  /// No description provided for @activeWorkoutGhostPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {weight} kg × {reps}'**
+  String activeWorkoutGhostPrefix(String weight, int reps);
+
+  /// No description provided for @activeWorkoutAddSetBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add set'**
+  String get activeWorkoutAddSetBtn;
+
+  /// No description provided for @activeWorkoutCompleteSetTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete set'**
+  String get activeWorkoutCompleteSetTooltip;
+
+  /// No description provided for @activeWorkoutUncheckSetTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmark set'**
+  String get activeWorkoutUncheckSetTooltip;
+
+  /// No description provided for @activeWorkoutSwappedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped to {name} for today only.'**
+  String activeWorkoutSwappedToday(String name);
+
+  /// No description provided for @activeWorkoutSwappedRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped to {name} and updated in the routine.'**
+  String activeWorkoutSwappedRoutine(String name);
+
+  /// No description provided for @activeWorkoutComplementaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complementary finishers for your session'**
+  String get activeWorkoutComplementaryTitle;
+
+  /// No description provided for @activeWorkoutExerciseAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added to session.'**
+  String activeWorkoutExerciseAdded(String name);
+
+  /// No description provided for @activeWorkoutSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout saved!'**
+  String get activeWorkoutSummaryTitle;
+
+  /// No description provided for @activeWorkoutSummaryDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get activeWorkoutSummaryDuration;
+
+  /// No description provided for @activeWorkoutSummarySets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get activeWorkoutSummarySets;
+
+  /// No description provided for @activeWorkoutSummaryVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get activeWorkoutSummaryVolume;
+
+  /// No description provided for @activeWorkoutSummaryCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. calories'**
+  String get activeWorkoutSummaryCalories;
+
+  /// No description provided for @restTimerActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest active'**
+  String get restTimerActive;
+
+  /// No description provided for @restTimerSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get restTimerSkip;
+
+  /// No description provided for @cardioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio & treadmill'**
+  String get cardioTitle;
+
+  /// No description provided for @cardioFormHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Log cardio session'**
+  String get cardioFormHeader;
+
+  /// No description provided for @cardioDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (minutes)'**
+  String get cardioDurationLabel;
+
+  /// No description provided for @cardioSpeedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed (km/h)'**
+  String get cardioSpeedLabel;
+
+  /// No description provided for @cardioInclineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Incline (%)'**
+  String get cardioInclineLabel;
+
+  /// No description provided for @cardioDistanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance (km, opt.)'**
+  String get cardioDistanceLabel;
+
+  /// No description provided for @cardioStepsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps (opt.)'**
+  String get cardioStepsLabel;
+
+  /// No description provided for @cardioCaloriesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated calories (kcal)'**
+  String get cardioCaloriesLabel;
+
+  /// No description provided for @cardioCaloriesManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manually edited'**
+  String get cardioCaloriesManual;
+
+  /// No description provided for @cardioCaloriesAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-estimated via MET formula'**
+  String get cardioCaloriesAuto;
+
+  /// No description provided for @cardioRecalculate.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalculate'**
+  String get cardioRecalculate;
+
+  /// No description provided for @cardioNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get cardioNotesLabel;
+
+  /// No description provided for @cardioNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Post-leg Zone 2 walk'**
+  String get cardioNotesHint;
+
+  /// No description provided for @cardioSaveBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save cardio session'**
+  String get cardioSaveBtn;
+
+  /// No description provided for @cardioInvalidDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid duration in minutes.'**
+  String get cardioInvalidDuration;
+
+  /// No description provided for @cardioSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} session saved ({kcal} est. kcal).'**
+  String cardioSavedMsg(String type, int kcal);
+
+  /// No description provided for @cardioRecentHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get cardioRecentHeader;
+
+  /// No description provided for @cardioEmptyHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No cardio sessions logged yet. Save your first walk or treadmill session above.'**
+  String get cardioEmptyHistory;
+
+  /// No description provided for @cardioDeleteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete session'**
+  String get cardioDeleteTooltip;
+
+  /// No description provided for @cardioInclineTag.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}% incl.'**
+  String cardioInclineTag(String value);
+
+  /// No description provided for @cardioStepsTag.
+  ///
+  /// In en, this message translates to:
+  /// **'{steps} steps'**
+  String cardioStepsTag(int steps);
+
+  /// No description provided for @swapEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE SWAP · OFFLINE'**
+  String get swapEyebrow;
+
+  /// No description provided for @swapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap {name}'**
+  String swapTitle(String name);
+
+  /// No description provided for @swapTodayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Today only'**
+  String get swapTodayOnly;
+
+  /// No description provided for @swapUpdateRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Update routine'**
+  String get swapUpdateRoutine;
+
+  /// No description provided for @swapNoAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'No additional alternatives found for that criterion.'**
+  String get swapNoAlternatives;
+
+  /// No description provided for @swapAskWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why?'**
+  String get swapAskWhy;
+
+  /// No description provided for @swapUseReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Use swap'**
+  String get swapUseReplacement;
+
+  /// No description provided for @complementaryDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested complementary exercises'**
+  String get complementaryDefaultTitle;
+
+  /// No description provided for @complementaryBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get complementaryBadge;
+
+  /// No description provided for @coachSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Coach · {session}'**
+  String coachSheetTitle(String session);
+
+  /// No description provided for @coachSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini BYOK with automatic offline fallback'**
+  String get coachSheetSubtitle;
+
+  /// No description provided for @coachQuickPromptsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick prompts'**
+  String get coachQuickPromptsLabel;
+
+  /// No description provided for @coachQuickPrompt1.
+  ///
+  /// In en, this message translates to:
+  /// **'I only have 30 min today and my lower back feels tight'**
+  String get coachQuickPrompt1;
+
+  /// No description provided for @coachQuickPrompt2.
+  ///
+  /// In en, this message translates to:
+  /// **'I feel fatigued today, how should I adapt the session?'**
+  String get coachQuickPrompt2;
+
+  /// No description provided for @coachQuickPrompt3.
+  ///
+  /// In en, this message translates to:
+  /// **'My wrist hurts a bit, what should I swap?'**
+  String get coachQuickPrompt3;
+
+  /// No description provided for @coachInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you feel or what do you need to adjust today?'**
+  String get coachInputLabel;
+
+  /// No description provided for @coachInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Only 30 min today and lower back feels sore'**
+  String get coachInputHint;
+
+  /// No description provided for @coachSubmitBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI Coach'**
+  String get coachSubmitBtn;
+
+  /// No description provided for @coachSubmittingBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Consulting...'**
+  String get coachSubmittingBtn;
+
+  /// No description provided for @mobilityEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'POSTURAL MOBILITY'**
+  String get mobilityEyebrow;
+
+  /// No description provided for @mobilityHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided micro-routines (5–8 min)'**
+  String get mobilityHeadline;
+
+  /// No description provided for @mobilityWeeklyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} this wk'**
+  String mobilityWeeklyBadge(int count);
+
+  /// No description provided for @mobilityReminderCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily break reminder'**
+  String get mobilityReminderCardTitle;
+
+  /// No description provided for @mobilityReminderScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled at {time} (tap to change)'**
+  String mobilityReminderScheduled(String time);
+
+  /// No description provided for @mobilityReminderOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional · tap to choose time ({time})'**
+  String mobilityReminderOptional(String time);
+
+  /// No description provided for @mobilityEmptyCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No micro-routines in this category yet.'**
+  String get mobilityEmptyCategory;
+
+  /// No description provided for @mobilityStartGuidedBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start guided session'**
+  String get mobilityStartGuidedBtn;
+
+  /// No description provided for @mobilityPlayerNoSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'This micro-routine has no configured steps.'**
+  String get mobilityPlayerNoSteps;
+
+  /// No description provided for @mobilityPlayerPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get mobilityPlayerPaused;
+
+  /// No description provided for @mobilityPlayerRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get mobilityPlayerRunning;
+
+  /// No description provided for @mobilityPlayerRightSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Right side · second half'**
+  String get mobilityPlayerRightSide;
+
+  /// No description provided for @mobilityPlayerLeftSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Left side · switch halfway'**
+  String get mobilityPlayerLeftSide;
+
+  /// No description provided for @mobilityPlayerNextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String mobilityPlayerNextLabel(String title);
+
+  /// No description provided for @mobilityPlayerPrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get mobilityPlayerPrev;
+
+  /// No description provided for @mobilityPlayerPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get mobilityPlayerPause;
+
+  /// No description provided for @mobilityPlayerResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get mobilityPlayerResume;
+
+  /// No description provided for @mobilityPlayerNextTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get mobilityPlayerNextTooltip;
+
+  /// No description provided for @mobilityPlayerFinishTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get mobilityPlayerFinishTooltip;
+
+  /// No description provided for @mobilityPlayerDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Break completed!'**
+  String get mobilityPlayerDoneTitle;
+
+  /// No description provided for @mobilityPlayerDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You completed \"{name}\" ({steps} steps · {duration}). Logged to your local history.'**
+  String mobilityPlayerDoneBody(String name, int steps, String duration);
+
+  /// No description provided for @progressEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'ANALYTICS'**
+  String get progressEyebrow;
+
+  /// No description provided for @progressHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume, 1RM & recovery'**
+  String get progressHeadline;
+
+  /// No description provided for @progressRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh analytics'**
+  String get progressRefreshTooltip;
+
+  /// No description provided for @progressRange7d.
+  ///
+  /// In en, this message translates to:
+  /// **'7D'**
+  String get progressRange7d;
+
+  /// No description provided for @progressRange30d.
+  ///
+  /// In en, this message translates to:
+  /// **'30D'**
+  String get progressRange30d;
+
+  /// No description provided for @progressRange90d.
+  ///
+  /// In en, this message translates to:
+  /// **'90D'**
+  String get progressRange90d;
+
+  /// No description provided for @progressRangeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get progressRangeAll;
+
+  /// No description provided for @progressKpiWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get progressKpiWorkouts;
+
+  /// No description provided for @progressKpiVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Total volume'**
+  String get progressKpiVolume;
+
+  /// No description provided for @progressKpiCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get progressKpiCardio;
+
+  /// No description provided for @progressKpiStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get progressKpiStreak;
+
+  /// No description provided for @progressStreakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d'**
+  String progressStreakDays(int days);
+
+  /// No description provided for @progressConsistencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency (7D / 30D)'**
+  String get progressConsistencyTitle;
+
+  /// No description provided for @progressConsistencyStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength: {d7} / {d30}'**
+  String progressConsistencyStrength(int d7, int d30);
+
+  /// No description provided for @progressConsistencyCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio: {d7}m / {d30}m'**
+  String progressConsistencyCardio(int d7, int d30);
+
+  /// No description provided for @progressConsistencyMobility.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility: {d7}m / {d30}m'**
+  String progressConsistencyMobility(int d7, int d30);
+
+  /// No description provided for @progressConsistencyCheckins.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins: {d7} / {d30}'**
+  String progressConsistencyCheckins(int d7, int d30);
+
+  /// No description provided for @progressWeeklyVolumeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly volume'**
+  String get progressWeeklyVolumeTitle;
+
+  /// No description provided for @progressWeeklyVolumePeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak {value} kg'**
+  String progressWeeklyVolumePeak(String value);
+
+  /// No description provided for @progressWeeklyVolumeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly sum of weight × reps in completed sessions.'**
+  String get progressWeeklyVolumeSubtitle;
+
+  /// No description provided for @progressWeeklyVolumeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your first strength session to see your weekly volume trend.'**
+  String get progressWeeklyVolumeEmpty;
+
+  /// No description provided for @progressMuscleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle group distribution'**
+  String get progressMuscleTitle;
+
+  /// No description provided for @progressMuscleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective sets and accumulated volume by primary muscle.'**
+  String get progressMuscleSubtitle;
+
+  /// No description provided for @progressMuscleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete sets in a session to see the balance across muscle groups.'**
+  String get progressMuscleEmpty;
+
+  /// No description provided for @progressMuscleRowMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{sets} sets · {volume} kg'**
+  String progressMuscleRowMeta(int sets, String volume);
+
+  /// No description provided for @progressExerciseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise progression'**
+  String get progressExerciseTitle;
+
+  /// No description provided for @progressExercisePrBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'PR {value}'**
+  String progressExercisePrBadge(String value);
+
+  /// No description provided for @progressExerciseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get progressExerciseLabel;
+
+  /// No description provided for @progressExercisePrDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Current PR: {weight} × {reps} · Est. 1RM {oneRm}'**
+  String progressExercisePrDetail(String weight, int reps, String oneRm);
+
+  /// No description provided for @progressMetric1Rm.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. 1RM (Epley)'**
+  String get progressMetric1Rm;
+
+  /// No description provided for @progressMetricMaxWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Max weight'**
+  String get progressMetricMaxWeight;
+
+  /// No description provided for @progressExerciseEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Log 2 sessions of this exercise to see your progress curve.'**
+  String get progressExerciseEmpty;
+
+  /// No description provided for @progressExerciseSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have 1 logged session ({weight}). Log a second session to see your progress curve.'**
+  String progressExerciseSingle(String weight);
+
+  /// No description provided for @progressSleepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep & Readiness vs. Performance'**
+  String get progressSleepTitle;
+
+  /// No description provided for @progressSleepAvgBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h avg.'**
+  String progressSleepAvgBadge(String hours);
+
+  /// No description provided for @progressSleepSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Average volume lifted on days matched with your morning check-in.'**
+  String get progressSleepSubtitle;
+
+  /// No description provided for @progressSleepByReadiness.
+  ///
+  /// In en, this message translates to:
+  /// **'By Readiness'**
+  String get progressSleepByReadiness;
+
+  /// No description provided for @progressSleepByHours.
+  ///
+  /// In en, this message translates to:
+  /// **'By sleep hours'**
+  String get progressSleepByHours;
+
+  /// No description provided for @progressSleepEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your morning check-in on the Today tab on workout days to see how rest impacts volume lifted.'**
+  String get progressSleepEmpty;
+
+  /// No description provided for @progressSleepRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep {range}'**
+  String progressSleepRangeLabel(String range);
+
+  /// No description provided for @progressSleepPerSession.
+  ///
+  /// In en, this message translates to:
+  /// **'{volume} kg/sess. ({count})'**
+  String progressSleepPerSession(String volume, int count);
+
+  /// No description provided for @progressSleepNoSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions'**
+  String get progressSleepNoSessions;
+
+  /// No description provided for @muscleChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get muscleChest;
+
+  /// No description provided for @muscleBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get muscleBack;
+
+  /// No description provided for @muscleShoulders.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulders'**
+  String get muscleShoulders;
+
+  /// No description provided for @muscleQuads.
+  ///
+  /// In en, this message translates to:
+  /// **'Quads'**
+  String get muscleQuads;
+
+  /// No description provided for @muscleHamstringsGlutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hamstrings / Glutes'**
+  String get muscleHamstringsGlutes;
+
+  /// No description provided for @muscleBiceps.
+  ///
+  /// In en, this message translates to:
+  /// **'Biceps'**
+  String get muscleBiceps;
+
+  /// No description provided for @muscleTriceps.
+  ///
+  /// In en, this message translates to:
+  /// **'Triceps'**
+  String get muscleTriceps;
+
+  /// No description provided for @muscleCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get muscleCore;
+
+  /// No description provided for @patternHorizontalPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal push'**
+  String get patternHorizontalPush;
+
+  /// No description provided for @patternVerticalPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical push'**
+  String get patternVerticalPush;
+
+  /// No description provided for @patternHorizontalPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal pull'**
+  String get patternHorizontalPull;
+
+  /// No description provided for @patternVerticalPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical pull'**
+  String get patternVerticalPull;
+
+  /// No description provided for @patternKneeDominant.
+  ///
+  /// In en, this message translates to:
+  /// **'Knee dominant'**
+  String get patternKneeDominant;
+
+  /// No description provided for @patternHipHinge.
+  ///
+  /// In en, this message translates to:
+  /// **'Hip hinge'**
+  String get patternHipHinge;
+
+  /// No description provided for @patternCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get patternCore;
+
+  /// No description provided for @patternIsolation.
+  ///
+  /// In en, this message translates to:
+  /// **'Isolation'**
+  String get patternIsolation;
+
+  /// No description provided for @equipBarbell.
+  ///
+  /// In en, this message translates to:
+  /// **'Barbell'**
+  String get equipBarbell;
+
+  /// No description provided for @equipDumbbells.
+  ///
+  /// In en, this message translates to:
+  /// **'Dumbbells'**
+  String get equipDumbbells;
+
+  /// No description provided for @equipCable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cable'**
+  String get equipCable;
+
+  /// No description provided for @equipMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine'**
+  String get equipMachine;
+
+  /// No description provided for @equipBodyweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Bodyweight'**
+  String get equipBodyweight;
+
+  /// No description provided for @equipBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Band'**
+  String get equipBand;
+
+  /// No description provided for @equipFullGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Full gym'**
+  String get equipFullGym;
+
+  /// No description provided for @fatigueLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get fatigueLow;
+
+  /// No description provided for @fatigueMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get fatigueMedium;
+
+  /// No description provided for @fatigueHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get fatigueHigh;
+
+  /// No description provided for @jointLowBackSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower-back safe'**
+  String get jointLowBackSafe;
+
+  /// No description provided for @jointWristFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrist-friendly'**
+  String get jointWristFriendly;
+
+  /// No description provided for @jointKneeFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Knee-friendly'**
+  String get jointKneeFriendly;
+
+  /// No description provided for @jointShoulderFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulder-friendly'**
+  String get jointShoulderFriendly;
+
+  /// No description provided for @jointElbowFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Elbow-friendly'**
+  String get jointElbowFriendly;
+
+  /// No description provided for @goalRecomposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Recomposition'**
+  String get goalRecomposition;
+
+  /// No description provided for @goalStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get goalStrength;
+
+  /// No description provided for @goalHypertrophy.
+  ///
+  /// In en, this message translates to:
+  /// **'Hypertrophy'**
+  String get goalHypertrophy;
+
+  /// No description provided for @goalEndurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Endurance'**
+  String get goalEndurance;
+
+  /// No description provided for @cardioTreadmill.
+  ///
+  /// In en, this message translates to:
+  /// **'Treadmill'**
+  String get cardioTreadmill;
+
+  /// No description provided for @cardioWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get cardioWalk;
+
+  /// No description provided for @cardioBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike'**
+  String get cardioBike;
+
+  /// No description provided for @cardioElliptical.
+  ///
+  /// In en, this message translates to:
+  /// **'Elliptical'**
+  String get cardioElliptical;
+
+  /// No description provided for @cardioOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get cardioOther;
+
+  /// No description provided for @swapReasonNoEquip.
+  ///
+  /// In en, this message translates to:
+  /// **'No equipment'**
+  String get swapReasonNoEquip;
+
+  /// No description provided for @swapReasonNoEquipDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment busy or unavailable'**
+  String get swapReasonNoEquipDesc;
+
+  /// No description provided for @swapReasonLowerFatigue.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower fatigue'**
+  String get swapReasonLowerFatigue;
+
+  /// No description provided for @swapReasonLowerFatigueDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated fatigue or low energy today'**
+  String get swapReasonLowerFatigueDesc;
+
+  /// No description provided for @swapReasonLowBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect lower back'**
+  String get swapReasonLowBack;
+
+  /// No description provided for @swapReasonLowBackDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower-back friendly alternatives'**
+  String get swapReasonLowBackDesc;
+
+  /// No description provided for @swapReasonWrists.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect wrists'**
+  String get swapReasonWrists;
+
+  /// No description provided for @swapReasonWristsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower joint stress on wrists'**
+  String get swapReasonWristsDesc;
+
+  /// No description provided for @swapReasonKnees.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect knees'**
+  String get swapReasonKnees;
+
+  /// No description provided for @swapReasonKneesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower load or impact on knees'**
+  String get swapReasonKneesDesc;
+
+  /// No description provided for @mobilityCatNeckBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck & back'**
+  String get mobilityCatNeckBack;
+
+  /// No description provided for @mobilityCatHips.
+  ///
+  /// In en, this message translates to:
+  /// **'Hips'**
+  String get mobilityCatHips;
+
+  /// No description provided for @mobilityCatWrists.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrists'**
+  String get mobilityCatWrists;
+
+  /// No description provided for @mobilityCatWarmup.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up'**
+  String get mobilityCatWarmup;
+
+  /// No description provided for @mobilityCatCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool-down'**
+  String get mobilityCatCooldown;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

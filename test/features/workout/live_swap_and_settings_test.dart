@@ -11,6 +11,7 @@ import 'package:formlab/features/workout/data/workout_session_repository.dart';
 import 'package:formlab/features/workout/domain/routine.dart';
 import 'package:formlab/features/workout/domain/workout_session.dart';
 import 'package:formlab/features/workout/presentation/active_workout_screen.dart';
+import 'package:formlab/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -65,6 +66,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.dark,
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: ActiveWorkoutScreen(
             routine: routine,
             routineDay: day,
@@ -109,6 +113,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: SettingsPage(
           themeController: ThemeController(),
           aiSettingsRepository: aiSettings,
@@ -117,13 +124,28 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Modo offline'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Modo offline'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.byType(TextField),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.enterText(
       find.byType(TextField),
       'fake-user-key-for-widget-test',
     );
-    await tester.ensureVisible(find.text('Guardar clave'));
+    await tester.scrollUntilVisible(
+      find.text('Guardar clave'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Guardar clave'));
     await tester.pumpAndSettle();
 

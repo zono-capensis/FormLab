@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:formlab/app.dart';
+import 'package:formlab/core/l10n/locale_controller.dart';
 import 'package:formlab/core/theme/theme_controller.dart';
 
 void main() {
@@ -8,8 +9,17 @@ void main() {
     tester,
   ) async {
     final themeController = ThemeController();
+    final localeController = LocaleController(
+      initialOption: AppLocaleOption.spanish,
+      useInMemoryStore: true,
+    );
 
-    await tester.pumpWidget(FormLabApp(themeController: themeController));
+    await tester.pumpWidget(
+      FormLabApp(
+        themeController: themeController,
+        localeController: localeController,
+      ),
+    );
 
     // Starts on Hoy with Readiness and Check-in cards visible.
     expect(find.byType(IndexedStack), findsOneWidget);

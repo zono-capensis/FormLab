@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ai/gemini_coach_service.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/exercise.dart';
@@ -46,12 +47,6 @@ class AiCoachSheet extends StatefulWidget {
 }
 
 class _AiCoachSheetState extends State<AiCoachSheet> {
-  static const List<String> _quickPrompts = <String>[
-    'Solo tengo 30 min hoy y me duele la espalda baja',
-    'Estoy fatigado hoy, ¿cómo adapto la sesión?',
-    'Tengo molestia en la muñeca, ¿qué debería cambiar?',
-  ];
-
   late final GeminiCoachService _coachService;
   final TextEditingController _questionController = TextEditingController();
 
@@ -101,9 +96,15 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
+    final quickPrompts = <String>[
+      l10n.coachQuickPrompt1,
+      l10n.coachQuickPrompt2,
+      l10n.coachQuickPrompt3,
+    ];
 
     return DraggableScrollableSheet(
       initialChildSize: 0.78,
@@ -150,13 +151,13 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'Coach IA · ${widget.sessionTitle}',
+                              l10n.coachSheetTitle(widget.sessionTitle),
                               style: theme.textTheme.titleMedium,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              'Gemini BYOK con respaldo automático offline',
+                              l10n.coachSheetSubtitle,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -165,7 +166,7 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Cerrar',
+                        tooltip: l10n.commonClose,
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.close_rounded),
                       ),
@@ -179,14 +180,14 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
                     children: <Widget>[
                       Text(
-                        'Consultas rápidas',
+                        l10n.coachQuickPromptsLabel,
                         style: theme.textTheme.labelLarge,
                       ),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
-                        children: _quickPrompts
+                        children: quickPrompts
                             .map(
                               (prompt) => ActionChip(
                                 label: Text(prompt),
@@ -202,9 +203,8 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
-                          labelText: '¿Cómo te sientes o qué necesitas ajustar hoy?',
-                          hintText:
-                              'Ej. Solo tengo 30 min hoy y me duele la espalda baja',
+                          labelText: l10n.coachInputLabel,
+                          hintText: l10n.coachInputHint,
                           filled: true,
                           fillColor: colorScheme.surfaceContainer,
                           border: OutlineInputBorder(
@@ -220,8 +220,8 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
                           icon: const Icon(Icons.send_rounded, size: 18),
                           label: Text(
                             _isLoading
-                                ? 'Consultando...'
-                                : 'Preguntar al Coach IA',
+                                ? l10n.coachSubmittingBtn
+                                : l10n.coachSubmitBtn,
                           ),
                         ),
                       ),

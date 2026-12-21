@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/exercise_repository.dart';
 import '../../domain/exercise.dart';
@@ -75,6 +76,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
@@ -112,12 +114,12 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        'Agregar ejercicio del catálogo',
+                        l10n.pickerTitle,
                         style: theme.textTheme.titleMedium,
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Cerrar',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -130,7 +132,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                   controller: _searchController,
                   onChanged: (_) => _load(),
                   decoration: InputDecoration(
-                    hintText: 'Buscar ejercicio...',
+                    hintText: l10n.pickerSearchHint,
                     prefixIcon: const Icon(Icons.search_rounded),
                     filled: true,
                     fillColor: colorScheme.surfaceContainer,
@@ -156,7 +158,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: <Widget>[
                     FilterChip(
-                      label: const Text('Todos'),
+                      label: Text(l10n.commonAll),
                       selected: _selectedMuscle == null,
                       onSelected: (_) {
                         setState(() => _selectedMuscle = null);
@@ -166,7 +168,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                     for (final muscle in MuscleGroup.values) ...<Widget>[
                       const SizedBox(width: 8),
                       FilterChip(
-                        label: Text(muscle.label),
+                        label: Text(muscle.localizedLabel(l10n)),
                         selected: _selectedMuscle == muscle,
                         onSelected: (selected) {
                           setState(() {
@@ -224,8 +226,8 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                                 style: theme.textTheme.titleSmall,
                               ),
                               subtitle: Text(
-                                '${exercise.primaryMuscle.label} · ${exercise.equipment.label}'
-                                '${alreadyAdded ? ' · Ya en este día' : ''}',
+                                '${exercise.primaryMuscle.localizedLabel(l10n)} · ${exercise.equipment.localizedLabel(l10n)}'
+                                '${alreadyAdded ? ' · ${l10n.pickerAlreadyInDay}' : ''}',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: alreadyAdded
                                       ? colorScheme.primary
@@ -233,7 +235,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                                 ),
                               ),
                               trailing: IconButton(
-                                tooltip: 'Ver técnica',
+                                tooltip: l10n.pickerViewTechniqueTooltip,
                                 onPressed: () =>
                                     ExerciseDetailSheet.show(context, exercise),
                                 icon: const Icon(Icons.info_outline_rounded),
