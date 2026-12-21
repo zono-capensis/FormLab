@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/models/daily_checkin.dart';
-import '../../../core/ecosystem/chefia_launcher_helper.dart';
+import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/theme/app_colors.dart';
@@ -192,8 +192,8 @@ class _TodayPageState extends State<TodayPage> {
     );
   }
 
-  Future<void> _openChefIaPostWorkout() async {
-    await launchChefIaWithFeedback(
+  Future<void> _openChefLabPostWorkout() async {
+    await launchChefLabWithFeedback(
       context,
       service: _ecosystemService,
       caloriesBurned: _todayBurnedCalories > 0 ? _todayBurnedCalories : 350,
@@ -412,14 +412,16 @@ class _TodayPageState extends State<TodayPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          l10n.todayChefIaTitle,
+                          l10n.todayChefLabTitle,
                           style: theme.textTheme.titleSmall,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           _todayBurnedCalories > 0
-                              ? l10n.todayChefIaDescActive(_todayBurnedCalories)
-                              : l10n.todayChefIaDescDefault,
+                              ? l10n.todayChefLabDescActive(
+                                  _todayBurnedCalories,
+                                )
+                              : l10n.todayChefLabDescDefault,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -433,9 +435,9 @@ class _TodayPageState extends State<TodayPage> {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: _openChefIaPostWorkout,
+                  onPressed: _openChefLabPostWorkout,
                   icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                  label: Text(l10n.settingsChefIaBtn),
+                  label: Text(l10n.settingsChefLabBtn),
                 ),
               ),
             ],

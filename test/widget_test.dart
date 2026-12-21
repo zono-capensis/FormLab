@@ -52,12 +52,12 @@ void main() {
     expect(find.text('Gemini API Key'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('ChefIA'),
+      find.text('ChefLab'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Macrolab'), findsOneWidget);
-    expect(find.text('ChefIA'), findsOneWidget);
+    expect(find.text('ChefLab'), findsOneWidget);
 
     // Scroll back up to switch theme mode to Light.
     await tester.scrollUntilVisible(

@@ -416,7 +416,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsEcosystemSection.
   ///
   /// In en, this message translates to:
-  /// **'Ecosystem (Macrolab & ChefIA)'**
+  /// **'Ecosystem (Macrolab & ChefLab)'**
   String get settingsEcosystemSection;
 
   /// No description provided for @settingsHealthConnectTitle.
@@ -473,17 +473,17 @@ abstract class AppLocalizations {
   /// **'Today\'s JSON summary copied to clipboard.'**
   String get settingsMacrolabCopiedMsg;
 
-  /// No description provided for @settingsChefIaDesc.
+  /// No description provided for @settingsChefLabDesc.
   ///
   /// In en, this message translates to:
-  /// **'Post-workout Deep Link (chefia://recipes) with fallback prompt copy.'**
-  String get settingsChefIaDesc;
+  /// **'Post-workout Deep Link (cheflab://recipes) with fallback prompt copy.'**
+  String get settingsChefLabDesc;
 
-  /// No description provided for @settingsChefIaBtn.
+  /// No description provided for @settingsChefLabBtn.
   ///
   /// In en, this message translates to:
-  /// **'Find post-workout meal in ChefIA'**
-  String get settingsChefIaBtn;
+  /// **'Find post-workout meal in ChefLab'**
+  String get settingsChefLabBtn;
 
   /// No description provided for @settingsStorageSection.
   ///
@@ -503,29 +503,29 @@ abstract class AppLocalizations {
   /// **'Database {dbName} · schema v{version} (preferences, check-ins, exercises, routines, sessions, cardio & mobility)'**
   String settingsStorageSubtitle(String dbName, int version);
 
-  /// No description provided for @chefIaNotInstalled.
+  /// No description provided for @chefLabNotInstalled.
   ///
   /// In en, this message translates to:
-  /// **'ChefIA is not installed. Suggested prompt: \"{prompt}\"'**
-  String chefIaNotInstalled(String prompt);
+  /// **'ChefLab is not installed. Suggested prompt: \"{prompt}\"'**
+  String chefLabNotInstalled(String prompt);
 
-  /// No description provided for @chefIaCopyPrompt.
+  /// No description provided for @chefLabCopyPrompt.
   ///
   /// In en, this message translates to:
   /// **'Copy prompt'**
-  String get chefIaCopyPrompt;
+  String get chefLabCopyPrompt;
 
-  /// No description provided for @chefIaPromptCopied.
+  /// No description provided for @chefLabPromptCopied.
   ///
   /// In en, this message translates to:
   /// **'Post-workout prompt copied to clipboard.'**
-  String get chefIaPromptCopied;
+  String get chefLabPromptCopied;
 
-  /// No description provided for @chefIaFallbackPromptTemplate.
+  /// No description provided for @chefLabFallbackPromptTemplate.
   ///
   /// In en, this message translates to:
   /// **'High-protein post-workout recipe (~{kcal} kcal burned)'**
-  String chefIaFallbackPromptTemplate(int kcal);
+  String chefLabFallbackPromptTemplate(int kcal);
 
   /// No description provided for @todayEyebrow.
   ///
@@ -605,23 +605,23 @@ abstract class AppLocalizations {
   /// **'Start postural break'**
   String get todayStartMobilityBtn;
 
-  /// No description provided for @todayChefIaTitle.
+  /// No description provided for @todayChefLabTitle.
   ///
   /// In en, this message translates to:
-  /// **'Post-workout nutrition (ChefIA)'**
-  String get todayChefIaTitle;
+  /// **'Post-workout nutrition (ChefLab)'**
+  String get todayChefLabTitle;
 
-  /// No description provided for @todayChefIaDescActive.
+  /// No description provided for @todayChefLabDescActive.
   ///
   /// In en, this message translates to:
   /// **'Estimated {kcal} active kcal today · find high-protein recipes.'**
-  String todayChefIaDescActive(int kcal);
+  String todayChefLabDescActive(int kcal);
 
-  /// No description provided for @todayChefIaDescDefault.
+  /// No description provided for @todayChefLabDescDefault.
   ///
   /// In en, this message translates to:
   /// **'Find high-protein meal ideas right after finishing your session.'**
-  String get todayChefIaDescDefault;
+  String get todayChefLabDescDefault;
 
   /// No description provided for @readinessTitle.
   ///

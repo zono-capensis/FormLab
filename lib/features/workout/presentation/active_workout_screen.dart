@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ai/gemini_coach_service.dart';
-import '../../../core/ecosystem/chefia_launcher_helper.dart';
+import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/theme/app_colors.dart';
@@ -550,8 +550,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
           totalVolume: totalVolume,
           completedSets: completedSets.length,
           estimatedCalories: estimatedCalories,
-          onOpenChefIa: () async {
-            await launchChefIaWithFeedback(
+          onOpenChefLab: () async {
+            await launchChefLabWithFeedback(
               context,
               service: widget.ecosystemService ?? EcosystemSyncService(),
               caloriesBurned: estimatedCalories,
@@ -1108,7 +1108,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
     required this.totalVolume,
     required this.completedSets,
     required this.estimatedCalories,
-    required this.onOpenChefIa,
+    required this.onOpenChefLab,
   });
 
   final String title;
@@ -1116,7 +1116,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
   final double totalVolume;
   final int completedSets;
   final int estimatedCalories;
-  final VoidCallback onOpenChefIa;
+  final VoidCallback onOpenChefLab;
 
   @override
   Widget build(BuildContext context) {
@@ -1187,9 +1187,9 @@ class _WorkoutSummaryDialog extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: onOpenChefIa,
+              onPressed: onOpenChefLab,
               icon: const Icon(Icons.restaurant_menu_outlined, size: 18),
-              label: Text(l10n.settingsChefIaBtn),
+              label: Text(l10n.settingsChefLabBtn),
             ),
           ),
         ],

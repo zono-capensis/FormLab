@@ -48,7 +48,7 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW"/>
-            <data android:scheme="chefia"/>
+            <data android:scheme="cheflab"/>
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW"/>

@@ -93,7 +93,7 @@
       "time": { "type": "String" }
     }
   },
-  "settingsEcosystemSection": "Ecosystem (Macrolab & ChefIA)",
+  "settingsEcosystemSection": "Ecosystem (Macrolab & ChefLab)",
   "settingsHealthConnectTitle": "Health Connect readiness",
   "settingsHealthConnectOn": "Adapter ready (minSdk 26) · sync prepared",
   "settingsHealthConnectOff": "Interface ready to sync calorie burn on Android",
@@ -103,8 +103,8 @@
   "settingsMacrolabDialogDesc": "Structured JSON ready to import or share with Macrolab:",
   "settingsMacrolabCopyJson": "Copy JSON",
   "settingsMacrolabCopiedMsg": "Today's JSON summary copied to clipboard.",
-  "settingsChefIaDesc": "Post-workout Deep Link (chefia://recipes) with fallback prompt copy.",
-  "settingsChefIaBtn": "Find post-workout meal in ChefIA",
+  "settingsChefLabDesc": "Post-workout Deep Link (cheflab://recipes) with fallback prompt copy.",
+  "settingsChefLabBtn": "Find post-workout meal in ChefLab",
   "settingsStorageSection": "Local storage",
   "settingsStorageTitle": "Offline-First SQLite",
   "settingsStorageSubtitle": "Database {dbName} · schema v{version} (preferences, check-ins, exercises, routines, sessions, cardio & mobility)",
@@ -114,16 +114,16 @@
       "version": { "type": "int" }
     }
   },
-  "chefIaNotInstalled": "ChefIA is not installed. Suggested prompt: \"{prompt}\"",
-  "@chefIaNotInstalled": {
+  "chefLabNotInstalled": "ChefLab is not installed. Suggested prompt: \"{prompt}\"",
+  "@chefLabNotInstalled": {
     "placeholders": {
       "prompt": { "type": "String" }
     }
   },
-  "chefIaCopyPrompt": "Copy prompt",
-  "chefIaPromptCopied": "Post-workout prompt copied to clipboard.",
-  "chefIaFallbackPromptTemplate": "High-protein post-workout recipe (~{kcal} kcal burned)",
-  "@chefIaFallbackPromptTemplate": {
+  "chefLabCopyPrompt": "Copy prompt",
+  "chefLabPromptCopied": "Post-workout prompt copied to clipboard.",
+  "chefLabFallbackPromptTemplate": "High-protein post-workout recipe (~{kcal} kcal burned)",
+  "@chefLabFallbackPromptTemplate": {
     "placeholders": {
       "kcal": { "type": "int" }
     }
@@ -153,14 +153,14 @@
     }
   },
   "todayStartMobilityBtn": "Start postural break",
-  "todayChefIaTitle": "Post-workout nutrition (ChefIA)",
-  "todayChefIaDescActive": "Estimated {kcal} active kcal today · find high-protein recipes.",
-  "@todayChefIaDescActive": {
+  "todayChefLabTitle": "Post-workout nutrition (ChefLab)",
+  "todayChefLabDescActive": "Estimated {kcal} active kcal today · find high-protein recipes.",
+  "@todayChefLabDescActive": {
     "placeholders": {
       "kcal": { "type": "int" }
     }
   },
-  "todayChefIaDescDefault": "Find high-protein meal ideas right after finishing your session.",
+  "todayChefLabDescDefault": "Find high-protein meal ideas right after finishing your session.",
   "readinessTitle": "Readiness Traffic Light",
   "readinessPending": "Not logged",
   "readinessOptimalLabel": "Ready to push",

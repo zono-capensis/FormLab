@@ -375,7 +375,7 @@ abstract final class PreferenceKeys {
   static const String themeMode = 'theme_mode';
   static const String weightUnit = 'weight_unit';
   static const String macrolabConnected = 'macrolab_connected';
-  static const String chefiaConnected = 'chefia_connected';
+  static const String cheflabConnected = 'cheflab_connected';
   static const String mobilityReminderEnabled = 'mobility_reminder_enabled';
   static const String mobilityReminderTime = 'mobility_reminder_time';
   static const String healthConnectEnabled = 'health_connect_enabled';

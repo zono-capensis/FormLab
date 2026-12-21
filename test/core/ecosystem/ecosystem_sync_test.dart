@@ -68,7 +68,7 @@ void main() {
       expect(decoded['readinessScore'], 88);
     });
 
-    test('builds ChefIA Deep Link and returns fallback prompt when app is not installed', () async {
+    test('builds ChefLab Deep Link and returns fallback prompt when app is not installed', () async {
       Uri? attemptedUri;
       final service = EcosystemSyncService(
         uriLauncher: (uri) async {
@@ -78,13 +78,13 @@ void main() {
         inMemoryHealthConnectEnabled: false,
       );
 
-      final result = await service.openChefIaPostWorkout(
+      final result = await service.openChefLabPostWorkout(
         caloriesBurned: 350,
         workoutType: 'fuerza',
       );
 
       expect(result.launched, isFalse);
-      expect(attemptedUri?.scheme, 'chefia');
+      expect(attemptedUri?.scheme, 'cheflab');
       expect(attemptedUri?.host, 'recipes');
       expect(attemptedUri?.queryParameters['filter'], 'high_protein');
       expect(attemptedUri?.queryParameters['post_workout'], 'true');
@@ -96,7 +96,7 @@ void main() {
     });
   });
 
-  testWidgets('SettingsPage toggles Health Connect, exports Macrolab JSON and handles ChefIA fallback', (
+  testWidgets('SettingsPage toggles Health Connect, exports Macrolab JSON and handles ChefLab fallback', (
     tester,
   ) async {
     final ecosystem = EcosystemSyncService(
@@ -147,17 +147,17 @@ void main() {
     await tester.tap(find.text('Cerrar'));
     await tester.pumpAndSettle();
 
-    // Tap ChefIA Deep Link button and verify fallback SnackBar with Copy Prompt action.
+    // Tap ChefLab Deep Link button and verify fallback SnackBar with Copy Prompt action.
     await tester.scrollUntilVisible(
-      find.text('Buscar comida post-entreno en ChefIA'),
+      find.text('Buscar comida post-entreno en ChefLab'),
       250,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.ensureVisible(
-      find.text('Buscar comida post-entreno en ChefIA'),
+      find.text('Buscar comida post-entreno en ChefLab'),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Buscar comida post-entreno en ChefIA'));
+    await tester.tap(find.text('Buscar comida post-entreno en ChefLab'));
     await tester.pumpAndSettle();
 
     expect(find.text('Copiar prompt'), findsOneWidget);

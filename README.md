@@ -1,6 +1,6 @@
 # FormLab 🏋️‍♂️🧠
 
-An adaptive AI personal trainer built with **Flutter**. Designed to complete the personal health ecosystem alongside **Macrolab** (nutrition & macro tracking) and **ChefIA** (high-protein recipes).
+An adaptive AI personal trainer built with **Flutter**. Designed to complete the personal health ecosystem alongside **Macrolab** (nutrition & macro tracking) and **ChefLab** (high-protein recipes).
 
 ## Key Features
 - **Adaptive Routine Engine:** Smart offline workout generator (2–5 days), manual routine builder with drag-and-drop reordering, complementary exercise suggestions, and live in-session exercise swaps by equipment, fatigue, or joint-friendly tags.
@@ -8,7 +8,7 @@ An adaptive AI personal trainer built with **Flutter**. Designed to complete the
 - **Active Workout Session & Cardio:** Ghost history (`Last: X kg × Y`), timestamp-resilient background rest timer, and a treadmill/cardio tracker with editable MET/ACSM calorie estimation.
 - **Daily Readiness & Postural Mobility:** 10-second morning check-in, 0–100 recovery traffic light, and 5 guided postural micro-routines tailored for long desk/PC sessions.
 - **Progress & Cross-Analytics:** Weekly volume bar charts (`CustomPaint`), muscle group distribution, per-exercise progression with **estimated 1RM (Epley formula)**, automatic PR tracking, and sleep/readiness vs. volume correlation.
-- **Connected Ecosystem:** Structured daily JSON export for **Macrolab**, **Health Connect** readiness adapter (`minSdk 26`), and post-workout Deep Links to **ChefIA** with fallback prompt copying.
+- **Connected Ecosystem:** Structured daily JSON export for **Macrolab**, **Health Connect** readiness adapter (`minSdk 26`), and post-workout Deep Links to **ChefLab** with fallback prompt copying.
 - **Bilingual Support (EN / ES):** Full English and Spanish localization (`flutter_localizations` + `intl`) with an instant **System / Español / English** selector in Settings persisted locally.
 
 ## Roadmap (8 Phases)
@@ -19,7 +19,7 @@ An adaptive AI personal trainer built with **Flutter**. Designed to complete the
 - [x] **Phase 5:** Dynamic offline exercise swap, complementary suggestions, and optional Gemini AI Coach (BYOK).
 - [x] **Phase 6:** Sleep tracking, daily readiness traffic light, and guided postural mobility micro-routines.
 - [x] **Phase 7:** Progress charts, weekly volume, Epley 1RM/PR tracking, and sleep vs. performance analytics.
-- [x] **Phase 8:** Ecosystem integration with Macrolab & ChefIA and Android release APK build.
+- [x] **Phase 8:** Ecosystem integration with Macrolab & ChefLab and Android release APK build.
 
 ## Project Architecture (Feature-First)
 Configured with Android `applicationId`: `com.zonocapensis.formlab`, app label `FormLab`, `version: 1.0.0+1`, and Android `minSdk 26` (Health Connect ready).
@@ -42,9 +42,9 @@ lib/
 │   │   └── models/
 │   │       └── daily_checkin.dart           # DailyCheckin model & ReadinessLevel enum
 │   ├── ecosystem/
-│   │   ├── ecosystem_sync_service.dart      # Macrolab JSON exporter, ChefIA Deep Links & Health Connect pref
+│   │   ├── ecosystem_sync_service.dart      # Macrolab JSON exporter, ChefLab Deep Links & Health Connect pref
 │   │   ├── health_connect_adapter.dart      # Health Connect adapter interface (minSdk 26 ready)
-│   │   └── chefia_launcher_helper.dart      # Deep Link launcher with fallback prompt SnackBar
+│   │   └── cheflab_launcher_helper.dart      # Deep Link launcher with fallback prompt SnackBar
 │   ├── l10n/
 │   │   ├── locale_controller.dart           # Reactive locale state persisted via shared_preferences
 │   │   └── l10n_extensions.dart             # BuildContext.l10n & localized domain enum labels
@@ -58,7 +58,7 @@ lib/
 │   └── widgets/
 │       └── section_card.dart                # Shared technical UI cards & status pills
 └── features/
-    ├── today/                               # Today tab: Readiness traffic light, 10s check-in, daily shortcuts & ChefIA
+    ├── today/                               # Today tab: Readiness traffic light, 10s check-in, daily shortcuts & ChefLab
     ├── workout/                             # Workout tab: Active session, cardio, routines, swap, AI Coach & catalog
     ├── mobility/                            # Mobility tab: 5 guided postural micro-routines & daily reminder
     ├── progress/                            # Progress tab: KPIs, CustomPaint volume/1RM charts, PRs & sleep analytics
@@ -70,10 +70,10 @@ lib/
 - **Supported locales:** `en` (English) and `es` (Español).
 - **Live language switching:** Open **Settings → Language** and choose **System**, **Español**, or **English**. The selection is saved via `shared_preferences` and applied immediately across the entire app without restarting.
 
-## Connected Ecosystem (Macrolab + ChefIA)
+## Connected Ecosystem (Macrolab + ChefLab)
 
 ### 1. Exporting Daily Data to Macrolab (JSON + Health Connect Readiness)
-From **Settings → Ecosystem (Macrolab & ChefIA)**, you can toggle the **Health Connect readiness** preference (`HealthConnectAdapter` interface ready on `minSdk 26` without forcing premature native permissions) and export today's training summary as structured JSON with **Export today's summary (JSON)**.
+From **Settings → Ecosystem (Macrolab & ChefLab)**, you can toggle the **Health Connect readiness** preference (`HealthConnectAdapter` interface ready on `minSdk 26` without forcing premature native permissions) and export today's training summary as structured JSON with **Export today's summary (JSON)**.
 
 Exported JSON schema (`MacrolabDailyExport`):
 ```json
@@ -90,15 +90,15 @@ Exported JSON schema (`MacrolabDailyExport`):
 ```
 Possible `tipoEntreno` values: `fuerza`, `cardio`, `fuerza_y_cardio`, `movilidad`, or `descanso`.
 
-### 2. Post-Workout Deep Link to ChefIA
+### 2. Post-Workout Deep Link to ChefLab
 Available directly in the **post-workout summary dialog** (`ActiveWorkoutScreen`), in the **Today** tab quick card, and in **Settings**:
 
 - **Deep Link scheme:**
   ```text
-  chefia://recipes?filter=high_protein&post_workout=true&kcal_burned=350&workout_type=fuerza
+  cheflab://recipes?filter=high_protein&post_workout=true&kcal_burned=350&workout_type=fuerza
   ```
-- **Android package visibility (`AndroidManifest.xml`):** `<queries>` entries are declared for `chefia://`, `macrolab://`, and `https://`.
-- **Graceful fallback:** If ChefIA is not installed on the device, FormLab displays a clean `SnackBar` with a **Copy prompt** action that copies a tailored prompt to the clipboard:
+- **Android package visibility (`AndroidManifest.xml`):** `<queries>` entries are declared for `cheflab://`, `macrolab://`, and `https://`.
+- **Graceful fallback:** If ChefLab is not installed on the device, FormLab displays a clean `SnackBar` with a **Copy prompt** action that copies a tailored prompt to the clipboard:
   > `High-protein post-workout recipe (~350 kcal burned)` *(localized to the active language)*
 
 ## Core Technical Modules
@@ -113,7 +113,7 @@ Available directly in the **post-workout summary dialog** (`ActiveWorkoutScreen`
 - **`flutter_localizations`** & **`intl`**: Official Flutter i18n and localization code generation (EN / ES).
 - **`material_ui`**: Material 3 UI components (Flutter 3.50+).
 - **`sqflite`** & **`path`**: Local offline-first SQLite storage (schema v5).
-- **`url_launcher`**: Deep Links to `chefia://` and on-demand external technique video links (`https://`).
+- **`url_launcher`**: Deep Links to `cheflab://` and on-demand external technique video links (`https://`).
 - **`http`**: Lightweight HTTP client for optional Gemini REST API calls (BYOK).
 - **`shared_preferences`**: Local persistence for language preference and optional BYOK Gemini API key.
 - **`sqflite_common_ffi`** *(dev)*: In-memory SQLite unit testing.

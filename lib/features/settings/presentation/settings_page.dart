@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ai/ai_settings_repository.dart';
 import '../../../core/database/database_tables.dart';
-import '../../../core/ecosystem/chefia_launcher_helper.dart';
+import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/l10n/locale_controller.dart';
@@ -159,12 +159,12 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Future<void> _launchChefIaPreview() async {
+  Future<void> _launchChefLabPreview() async {
     final export = await _ecosystemService.buildDailyExport();
     if (!mounted) {
       return;
     }
-    await launchChefIaWithFeedback(
+    await launchChefLabWithFeedback(
       context,
       service: _ecosystemService,
       caloriesBurned: export.caloriasEstimadas > 0
@@ -604,11 +604,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'ChefIA',
+                            'ChefLab',
                             style: theme.textTheme.titleSmall,
                           ),
                           Text(
-                            l10n.settingsChefIaDesc,
+                            l10n.settingsChefLabDesc,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -622,9 +622,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: _launchChefIaPreview,
+                    onPressed: _launchChefLabPreview,
                     icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: Text(l10n.settingsChefIaBtn),
+                    label: Text(l10n.settingsChefLabBtn),
                   ),
                 ),
               ],

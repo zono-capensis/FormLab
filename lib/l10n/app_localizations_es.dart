@@ -190,7 +190,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsEcosystemSection => 'Ecosistema (Macrolab & ChefIA)';
+  String get settingsEcosystemSection => 'Ecosistema (Macrolab & ChefLab)';
 
   @override
   String get settingsHealthConnectTitle => 'Preparación Health Connect';
@@ -225,11 +225,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Resumen JSON de hoy copiado al portapapeles.';
 
   @override
-  String get settingsChefIaDesc =>
-      'Deep Link post-entreno (chefia://recipes) con copia de prompt de respaldo.';
+  String get settingsChefLabDesc =>
+      'Deep Link post-entreno (cheflab://recipes) con copia de prompt de respaldo.';
 
   @override
-  String get settingsChefIaBtn => 'Buscar comida post-entreno en ChefIA';
+  String get settingsChefLabBtn => 'Buscar comida post-entreno en ChefLab';
 
   @override
   String get settingsStorageSection => 'Almacenamiento local';
@@ -243,19 +243,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String chefIaNotInstalled(String prompt) {
-    return 'ChefIA no está instalado. Prompt sugerido: \"$prompt\"';
+  String chefLabNotInstalled(String prompt) {
+    return 'ChefLab no está instalado. Prompt sugerido: \"$prompt\"';
   }
 
   @override
-  String get chefIaCopyPrompt => 'Copiar prompt';
+  String get chefLabCopyPrompt => 'Copiar prompt';
 
   @override
-  String get chefIaPromptCopied =>
+  String get chefLabPromptCopied =>
       'Prompt post-entreno copiado al portapapeles.';
 
   @override
-  String chefIaFallbackPromptTemplate(int kcal) {
+  String chefLabFallbackPromptTemplate(int kcal) {
     return 'Receta alta en proteína para post-entreno (~$kcal kcal quemadas)';
   }
 
@@ -306,15 +306,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get todayStartMobilityBtn => 'Iniciar pausa postural';
 
   @override
-  String get todayChefIaTitle => 'Nutrición post-entreno (ChefIA)';
+  String get todayChefLabTitle => 'Nutrición post-entreno (ChefLab)';
 
   @override
-  String todayChefIaDescActive(int kcal) {
+  String todayChefLabDescActive(int kcal) {
     return 'Hoy estimas $kcal kcal activas · busca recetas altas en proteína.';
   }
 
   @override
-  String get todayChefIaDescDefault =>
+  String get todayChefLabDescDefault =>
       'Encuentra ideas altas en proteína al terminar tu sesión.';
 
   @override

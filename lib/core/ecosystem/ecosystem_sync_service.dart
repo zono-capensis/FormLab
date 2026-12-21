@@ -47,9 +47,9 @@ class MacrolabDailyExport {
   }
 }
 
-/// Resultado al lanzar el Deep Link post-entreno hacia **ChefIA**.
-class ChefIaLaunchResult {
-  const ChefIaLaunchResult({
+/// Resultado al lanzar el Deep Link post-entreno hacia **ChefLab**.
+class ChefLabLaunchResult {
+  const ChefLabLaunchResult({
     required this.launched,
     required this.deepLinkUri,
     required this.fallbackPrompt,
@@ -62,7 +62,7 @@ class ChefIaLaunchResult {
 
 typedef ExternalUriLauncher = Future<bool> Function(Uri uri);
 
-/// Servicio de integración del ecosistema FormLab ↔ Macrolab ↔ ChefIA.
+/// Servicio de integración del ecosistema FormLab ↔ Macrolab ↔ ChefLab.
 class EcosystemSyncService {
   EcosystemSyncService({
     AppDatabase? database,
@@ -195,17 +195,17 @@ class EcosystemSyncService {
   }
 
   // ---------------------------------------------------------------------------
-  // ChefIA: Deep Link post-entreno + prompt de respaldo
+  // ChefLab: Deep Link post-entreno + prompt de respaldo
   // ---------------------------------------------------------------------------
 
-  /// Construye el Deep Link `chefia://recipes?...` con calorías quemadas.
-  Uri buildChefIaPostWorkoutUri({
+  /// Construye el Deep Link `cheflab://recipes?...` con calorías quemadas.
+  Uri buildChefLabPostWorkoutUri({
     required int caloriesBurned,
     String? workoutType,
   }) {
     final safeKcal = caloriesBurned > 0 ? caloriesBurned : 350;
     return Uri(
-      scheme: 'chefia',
+      scheme: 'cheflab',
       host: 'recipes',
       queryParameters: <String, String>{
         'filter': 'high_protein',
@@ -217,22 +217,22 @@ class EcosystemSyncService {
     );
   }
 
-  /// Prompt sugerido para copiar si ChefIA no está instalado en el dispositivo.
-  String buildChefIaFallbackPrompt({required int caloriesBurned}) {
+  /// Prompt sugerido para copiar si ChefLab no está instalado en el dispositivo.
+  String buildChefLabFallbackPrompt({required int caloriesBurned}) {
     final safeKcal = caloriesBurned > 0 ? caloriesBurned : 350;
     return 'Receta alta en proteína para post-entreno (~$safeKcal kcal quemadas)';
   }
 
-  /// Intenta abrir ChefIA vía Deep Link y devuelve información de respaldo si falla.
-  Future<ChefIaLaunchResult> openChefIaPostWorkout({
+  /// Intenta abrir ChefLab vía Deep Link y devuelve información de respaldo si falla.
+  Future<ChefLabLaunchResult> openChefLabPostWorkout({
     required int caloriesBurned,
     String? workoutType,
   }) async {
-    final uri = buildChefIaPostWorkoutUri(
+    final uri = buildChefLabPostWorkoutUri(
       caloriesBurned: caloriesBurned,
       workoutType: workoutType,
     );
-    final prompt = buildChefIaFallbackPrompt(caloriesBurned: caloriesBurned);
+    final prompt = buildChefLabFallbackPrompt(caloriesBurned: caloriesBurned);
 
     var launched = false;
     try {
@@ -241,7 +241,7 @@ class EcosystemSyncService {
       launched = false;
     }
 
-    return ChefIaLaunchResult(
+    return ChefLabLaunchResult(
       launched: launched,
       deepLinkUri: uri,
       fallbackPrompt: prompt,
