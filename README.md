@@ -132,6 +132,19 @@ Available directly in the **post-workout summary dialog** (`ActiveWorkoutScreen`
 - **`sqflite_common_ffi`** *(dev)*: In-memory SQLite unit testing.
 - **`flutter_launcher_icons`** *(dev)*: Generates Android legacy mipmaps and Adaptive Icon resources from `assets/icon/`.
 
+## Automated Tests
+FormLab includes **48 automated unit & widget tests** covering the ecosystem integration contracts, SQLite persistence, routine engine, active workout session, cardio/rest timer, readiness/mobility, progress analytics, and EN/ES localization:
+
+- **Ecosystem integration contracts** (`test/core/ecosystem/ecosystem_contract_test.dart`, `ecosystem_sync_test.dart`): validates that the **Macrolab** daily JSON export always emits `"source": "formlab"`, `"schemaVersion": 1`, and the expected training structure (`fecha`, `tipoEntreno`, `duracionMinutos`, `volumenKg`, `caloriasEstimadas`, `readinessScore`), and verifies **ChefLab** Deep Link URI formatting (`cheflab://recipes?...`) plus fallback prompt handling.
+- **Database & repository persistence** (`test/core/database/app_database_test.dart`, `test/features/workout/routine_and_workout_repository_test.dart`): verifies SQLite schema seeding, routine CRUD (`RoutineRepository`), workout session persistence, and ghost-set history (`WorkoutSessionRepository`) using in-memory `sqflite_common_ffi`.
+- **Feature & UI flows**: routine generation, live exercise swap, cardio calorie estimator, readiness traffic light, mobility player, Epley 1RM analytics, and live EN/ES locale switching.
+
+Run the full test suite and static analysis:
+```bash
+flutter analyze
+flutter test
+```
+
 ## Getting Started & Building the Release APK
 Prerequisites: **Flutter SDK** (`>= 3.50`, Dart `^3.14.3`) and **Android SDK** (`minSdk 26`).
 
@@ -160,5 +173,5 @@ flutter build apk --release
 > **Release signing note:** The default Gradle release configuration uses debug signing for local APK installation and verification. Before publishing to Google Play, configure `key.properties` and `signingConfigs.release` in `android/app/build.gradle.kts` (never commit keystores or API keys to Git).
 
 ## Git Workflow
-- Each phase or feature is developed on its own branch (`fase/01-base-arquitectura` … `fase/08-ecosistema-release`, `feat/i18n-en-es-readme`, `chore/rename-chefia-to-cheflab`, `feat/app-icon`).
+- Each phase or feature is developed on its own branch (`fase/01-base-arquitectura` … `fase/08-ecosistema-release`, `feat/i18n-en-es-readme`, `chore/rename-chefia-to-cheflab`, `feat/app-icon`, `test/integration-contracts`).
 - Every feature branch is verified with `flutter analyze`, `flutter test`, and APK compilation before merging into `main`.
