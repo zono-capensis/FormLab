@@ -12,11 +12,12 @@ class ExerciseRepository {
   final AppDatabase _database;
   final List<Exercise>? _fallbackExercises;
 
-  /// Carga los ejercicios desde SQLite aplicando filtros de músculo, equipo y búsqueda.
+  /// Carga los ejercicios desde SQLite aplicando filtros de músculo, equipo, entorno y búsqueda.
   Future<List<Exercise>> getExercises({
     String query = '',
     MuscleGroup? primaryMuscle,
     EquipmentType? equipment,
+    ExerciseEnvironment? environment,
   }) async {
     List<Exercise> items;
     if (_fallbackExercises != null) {
@@ -27,6 +28,9 @@ class ExerciseRepository {
         if (equipment != null && exercise.equipment != equipment) {
           return false;
         }
+        if (environment != null && exercise.environment != environment) {
+          return false;
+        }
         return true;
       }).toList(growable: false);
     } else {
@@ -34,6 +38,7 @@ class ExerciseRepository {
         items = await _database.getExercises(
           primaryMuscle: primaryMuscle,
           equipment: equipment,
+          environment: environment,
         );
       } catch (_) {
         // Fallback seguro para entornos donde el plugin nativo de SQLite no está disponible.
@@ -43,6 +48,9 @@ class ExerciseRepository {
             return false;
           }
           if (equipment != null && exercise.equipment != equipment) {
+            return false;
+          }
+          if (environment != null && exercise.environment != environment) {
             return false;
           }
           return true;
@@ -58,11 +66,16 @@ class ExerciseRepository {
     return items
         .where((exercise) {
           final normalizedName = _normalizeText(exercise.name);
+          final normalizedNameEn = _normalizeText(exercise.nameEn ?? '');
           final normalizedMuscle = _normalizeText(exercise.primaryMuscle.label);
           final normalizedEquipment = _normalizeText(exercise.equipment.label);
+          final normalizedEnvironment =
+              _normalizeText(exercise.environment.label);
           return normalizedName.contains(normalizedQuery) ||
+              normalizedNameEn.contains(normalizedQuery) ||
               normalizedMuscle.contains(normalizedQuery) ||
-              normalizedEquipment.contains(normalizedQuery);
+              normalizedEquipment.contains(normalizedQuery) ||
+              normalizedEnvironment.contains(normalizedQuery);
         })
         .toList(growable: false);
   }

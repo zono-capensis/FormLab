@@ -6,9 +6,10 @@
 /// - v3: `routines`, `routine_exercises`
 /// - v4: `workout_sessions`, `workout_sets`, `cardio_sessions`
 /// - v5: columnas extendidas de `daily_checkins` + `mobility_routines`, `mobility_steps`, `mobility_logs`
+/// - v6: metadatos de impacto/entorno/EN en `exercises` + `set_type` y `superset_group_id` en `workout_sets`
 abstract final class DatabaseTables {
   static const String databaseName = 'formlab.db';
-  static const int databaseVersion = 5;
+  static const int databaseVersion = 6;
 
   // --- Tabla: user_preferences (clave-valor) ---
   static const String userPreferences = 'user_preferences';
@@ -85,6 +86,11 @@ abstract final class DatabaseTables {
   static const String exerciseCommonMistake = 'common_mistake';
   static const String exerciseMediaAsset = 'media_asset';
   static const String exerciseVideoUrl = 'video_url';
+  static const String exerciseImpactLevel = 'impact_level';
+  static const String exerciseJointLoadTags = 'joint_load_tags';
+  static const String exerciseEnvironment = 'environment';
+  static const String exerciseNameEn = 'name_en';
+  static const String exerciseDescriptionEn = 'description_en';
 
   static const String createExercisesTable = '''
     CREATE TABLE IF NOT EXISTS $exercises (
@@ -100,8 +106,26 @@ abstract final class DatabaseTables {
       $exercisePostureCues TEXT NOT NULL,
       $exerciseCommonMistake TEXT NOT NULL,
       $exerciseMediaAsset TEXT,
-      $exerciseVideoUrl TEXT
+      $exerciseVideoUrl TEXT,
+      $exerciseImpactLevel TEXT NOT NULL DEFAULT 'low',
+      $exerciseJointLoadTags TEXT NOT NULL DEFAULT '[]',
+      $exerciseEnvironment TEXT NOT NULL DEFAULT 'gym',
+      $exerciseNameEn TEXT,
+      $exerciseDescriptionEn TEXT
     )
+  ''';
+
+  static const List<String> migrateExercisesToV6 = <String>[
+    "ALTER TABLE $exercises ADD COLUMN $exerciseImpactLevel TEXT NOT NULL DEFAULT 'low'",
+    "ALTER TABLE $exercises ADD COLUMN $exerciseJointLoadTags TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE $exercises ADD COLUMN $exerciseEnvironment TEXT NOT NULL DEFAULT 'gym'",
+    'ALTER TABLE $exercises ADD COLUMN $exerciseNameEn TEXT',
+    'ALTER TABLE $exercises ADD COLUMN $exerciseDescriptionEn TEXT',
+  ];
+
+  static const String createExercisesEnvironmentIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_exercises_environment
+    ON $exercises ($exerciseEnvironment)
   ''';
 
   static const String createExercisesPrimaryMuscleIndex = '''
@@ -228,6 +252,8 @@ abstract final class DatabaseTables {
   static const String workoutSetReps = 'reps';
   static const String workoutSetIsCompleted = 'is_completed';
   static const String workoutSetCompletedAt = 'completed_at';
+  static const String workoutSetType = 'set_type';
+  static const String workoutSetSupersetGroupId = 'superset_group_id';
 
   static const String createWorkoutSetsTable = '''
     CREATE TABLE IF NOT EXISTS $workoutSets (
@@ -239,6 +265,8 @@ abstract final class DatabaseTables {
       $workoutSetReps INTEGER NOT NULL,
       $workoutSetIsCompleted INTEGER NOT NULL DEFAULT 1,
       $workoutSetCompletedAt TEXT,
+      $workoutSetType TEXT NOT NULL DEFAULT 'normal',
+      $workoutSetSupersetGroupId TEXT,
       FOREIGN KEY ($workoutSetSessionId)
         REFERENCES $workoutSessions ($workoutSessionId)
         ON DELETE CASCADE,
@@ -247,6 +275,11 @@ abstract final class DatabaseTables {
         ON DELETE RESTRICT
     )
   ''';
+
+  static const List<String> migrateWorkoutSetsToV6 = <String>[
+    "ALTER TABLE $workoutSets ADD COLUMN $workoutSetType TEXT NOT NULL DEFAULT 'normal'",
+    'ALTER TABLE $workoutSets ADD COLUMN $workoutSetSupersetGroupId TEXT',
+  ];
 
   static const String createWorkoutSetsSessionIndex = '''
     CREATE INDEX IF NOT EXISTS idx_workout_sets_session
@@ -379,4 +412,7 @@ abstract final class PreferenceKeys {
   static const String mobilityReminderEnabled = 'mobility_reminder_enabled';
   static const String mobilityReminderTime = 'mobility_reminder_time';
   static const String healthConnectEnabled = 'health_connect_enabled';
+  static const String bodyWeightKg = 'body_weight_kg';
+  static const String heightCm = 'height_cm';
+  static const String preferJointSafeExercises = 'prefer_joint_safe_exercises';
 }

@@ -14,11 +14,13 @@ class ExerciseCatalogPage extends StatefulWidget {
     this.repository,
     this.initialMuscle,
     this.initialEquipment,
+    this.initialEnvironment,
   });
 
   final ExerciseRepository? repository;
   final MuscleGroup? initialMuscle;
   final EquipmentType? initialEquipment;
+  final ExerciseEnvironment? initialEnvironment;
 
   @override
   State<ExerciseCatalogPage> createState() => _ExerciseCatalogPageState();
@@ -30,6 +32,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
 
   MuscleGroup? _selectedMuscle;
   EquipmentType? _selectedEquipment;
+  ExerciseEnvironment? _selectedEnvironment;
   List<Exercise> _exercises = const <Exercise>[];
   bool _isLoading = true;
 
@@ -39,6 +42,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
     _repository = widget.repository ?? ExerciseRepository();
     _selectedMuscle = widget.initialMuscle;
     _selectedEquipment = widget.initialEquipment;
+    _selectedEnvironment = widget.initialEnvironment;
     _loadExercises();
   }
 
@@ -51,13 +55,15 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
   bool get _hasActiveFilters =>
       _searchController.text.trim().isNotEmpty ||
       _selectedMuscle != null ||
-      _selectedEquipment != null;
+      _selectedEquipment != null ||
+      _selectedEnvironment != null;
 
   Future<void> _loadExercises() async {
     final results = await _repository.getExercises(
       query: _searchController.text,
       primaryMuscle: _selectedMuscle,
       equipment: _selectedEquipment,
+      environment: _selectedEnvironment,
     );
     if (!mounted) {
       return;
@@ -73,6 +79,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
     setState(() {
       _selectedMuscle = null;
       _selectedEquipment = null;
+      _selectedEnvironment = null;
     });
     _loadExercises();
   }
@@ -188,6 +195,33 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
                   onSelected: (selected) {
                     setState(() {
                       _selectedEquipment = selected ? equipment : null;
+                    });
+                    _loadExercises();
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          _FilterChipRow(
+            label: l10n.catalogFilterEnvironment,
+            chips: <Widget>[
+              FilterChip(
+                label: Text(l10n.commonAll),
+                selected: _selectedEnvironment == null,
+                onSelected: (_) {
+                  if (_selectedEnvironment != null) {
+                    setState(() => _selectedEnvironment = null);
+                    _loadExercises();
+                  }
+                },
+              ),
+              for (final env in ExerciseEnvironment.values)
+                FilterChip(
+                  label: Text(env.localizedLabel(l10n)),
+                  selected: _selectedEnvironment == env,
+                  onSelected: (selected) {
+                    setState(() {
+                      _selectedEnvironment = selected ? env : null;
                     });
                     _loadExercises();
                   },

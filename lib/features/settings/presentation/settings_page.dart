@@ -6,6 +6,8 @@ import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/l10n/locale_controller.dart';
+import '../../../core/profile/user_body_profile.dart';
+import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/widgets/section_card.dart';
@@ -20,6 +22,7 @@ class SettingsPage extends StatefulWidget {
     this.aiSettingsRepository,
     this.mobilityRepository,
     this.ecosystemService,
+    this.userProfileRepository,
   }) : localeController = localeController ?? LocaleController();
 
   final ThemeController themeController;
@@ -27,6 +30,7 @@ class SettingsPage extends StatefulWidget {
   final AiSettingsRepository? aiSettingsRepository;
   final MobilityRepository? mobilityRepository;
   final EcosystemSyncService? ecosystemService;
+  final UserProfileRepository? userProfileRepository;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -36,12 +40,14 @@ class _SettingsPageState extends State<SettingsPage> {
   late final AiSettingsRepository _aiSettingsRepository;
   late final MobilityRepository _mobilityRepository;
   late final EcosystemSyncService _ecosystemService;
+  late final UserProfileRepository _userProfileRepository;
   final TextEditingController _apiKeyController = TextEditingController();
 
   bool _obscureKey = true;
   bool _hasSavedKey = false;
   bool _loadingKey = true;
   bool _healthConnectEnabled = false;
+  UserBodyProfile _bodyProfile = const UserBodyProfile();
   MobilityReminderConfig _mobilityReminder = const MobilityReminderConfig(
     enabled: false,
     hour: 16,
@@ -55,6 +61,8 @@ class _SettingsPageState extends State<SettingsPage> {
         widget.aiSettingsRepository ?? AiSettingsRepository();
     _mobilityRepository = widget.mobilityRepository ?? MobilityRepository();
     _ecosystemService = widget.ecosystemService ?? EcosystemSyncService();
+    _userProfileRepository =
+        widget.userProfileRepository ?? UserProfileRepository();
     _loadSettings();
   }
 
@@ -68,6 +76,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final stored = await _aiSettingsRepository.getGeminiApiKey();
     final reminder = await _mobilityRepository.getReminderConfig();
     final healthConnect = await _ecosystemService.isHealthConnectEnabled();
+    final profile = await _userProfileRepository.getProfile();
     if (!mounted) {
       return;
     }
@@ -78,8 +87,110 @@ class _SettingsPageState extends State<SettingsPage> {
       }
       _mobilityReminder = reminder;
       _healthConnectEnabled = healthConnect;
+      _bodyProfile = profile;
       _loadingKey = false;
     });
+  }
+
+  Future<void> _toggleJointSafeMode(bool enabled) async {
+    final updated = _bodyProfile.copyWith(preferJointSafeExercises: enabled);
+    setState(() => _bodyProfile = updated);
+    await _userProfileRepository.saveProfile(updated);
+  }
+
+  Future<void> _editBodyProfileDialog() async {
+    final l10n = context.l10n;
+    final weightController = TextEditingController(
+      text: _bodyProfile.bodyWeightKg != null
+          ? _bodyProfile.bodyWeightKg!.toStringAsFixed(1)
+          : '',
+    );
+    final heightController = TextEditingController(
+      text: _bodyProfile.heightCm != null
+          ? _bodyProfile.heightCm!.toStringAsFixed(0)
+          : '',
+    );
+
+    final saved = await showDialog<UserBodyProfile>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.settingsBodyProfileSection),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              TextField(
+                controller: weightController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: l10n.settingsBodyWeightLabel,
+                  hintText: '75.0',
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: heightController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: l10n.settingsHeightLabel,
+                  hintText: '175',
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                final parsedWeight = double.tryParse(
+                  weightController.text.trim().replaceAll(',', '.'),
+                );
+                final parsedHeight = double.tryParse(
+                  heightController.text.trim().replaceAll(',', '.'),
+                );
+                final next = _bodyProfile.copyWith(
+                  bodyWeightKg: parsedWeight,
+                  clearBodyWeight: parsedWeight == null || parsedWeight <= 0,
+                  heightCm: parsedHeight,
+                  clearHeight: parsedHeight == null || parsedHeight <= 0,
+                );
+                Navigator.of(dialogContext).pop(next);
+              },
+              child: Text(l10n.settingsSaveProfileBtn),
+            ),
+          ],
+        );
+      },
+    );
+
+    weightController.dispose();
+    heightController.dispose();
+
+    if (saved == null || !mounted) {
+      return;
+    }
+    setState(() => _bodyProfile = saved);
+    await _userProfileRepository.saveProfile(saved);
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.settingsProfileSavedMsg),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   Future<void> _toggleHealthConnect(bool enabled) async {
@@ -463,6 +574,97 @@ class _SettingsPageState extends State<SettingsPage> {
                         child: Text(l10n.commonDelete),
                       ),
                     ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          SectionHeader(title: l10n.settingsBodyProfileSection),
+          const SizedBox(height: 10),
+          SectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.monitor_weight_outlined,
+                      color: colorScheme.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            _bodyProfile.bodyWeightKg != null
+                                ? '${_bodyProfile.bodyWeightKg!.toStringAsFixed(1)} kg'
+                                    '${_bodyProfile.heightCm != null ? ' · ${_bodyProfile.heightCm!.toStringAsFixed(0)} cm' : ''}'
+                                : l10n.settingsBodyWeightLabel,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          if (_bodyProfile.bmi != null) ...<Widget>[
+                            const SizedBox(height: 4),
+                            StatusPill(
+                              label: l10n.settingsBmiLabel(
+                                _bodyProfile.bmi!.toStringAsFixed(1),
+                              ),
+                              color: _bodyProfile.isHighBmi
+                                  ? colors.readinessYellow
+                                  : colors.readinessGreen,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    OutlinedButton(
+                      onPressed: _editBodyProfileDialog,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      child: Text(l10n.commonEdit),
+                    ),
+                  ],
+                ),
+                const Divider(height: 20),
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.health_and_safety_outlined,
+                      color: _bodyProfile.shouldProtectJoints
+                          ? colors.readinessGreen
+                          : colorScheme.onSurfaceVariant,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            l10n.settingsJointSafeTitle,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          Text(
+                            _bodyProfile.isHighBmi
+                                ? l10n.settingsJointSafeAutoNote
+                                : l10n.settingsJointSafeSubtitle,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: _bodyProfile.isHighBmi
+                                  ? colors.readinessYellow
+                                  : colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch(
+                      value: _bodyProfile.preferJointSafeExercises,
+                      onChanged: _toggleJointSafeMode,
+                    ),
                   ],
                 ),
               ],

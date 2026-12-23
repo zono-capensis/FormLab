@@ -7,6 +7,7 @@ import '../../features/workout/domain/exercise.dart';
 import '../../features/workout/domain/exercise_adaptation_service.dart';
 import '../../features/workout/domain/routine.dart';
 import '../../features/workout/domain/routine_generator_service.dart';
+import '../../features/workout/domain/workout_session.dart';
 import '../../l10n/app_localizations.dart';
 import '../database/models/daily_checkin.dart';
 
@@ -164,6 +165,39 @@ extension ProgressTimeRangeL10n on ProgressTimeRange {
       ProgressTimeRange.days30 => l10n.progressRange30d,
       ProgressTimeRange.days90 => l10n.progressRange90d,
       ProgressTimeRange.all => l10n.progressRangeAll,
+    };
+  }
+}
+
+extension ImpactLevelL10n on ImpactLevel {
+  String localizedLabel(AppLocalizations l10n) {
+    return switch (this) {
+      ImpactLevel.low => l10n.impactLow,
+      ImpactLevel.medium => l10n.impactMedium,
+      ImpactLevel.high => l10n.impactHigh,
+    };
+  }
+}
+
+extension ExerciseEnvironmentL10n on ExerciseEnvironment {
+  String localizedLabel(AppLocalizations l10n) {
+    return switch (this) {
+      ExerciseEnvironment.gym => l10n.envGym,
+      ExerciseEnvironment.park => l10n.envPark,
+      ExerciseEnvironment.home => l10n.envHome,
+      ExerciseEnvironment.pool => l10n.envPool,
+    };
+  }
+}
+
+extension WorkoutSetTypeL10n on WorkoutSetType {
+  String localizedLabel(AppLocalizations l10n) {
+    return switch (this) {
+      WorkoutSetType.normal => l10n.setTypeNormal,
+      WorkoutSetType.warmup => l10n.setTypeWarmup,
+      WorkoutSetType.dropset => l10n.setTypeDropset,
+      WorkoutSetType.failure => l10n.setTypeFailure,
+      WorkoutSetType.myorep => l10n.setTypeMyorep,
     };
   }
 }

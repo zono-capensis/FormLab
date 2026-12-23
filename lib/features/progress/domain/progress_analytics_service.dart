@@ -107,7 +107,8 @@ class ProgressAnalyticsService {
     for (final session in workoutSessions) {
       final seenInSession = <String>{};
       for (final set in session.sets) {
-        if (set.isCompleted && seenInSession.add(set.exerciseId)) {
+        if (set.countsTowardEffectiveVolume &&
+            seenInSession.add(set.exerciseId)) {
           historyCounts[set.exerciseId] =
               (historyCounts[set.exerciseId] ?? 0) + 1;
         }
@@ -145,8 +146,12 @@ class ProgressAnalyticsService {
     final rangePoints = <ExerciseProgressPoint>[];
 
     for (final session in chronological) {
+      // Regla crítica: las series warmup quedan excluidas de volumen, 1RM y PRs.
       final completed = session.sets
-          .where((s) => s.isCompleted && s.exerciseId == exercise.id)
+          .where(
+            (s) =>
+                s.countsTowardEffectiveVolume && s.exerciseId == exercise.id,
+          )
           .toList(growable: false);
       if (completed.isEmpty) {
         continue;
@@ -290,7 +295,7 @@ class ProgressAnalyticsService {
   }) {
     final totalVolume = workouts.fold<double>(
       0,
-      (sum, s) => sum + s.totalVolume,
+      (sum, s) => sum + s.effectiveVolume,
     );
     final cardioMinutes = cardio.fold<int>(
       0,
@@ -330,7 +335,7 @@ class ProgressAnalyticsService {
     for (final session in workouts) {
       final weekStart = _mondayOfWeek(session.endedAt);
       final acc = buckets.putIfAbsent(weekStart, _WeekAccumulator.new);
-      acc.volume += session.totalVolume;
+      acc.volume += session.effectiveVolume;
       acc.sessions += 1;
     }
 
@@ -360,7 +365,7 @@ class ProgressAnalyticsService {
 
     for (final session in workouts) {
       for (final set in session.sets) {
-        if (!set.isCompleted) {
+        if (!set.countsTowardEffectiveVolume) {
           continue;
         }
         final exercise = exerciseLookup[set.exerciseId];
@@ -432,7 +437,7 @@ class ProgressAnalyticsService {
       matched++;
 
       if (readinessTotals.containsKey(checkin.readinessStatus)) {
-        readinessTotals[checkin.readinessStatus]!.add(session.totalVolume);
+        readinessTotals[checkin.readinessStatus]!.add(session.effectiveVolume);
       }
 
       final sleep = checkin.sleepHours;
@@ -444,7 +449,7 @@ class ProgressAnalyticsService {
             : sleep <= 7.5
                 ? '6–7.5 h'
                 : '> 7.5 h';
-        sleepTotals[bucketKey]!.add(session.totalVolume);
+        sleepTotals[bucketKey]!.add(session.effectiveVolume);
       }
     }
 

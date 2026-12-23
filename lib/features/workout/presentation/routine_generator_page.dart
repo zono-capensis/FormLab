@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/profile/user_body_profile.dart';
+import '../../../core/profile/user_profile_repository.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../data/routine_repository.dart';
@@ -15,11 +18,13 @@ class RoutineGeneratorPage extends StatefulWidget {
     super.key,
     this.exerciseRepository,
     this.routineRepository,
+    this.userProfileRepository,
     this.generatorService = const RoutineGeneratorService(),
   });
 
   final ExerciseRepository? exerciseRepository;
   final RoutineRepository? routineRepository;
+  final UserProfileRepository? userProfileRepository;
   final RoutineGeneratorService generatorService;
 
   @override
@@ -29,6 +34,7 @@ class RoutineGeneratorPage extends StatefulWidget {
 class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
   late final ExerciseRepository _exerciseRepository;
   late final RoutineRepository _routineRepository;
+  late final UserProfileRepository _userProfileRepository;
 
   int _daysPerWeek = 4;
   int _estimatedMinutes = 60;
@@ -36,6 +42,9 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
   final Set<GeneratorEquipmentOption> _equipment = <GeneratorEquipmentOption>{
     GeneratorEquipmentOption.fullGym,
   };
+  ExerciseEnvironment? _environment;
+  bool _jointSafeMode = false;
+  UserBodyProfile _userProfile = const UserBodyProfile();
   int _variationSeed = 0;
 
   List<Exercise> _catalog = const <Exercise>[];
@@ -49,6 +58,8 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
     super.initState();
     _exerciseRepository = widget.exerciseRepository ?? ExerciseRepository();
     _routineRepository = widget.routineRepository ?? RoutineRepository();
+    _userProfileRepository =
+        widget.userProfileRepository ?? UserProfileRepository();
     _loadCatalog();
   }
 
@@ -60,11 +71,14 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
 
   Future<void> _loadCatalog() async {
     final exercises = await _exerciseRepository.getExercises();
+    final profile = await _userProfileRepository.getProfile();
     if (!mounted) {
       return;
     }
     setState(() {
       _catalog = exercises;
+      _userProfile = profile;
+      _jointSafeMode = profile.shouldProtectJoints;
     });
   }
 
@@ -116,6 +130,8 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
         estimatedMinutes: _estimatedMinutes,
         goal: _goal,
         equipmentOptions: Set<GeneratorEquipmentOption>.from(_equipment),
+        environment: _environment,
+        jointSafeMode: _jointSafeMode,
         variationSeed: seed,
       ),
     );
@@ -316,6 +332,96 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
                     )
                     .toList(growable: false),
               ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                l10n.generatorEnvironmentTitle,
+                style: theme.textTheme.titleSmall,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.generatorEnvironmentDesc,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  ChoiceChip(
+                    label: Text(l10n.commonAll),
+                    selected: _environment == null,
+                    onSelected: (_) => setState(() => _environment = null),
+                  ),
+                  for (final env in ExerciseEnvironment.values)
+                    ChoiceChip(
+                      label: Text(env.localizedLabel(l10n)),
+                      selected: _environment == env,
+                      onSelected: (_) => setState(() => _environment = env),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        SectionCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.health_and_safety_outlined,
+                    color: _jointSafeMode
+                        ? theme.extension<FormLabColors>()!.readinessGreen
+                        : colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.generatorJointSafeTitle,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.generatorJointSafeDesc,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: _jointSafeMode,
+                    onChanged: (value) =>
+                        setState(() => _jointSafeMode = value),
+                  ),
+                ],
+              ),
+              if (_userProfile.isHighBmi)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    l10n.settingsJointSafeAutoNote,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.extension<FormLabColors>()!.readinessYellow,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

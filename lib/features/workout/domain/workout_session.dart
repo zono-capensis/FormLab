@@ -1,5 +1,32 @@
 import '../../../core/database/database_tables.dart';
 
+/// Tipo técnico de serie dentro de una sesión activa.
+///
+/// Las series [WorkoutSetType.warmup] quedan excluidas del volumen efectivo,
+/// del 1RM estimado (Epley) y de los récords personales (PRs).
+enum WorkoutSetType {
+  normal('normal', 'Normal', ''),
+  warmup('warmup', 'Calentamiento', 'W'),
+  dropset('dropset', 'Drop set', 'D'),
+  failure('failure', 'Al fallo', 'F'),
+  myorep('myorep', 'Myo-rep', 'M');
+
+  const WorkoutSetType(this.dbValue, this.label, this.shortCode);
+
+  final String dbValue;
+  final String label;
+  final String shortCode;
+
+  bool get countsTowardAnalytics => this != WorkoutSetType.warmup;
+
+  static WorkoutSetType fromDbValue(String? value) {
+    return WorkoutSetType.values.firstWhere(
+      (item) => item.dbValue == value,
+      orElse: () => WorkoutSetType.normal,
+    );
+  }
+}
+
 /// Registro de una serie individual ejecutada dentro de una sesión de entrenamiento.
 class WorkoutSet {
   const WorkoutSet({
@@ -11,6 +38,8 @@ class WorkoutSet {
     required this.reps,
     required this.isCompleted,
     this.completedAt,
+    this.setType = WorkoutSetType.normal,
+    this.supersetGroupId,
   });
 
   final int? id;
@@ -21,8 +50,15 @@ class WorkoutSet {
   final int reps;
   final bool isCompleted;
   final DateTime? completedAt;
+  final WorkoutSetType setType;
+  final String? supersetGroupId;
 
-  double get volume => isCompleted ? weightKg * reps : 0;
+  /// Verdadero solo para series completadas efectivas (excluye `warmup`).
+  bool get countsTowardEffectiveVolume =>
+      isCompleted && setType.countsTowardAnalytics;
+
+  /// Volumen efectivo en kg (`warmup` aporta 0 para no distorsionar métricas).
+  double get volume => countsTowardEffectiveVolume ? weightKg * reps : 0;
 
   Map<String, Object?> toMap({int? overrideSessionId}) {
     return <String, Object?>{
@@ -34,6 +70,8 @@ class WorkoutSet {
       DatabaseTables.workoutSetReps: reps,
       DatabaseTables.workoutSetIsCompleted: isCompleted ? 1 : 0,
       DatabaseTables.workoutSetCompletedAt: completedAt?.toIso8601String(),
+      DatabaseTables.workoutSetType: setType.dbValue,
+      DatabaseTables.workoutSetSupersetGroupId: supersetGroupId,
     };
   }
 
@@ -49,6 +87,11 @@ class WorkoutSet {
       isCompleted: (map[DatabaseTables.workoutSetIsCompleted] as int) == 1,
       completedAt:
           completedAtRaw != null ? DateTime.parse(completedAtRaw) : null,
+      setType: WorkoutSetType.fromDbValue(
+        map[DatabaseTables.workoutSetType] as String?,
+      ),
+      supersetGroupId:
+          map[DatabaseTables.workoutSetSupersetGroupId] as String?,
     );
   }
 
@@ -61,6 +104,8 @@ class WorkoutSet {
     int? reps,
     bool? isCompleted,
     DateTime? completedAt,
+    WorkoutSetType? setType,
+    String? supersetGroupId,
   }) {
     return WorkoutSet(
       id: id ?? this.id,
@@ -71,6 +116,8 @@ class WorkoutSet {
       reps: reps ?? this.reps,
       isCompleted: isCompleted ?? this.isCompleted,
       completedAt: completedAt ?? this.completedAt,
+      setType: setType ?? this.setType,
+      supersetGroupId: supersetGroupId ?? this.supersetGroupId,
     );
   }
 }
@@ -102,6 +149,18 @@ class WorkoutSession {
   final List<WorkoutSet> sets;
 
   int get completedSetsCount => sets.where((s) => s.isCompleted).length;
+
+  /// Series efectivas completadas (excluye `warmup`).
+  int get workingSetsCount =>
+      sets.where((s) => s.countsTowardEffectiveVolume).length;
+
+  /// Volumen efectivo de la sesión (si hay series cargadas, excluye `warmup`).
+  double get effectiveVolume {
+    if (sets.isEmpty) {
+      return totalVolume;
+    }
+    return sets.fold<double>(0, (sum, s) => sum + s.volume);
+  }
 
   Map<String, Object?> toMap() {
     return <String, Object?>{

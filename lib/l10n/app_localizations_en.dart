@@ -1484,4 +1484,159 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mobilityCatCooldown => 'Cool-down';
+
+  @override
+  String get impactLow => 'Low impact';
+
+  @override
+  String get impactMedium => 'Medium impact';
+
+  @override
+  String get impactHigh => 'High impact';
+
+  @override
+  String get envGym => 'Gym';
+
+  @override
+  String get envPark => 'Park';
+
+  @override
+  String get envHome => 'Home';
+
+  @override
+  String get envPool => 'Pool';
+
+  @override
+  String get catalogFilterEnvironment => 'Environment';
+
+  @override
+  String get setTypeNormal => 'Normal';
+
+  @override
+  String get setTypeWarmup => 'Warm-up';
+
+  @override
+  String get setTypeDropset => 'Drop set';
+
+  @override
+  String get setTypeFailure => 'Failure';
+
+  @override
+  String get setTypeMyorep => 'Myo-rep';
+
+  @override
+  String get setTypePickerTitle => 'Set type';
+
+  @override
+  String get setTypeWarmupNote => 'Excluded from effective volume, 1RM & PRs';
+
+  @override
+  String get supersetLinkTooltip => 'Link superset group';
+
+  @override
+  String supersetBadge(String group) {
+    return 'Superset $group';
+  }
+
+  @override
+  String get supersetNone => 'No superset';
+
+  @override
+  String get activeWorkoutTapToFillTooltip =>
+      'Tap to fill previous weight & reps';
+
+  @override
+  String get activeWorkoutPlateCalcTooltip => 'Plate calculator';
+
+  @override
+  String get plateCalcEyebrow => 'BARBELL LOADER';
+
+  @override
+  String get plateCalcTitle => 'Plate Calculator';
+
+  @override
+  String get plateCalcTargetWeight => 'Target total weight (kg)';
+
+  @override
+  String get plateCalcBarWeight => 'Bar weight';
+
+  @override
+  String get plateCalcCustomBar => 'Custom';
+
+  @override
+  String get plateCalcCustomBarLabel => 'Custom bar (kg)';
+
+  @override
+  String get plateCalcPerSideTitle => 'Plates per side';
+
+  @override
+  String get plateCalcBarOnly => 'Bar only — no plates needed.';
+
+  @override
+  String get plateCalcBelowBar =>
+      'Target weight is below the selected bar weight.';
+
+  @override
+  String plateCalcAchievable(String weight) {
+    return 'Loaded total: $weight kg';
+  }
+
+  @override
+  String plateCalcRemainderNote(String diff) {
+    return 'Closest load using 1.25 kg plates ($diff kg difference).';
+  }
+
+  @override
+  String plateCalcApplyBtn(String weight) {
+    return 'Apply $weight kg to set';
+  }
+
+  @override
+  String get settingsBodyProfileSection => 'Body profile & joint protection';
+
+  @override
+  String get settingsBodyWeightLabel => 'Body weight (kg)';
+
+  @override
+  String get settingsHeightLabel => 'Height (cm, optional)';
+
+  @override
+  String get settingsSaveProfileBtn => 'Save profile';
+
+  @override
+  String get settingsProfileSavedMsg => 'Body profile saved locally.';
+
+  @override
+  String settingsBmiLabel(String bmi) {
+    return 'BMI $bmi';
+  }
+
+  @override
+  String get settingsJointSafeTitle => 'Joint-safe / Low-impact mode';
+
+  @override
+  String get settingsJointSafeSubtitle =>
+      'Prioritizes low-impact movements and warns about heavy knee load.';
+
+  @override
+  String get settingsJointSafeAutoNote =>
+      'Auto-enabled for BMI ≥ 30: favors controlled machines, bike, elliptical, and pool options.';
+
+  @override
+  String get generatorEnvironmentTitle => 'Training environment';
+
+  @override
+  String get generatorEnvironmentDesc =>
+      'Filter exercises by Gym, Park, Home, or Pool (aquatic low-impact).';
+
+  @override
+  String get generatorJointSafeTitle => 'Joint-safe / Low-impact mode';
+
+  @override
+  String get generatorJointSafeDesc =>
+      'Avoids high knee-impact lifts and favors controlled or aquatic options.';
+
+  @override
+  String get swapJointSafeBanner =>
+      'Joint-safe mode active: avoiding high knee load. Showing low-impact, machine, or pool alternatives first.';
 }

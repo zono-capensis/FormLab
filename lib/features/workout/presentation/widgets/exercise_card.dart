@@ -31,6 +31,15 @@ abstract final class ExerciseVisualHelpers {
     };
   }
 
+  static IconData iconForEnvironment(ExerciseEnvironment environment) {
+    return switch (environment) {
+      ExerciseEnvironment.gym => Icons.fitness_center_rounded,
+      ExerciseEnvironment.park => Icons.park_outlined,
+      ExerciseEnvironment.home => Icons.home_outlined,
+      ExerciseEnvironment.pool => Icons.pool_rounded,
+    };
+  }
+
   static Color colorForFatigue(FatigueLevel fatigue, FormLabColors colors) {
     return switch (fatigue) {
       FatigueLevel.low => colors.readinessGreen,
@@ -57,6 +66,7 @@ class ExerciseCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
+    final langCode = Localizations.localeOf(context).languageCode;
     final fatigueColor = ExerciseVisualHelpers.colorForFatigue(
       exercise.fatigueLevel,
       colors,
@@ -80,12 +90,21 @@ class ExerciseCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: colorScheme.primary.withValues(alpha: 0.12),
+                  color: (exercise.environment == ExerciseEnvironment.pool
+                          ? colorScheme.secondary
+                          : colorScheme.primary)
+                      .withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  ExerciseVisualHelpers.iconForEquipment(exercise.equipment),
-                  color: colorScheme.primary,
+                  exercise.environment == ExerciseEnvironment.pool
+                      ? Icons.pool_rounded
+                      : ExerciseVisualHelpers.iconForEquipment(
+                          exercise.equipment,
+                        ),
+                  color: exercise.environment == ExerciseEnvironment.pool
+                      ? colorScheme.secondary
+                      : colorScheme.primary,
                   size: 22,
                 ),
               ),
@@ -95,7 +114,7 @@ class ExerciseCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      exercise.name,
+                      exercise.localizedName(langCode),
                       style: theme.textTheme.titleSmall,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -114,6 +133,12 @@ class ExerciseCard extends StatelessWidget {
                             exercise.equipment,
                           ),
                           label: exercise.equipment.localizedLabel(l10n),
+                        ),
+                        _CompactMetaBadge(
+                          icon: ExerciseVisualHelpers.iconForEnvironment(
+                            exercise.environment,
+                          ),
+                          label: exercise.environment.localizedLabel(l10n),
                         ),
                         StatusPill(
                           label: l10n.exerciseFatigueBadge(

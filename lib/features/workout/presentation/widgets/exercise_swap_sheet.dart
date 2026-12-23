@@ -30,6 +30,7 @@ class ExerciseSwapSheet extends StatefulWidget {
     required this.catalog,
     this.excludeExerciseIds = const <String>{},
     this.canUpdateRoutine = false,
+    this.jointSafeMode = false,
     this.adaptationService = const ExerciseAdaptationService(),
     this.coachService,
   });
@@ -38,6 +39,7 @@ class ExerciseSwapSheet extends StatefulWidget {
   final List<Exercise> catalog;
   final Set<String> excludeExerciseIds;
   final bool canUpdateRoutine;
+  final bool jointSafeMode;
   final ExerciseAdaptationService adaptationService;
   final GeminiCoachService? coachService;
 
@@ -47,6 +49,7 @@ class ExerciseSwapSheet extends StatefulWidget {
     required List<Exercise> catalog,
     Set<String> excludeExerciseIds = const <String>{},
     bool canUpdateRoutine = false,
+    bool jointSafeMode = false,
     GeminiCoachService? coachService,
   }) {
     return showModalBottomSheet<ExerciseSwapResult>(
@@ -59,6 +62,7 @@ class ExerciseSwapSheet extends StatefulWidget {
         catalog: catalog,
         excludeExerciseIds: excludeExerciseIds,
         canUpdateRoutine: canUpdateRoutine,
+        jointSafeMode: jointSafeMode,
         coachService: coachService,
       ),
     );
@@ -81,6 +85,12 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
   void initState() {
     super.initState();
     _coachService = widget.coachService ?? GeminiCoachService();
+    if (widget.adaptationService.shouldWarnJointImpact(
+      widget.currentExercise,
+      jointSafeMode: widget.jointSafeMode,
+    )) {
+      _selectedReason = SwapReason.kneeFriendly;
+    }
   }
 
   List<SwapSuggestion> get _suggestions =>
@@ -89,6 +99,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
         catalog: widget.catalog,
         reason: _selectedReason,
         excludeExerciseIds: widget.excludeExerciseIds,
+        jointSafeMode: widget.jointSafeMode,
       );
 
   Future<void> _askWhy(Exercise candidate) async {
@@ -219,6 +230,40 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                   ],
                 ),
               ),
+              if (widget.jointSafeMode)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colors.readinessYellow.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: colors.readinessYellow.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.health_and_safety_outlined,
+                          size: 18,
+                          color: colors.readinessYellow,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.swapJointSafeBanner,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurface,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               if (widget.canUpdateRoutine)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -285,10 +330,13 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: <Widget>[
-                                          Text(
-                                            candidate.name,
-                                            style: theme.textTheme.titleSmall,
-                                          ),
+                                      Text(
+                                        candidate.localizedName(
+                                          Localizations.localeOf(context)
+                                              .languageCode,
+                                        ),
+                                        style: theme.textTheme.titleSmall,
+                                      ),
                                           const SizedBox(height: 4),
                                           Text(
                                             suggestion.reasonSummary,

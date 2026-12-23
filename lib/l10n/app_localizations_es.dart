@@ -1490,4 +1490,161 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mobilityCatCooldown => 'Enfriamiento';
+
+  @override
+  String get impactLow => 'Bajo impacto';
+
+  @override
+  String get impactMedium => 'Impacto medio';
+
+  @override
+  String get impactHigh => 'Alto impacto';
+
+  @override
+  String get envGym => 'Gym';
+
+  @override
+  String get envPark => 'Parque';
+
+  @override
+  String get envHome => 'Casa';
+
+  @override
+  String get envPool => 'Piscina';
+
+  @override
+  String get catalogFilterEnvironment => 'Entorno';
+
+  @override
+  String get setTypeNormal => 'Normal';
+
+  @override
+  String get setTypeWarmup => 'Calentamiento';
+
+  @override
+  String get setTypeDropset => 'Drop set';
+
+  @override
+  String get setTypeFailure => 'Al fallo';
+
+  @override
+  String get setTypeMyorep => 'Myo-rep';
+
+  @override
+  String get setTypePickerTitle => 'Tipo de serie';
+
+  @override
+  String get setTypeWarmupNote => 'Excluida de volumen efectivo, 1RM y PRs';
+
+  @override
+  String get supersetLinkTooltip => 'Agrupar en superserie';
+
+  @override
+  String supersetBadge(String group) {
+    return 'Superserie $group';
+  }
+
+  @override
+  String get supersetNone => 'Sin superserie';
+
+  @override
+  String get activeWorkoutTapToFillTooltip =>
+      'Toca para rellenar peso y reps anteriores';
+
+  @override
+  String get activeWorkoutPlateCalcTooltip => 'Calculadora de discos';
+
+  @override
+  String get plateCalcEyebrow => 'CARGA DE BARRA';
+
+  @override
+  String get plateCalcTitle => 'Calculadora de discos';
+
+  @override
+  String get plateCalcTargetWeight => 'Peso total objetivo (kg)';
+
+  @override
+  String get plateCalcBarWeight => 'Peso de la barra';
+
+  @override
+  String get plateCalcCustomBar => 'Otro';
+
+  @override
+  String get plateCalcCustomBarLabel => 'Barra personalizada (kg)';
+
+  @override
+  String get plateCalcPerSideTitle => 'Discos por cada lado';
+
+  @override
+  String get plateCalcBarOnly => 'Solo barra — no requiere discos.';
+
+  @override
+  String get plateCalcBelowBar =>
+      'El peso objetivo es menor al peso de la barra.';
+
+  @override
+  String plateCalcAchievable(String weight) {
+    return 'Total cargado: $weight kg';
+  }
+
+  @override
+  String plateCalcRemainderNote(String diff) {
+    return 'Carga más cercana con discos de 1.25 kg ($diff kg de diferencia).';
+  }
+
+  @override
+  String plateCalcApplyBtn(String weight) {
+    return 'Aplicar $weight kg a la serie';
+  }
+
+  @override
+  String get settingsBodyProfileSection =>
+      'Perfil corporal y protección articular';
+
+  @override
+  String get settingsBodyWeightLabel => 'Peso corporal (kg)';
+
+  @override
+  String get settingsHeightLabel => 'Estatura (cm, opcional)';
+
+  @override
+  String get settingsSaveProfileBtn => 'Guardar perfil';
+
+  @override
+  String get settingsProfileSavedMsg => 'Perfil corporal guardado localmente.';
+
+  @override
+  String settingsBmiLabel(String bmi) {
+    return 'IMC $bmi';
+  }
+
+  @override
+  String get settingsJointSafeTitle =>
+      'Modo bajo impacto / protección articular';
+
+  @override
+  String get settingsJointSafeSubtitle =>
+      'Prioriza ejercicios de bajo impacto y advierte sobre alta presión en rodillas.';
+
+  @override
+  String get settingsJointSafeAutoNote =>
+      'Activado automáticamente por IMC ≥ 30: prioriza máquina controlada, bici, elíptica o piscina.';
+
+  @override
+  String get generatorEnvironmentTitle => 'Entorno de entrenamiento';
+
+  @override
+  String get generatorEnvironmentDesc =>
+      'Filtra ejercicios por Gym, Parque, Casa o Piscina (acuáticos de bajo impacto).';
+
+  @override
+  String get generatorJointSafeTitle => 'Protección articular / bajo impacto';
+
+  @override
+  String get generatorJointSafeDesc =>
+      'Evita movimientos de alta presión en rodillas y prioriza opciones controladas o acuáticas.';
+
+  @override
+  String get swapJointSafeBanner =>
+      'Protección articular activa: evitando alta presión en rodillas. Priorizamos bajo impacto, máquina o piscina.';
 }

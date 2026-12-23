@@ -101,6 +101,24 @@ class AppDatabase {
       }
       await _createMobilitySchema(db);
     }
+    if (oldVersion < 6) {
+      for (final statement in DatabaseTables.migrateExercisesToV6) {
+        try {
+          await db.execute(statement);
+        } catch (_) {
+          // Columna ya existente en caso de migración parcial previa.
+        }
+      }
+      await db.execute(DatabaseTables.createExercisesEnvironmentIndex);
+      for (final statement in DatabaseTables.migrateWorkoutSetsToV6) {
+        try {
+          await db.execute(statement);
+        } catch (_) {
+          // Columna ya existente en caso de migración parcial previa.
+        }
+      }
+      await _syncSeedExercisesMetadata(db);
+    }
   }
 
   Future<void> _onOpen(Database db) async {
@@ -113,6 +131,7 @@ class AppDatabase {
     await db.execute(DatabaseTables.createExercisesPrimaryMuscleIndex);
     await db.execute(DatabaseTables.createExercisesEquipmentIndex);
     await db.execute(DatabaseTables.createExercisesPatternIndex);
+    await db.execute(DatabaseTables.createExercisesEnvironmentIndex);
   }
 
   Future<void> _createRoutinesSchema(Database db) async {
@@ -166,22 +185,41 @@ class AppDatabase {
   }
 
   Future<void> _seedExercisesIfEmpty(Database db) async {
-    final count = Sqflite.firstIntValue(
-          await db.rawQuery(
-            'SELECT COUNT(*) FROM ${DatabaseTables.exercises}',
-          ),
-        ) ??
-        0;
-    if (count > 0) {
-      return;
-    }
-
     final batch = db.batch();
     for (final exercise in initialExerciseSeed) {
       batch.insert(
         DatabaseTables.exercises,
         exercise.toMap(),
         conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
+    await batch.commit(noResult: true);
+  }
+
+  Future<void> _syncSeedExercisesMetadata(Database db) async {
+    final batch = db.batch();
+    for (final exercise in initialExerciseSeed) {
+      final map = exercise.toMap();
+      batch.insert(
+        DatabaseTables.exercises,
+        map,
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+      batch.update(
+        DatabaseTables.exercises,
+        <String, Object?>{
+          DatabaseTables.exerciseImpactLevel:
+              map[DatabaseTables.exerciseImpactLevel],
+          DatabaseTables.exerciseJointLoadTags:
+              map[DatabaseTables.exerciseJointLoadTags],
+          DatabaseTables.exerciseEnvironment:
+              map[DatabaseTables.exerciseEnvironment],
+          DatabaseTables.exerciseNameEn: map[DatabaseTables.exerciseNameEn],
+          DatabaseTables.exerciseDescriptionEn:
+              map[DatabaseTables.exerciseDescriptionEn],
+        },
+        where: '${DatabaseTables.exerciseId} = ?',
+        whereArgs: <Object>[exercise.id],
       );
     }
     await batch.commit(noResult: true);
@@ -272,6 +310,7 @@ class AppDatabase {
   Future<List<Exercise>> getExercises({
     MuscleGroup? primaryMuscle,
     EquipmentType? equipment,
+    ExerciseEnvironment? environment,
   }) async {
     final db = await database;
     final whereClauses = <String>[];
@@ -284,6 +323,10 @@ class AppDatabase {
     if (equipment != null) {
       whereClauses.add('${DatabaseTables.exerciseEquipment} = ?');
       whereArgs.add(equipment.dbValue);
+    }
+    if (environment != null) {
+      whereClauses.add('${DatabaseTables.exerciseEnvironment} = ?');
+      whereArgs.add(environment.dbValue);
     }
 
     final rows = await db.query(

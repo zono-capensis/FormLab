@@ -163,7 +163,9 @@ class ExerciseDetailSheet extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            exercise.name,
+                            exercise.localizedName(
+                              Localizations.localeOf(context).languageCode,
+                            ),
                             style: theme.textTheme.titleLarge,
                           ),
                         ],
@@ -186,7 +188,9 @@ class ExerciseDetailSheet extends StatelessWidget {
                     _VisualTechniqueStage(exercise: exercise),
                     const SizedBox(height: 14),
                     Text(
-                      exercise.description,
+                      exercise.localizedDescription(
+                        Localizations.localeOf(context).languageCode,
+                      ),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         height: 1.45,
@@ -203,6 +207,22 @@ class ExerciseDetailSheet extends StatelessWidget {
                           icon: ExerciseVisualHelpers.iconForEquipment(
                             exercise.equipment,
                           ),
+                        ),
+                        StatusPill(
+                          label: exercise.environment.localizedLabel(l10n),
+                          color: colorScheme.secondary,
+                          icon: ExerciseVisualHelpers.iconForEnvironment(
+                            exercise.environment,
+                          ),
+                        ),
+                        StatusPill(
+                          label: exercise.impactLevel.localizedLabel(l10n),
+                          color: exercise.impactLevel == ImpactLevel.low
+                              ? colors.readinessGreen
+                              : exercise.impactLevel == ImpactLevel.medium
+                                  ? colors.readinessYellow
+                                  : colors.readinessRed,
+                          icon: Icons.health_and_safety_outlined,
                         ),
                         StatusPill(
                           label: exercise.movementPattern.localizedLabel(l10n),

@@ -2703,6 +2703,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cool-down'**
   String get mobilityCatCooldown;
+
+  /// No description provided for @impactLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low impact'**
+  String get impactLow;
+
+  /// No description provided for @impactMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium impact'**
+  String get impactMedium;
+
+  /// No description provided for @impactHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High impact'**
+  String get impactHigh;
+
+  /// No description provided for @envGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym'**
+  String get envGym;
+
+  /// No description provided for @envPark.
+  ///
+  /// In en, this message translates to:
+  /// **'Park'**
+  String get envPark;
+
+  /// No description provided for @envHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get envHome;
+
+  /// No description provided for @envPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Pool'**
+  String get envPool;
+
+  /// No description provided for @catalogFilterEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get catalogFilterEnvironment;
+
+  /// No description provided for @setTypeNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get setTypeNormal;
+
+  /// No description provided for @setTypeWarmup.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up'**
+  String get setTypeWarmup;
+
+  /// No description provided for @setTypeDropset.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop set'**
+  String get setTypeDropset;
+
+  /// No description provided for @setTypeFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Failure'**
+  String get setTypeFailure;
+
+  /// No description provided for @setTypeMyorep.
+  ///
+  /// In en, this message translates to:
+  /// **'Myo-rep'**
+  String get setTypeMyorep;
+
+  /// No description provided for @setTypePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set type'**
+  String get setTypePickerTitle;
+
+  /// No description provided for @setTypeWarmupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded from effective volume, 1RM & PRs'**
+  String get setTypeWarmupNote;
+
+  /// No description provided for @supersetLinkTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Link superset group'**
+  String get supersetLinkTooltip;
+
+  /// No description provided for @supersetBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Superset {group}'**
+  String supersetBadge(String group);
+
+  /// No description provided for @supersetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No superset'**
+  String get supersetNone;
+
+  /// No description provided for @activeWorkoutTapToFillTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to fill previous weight & reps'**
+  String get activeWorkoutTapToFillTooltip;
+
+  /// No description provided for @activeWorkoutPlateCalcTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate calculator'**
+  String get activeWorkoutPlateCalcTooltip;
+
+  /// No description provided for @plateCalcEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'BARBELL LOADER'**
+  String get plateCalcEyebrow;
+
+  /// No description provided for @plateCalcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate Calculator'**
+  String get plateCalcTitle;
+
+  /// No description provided for @plateCalcTargetWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Target total weight (kg)'**
+  String get plateCalcTargetWeight;
+
+  /// No description provided for @plateCalcBarWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar weight'**
+  String get plateCalcBarWeight;
+
+  /// No description provided for @plateCalcCustomBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get plateCalcCustomBar;
+
+  /// No description provided for @plateCalcCustomBarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom bar (kg)'**
+  String get plateCalcCustomBarLabel;
+
+  /// No description provided for @plateCalcPerSideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plates per side'**
+  String get plateCalcPerSideTitle;
+
+  /// No description provided for @plateCalcBarOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar only — no plates needed.'**
+  String get plateCalcBarOnly;
+
+  /// No description provided for @plateCalcBelowBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Target weight is below the selected bar weight.'**
+  String get plateCalcBelowBar;
+
+  /// No description provided for @plateCalcAchievable.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded total: {weight} kg'**
+  String plateCalcAchievable(String weight);
+
+  /// No description provided for @plateCalcRemainderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Closest load using 1.25 kg plates ({diff} kg difference).'**
+  String plateCalcRemainderNote(String diff);
+
+  /// No description provided for @plateCalcApplyBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply {weight} kg to set'**
+  String plateCalcApplyBtn(String weight);
+
+  /// No description provided for @settingsBodyProfileSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Body profile & joint protection'**
+  String get settingsBodyProfileSection;
+
+  /// No description provided for @settingsBodyWeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Body weight (kg)'**
+  String get settingsBodyWeightLabel;
+
+  /// No description provided for @settingsHeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm, optional)'**
+  String get settingsHeightLabel;
+
+  /// No description provided for @settingsSaveProfileBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile'**
+  String get settingsSaveProfileBtn;
+
+  /// No description provided for @settingsProfileSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Body profile saved locally.'**
+  String get settingsProfileSavedMsg;
+
+  /// No description provided for @settingsBmiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BMI {bmi}'**
+  String settingsBmiLabel(String bmi);
+
+  /// No description provided for @settingsJointSafeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint-safe / Low-impact mode'**
+  String get settingsJointSafeTitle;
+
+  /// No description provided for @settingsJointSafeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prioritizes low-impact movements and warns about heavy knee load.'**
+  String get settingsJointSafeSubtitle;
+
+  /// No description provided for @settingsJointSafeAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-enabled for BMI ≥ 30: favors controlled machines, bike, elliptical, and pool options.'**
+  String get settingsJointSafeAutoNote;
+
+  /// No description provided for @generatorEnvironmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Training environment'**
+  String get generatorEnvironmentTitle;
+
+  /// No description provided for @generatorEnvironmentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter exercises by Gym, Park, Home, or Pool (aquatic low-impact).'**
+  String get generatorEnvironmentDesc;
+
+  /// No description provided for @generatorJointSafeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint-safe / Low-impact mode'**
+  String get generatorJointSafeTitle;
+
+  /// No description provided for @generatorJointSafeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoids high knee-impact lifts and favors controlled or aquatic options.'**
+  String get generatorJointSafeDesc;
+
+  /// No description provided for @swapJointSafeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint-safe mode active: avoiding high knee load. Showing low-impact, machine, or pool alternatives first.'**
+  String get swapJointSafeBanner;
 }
 
 class _AppLocalizationsDelegate

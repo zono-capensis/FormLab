@@ -35,6 +35,8 @@ class RoutineGeneratorConfig {
     required this.estimatedMinutes,
     required this.goal,
     required this.equipmentOptions,
+    this.environment,
+    this.jointSafeMode = false,
     this.variationSeed = 0,
   });
 
@@ -42,6 +44,12 @@ class RoutineGeneratorConfig {
   final int estimatedMinutes;
   final RoutineGoal goal;
   final Set<GeneratorEquipmentOption> equipmentOptions;
+
+  /// Entorno opcional (`gym`, `park`, `home`, `pool`). Si es nulo, usa gym/tierra.
+  final ExerciseEnvironment? environment;
+
+  /// Prioriza ejercicios de bajo impacto (`ImpactLevel.low`) y evita carga alta en rodillas.
+  final bool jointSafeMode;
 
   /// Permite rotar variantes equilibradas dentro del catálogo sin usar red.
   final int variationSeed;
@@ -76,18 +84,39 @@ class RoutineGeneratorService {
   }) {
     final daysPerWeek = config.daysPerWeek.clamp(2, 5);
     final allowedEquipment = config.resolveAllowedEquipment();
-    final filteredCatalog = catalog
-        .where((e) => allowedEquipment.contains(e.equipment))
-        .toList(growable: false);
 
-    // Si el equipo filtrado es muy reducido (ej. solo bandas), complementamos
-    // con peso corporal y luego el catálogo completo como respaldo seguro.
-    final primaryPool = filteredCatalog.isNotEmpty ? filteredCatalog : catalog;
-    final secondaryPool = catalog
+    // Filtra primero por entorno si fue seleccionado (ej. piscina, casa, parque).
+    final environmentPool = _filterByEnvironment(catalog, config.environment);
+    final workingCatalog =
+        environmentPool.isNotEmpty ? environmentPool : catalog;
+
+    final equipmentFiltered = config.environment == ExerciseEnvironment.pool
+        ? workingCatalog
+        : workingCatalog
+            .where((e) => allowedEquipment.contains(e.equipment))
+            .toList(growable: false);
+
+    // En modo protección articular (IMC >= 30 o preferencia de bajo impacto),
+    // prioriza ejercicios de bajo impacto y evita alta presión en rodillas.
+    final basePrimary =
+        equipmentFiltered.isNotEmpty ? equipmentFiltered : workingCatalog;
+    final jointSafePrimary = config.jointSafeMode
+        ? basePrimary
+            .where(
+              (e) =>
+                  e.impactLevel == ImpactLevel.low && !e.hasHighKneeLoad,
+            )
+            .toList(growable: false)
+        : const <Exercise>[];
+
+    final primaryPool =
+        jointSafePrimary.isNotEmpty ? jointSafePrimary : basePrimary;
+    final secondaryPool = workingCatalog
         .where(
           (e) =>
-              allowedEquipment.contains(e.equipment) ||
-              e.equipment == EquipmentType.bodyweight,
+              (allowedEquipment.contains(e.equipment) ||
+                  e.equipment == EquipmentType.bodyweight) &&
+              (!config.jointSafeMode || e.impactLevel != ImpactLevel.high),
         )
         .toList(growable: false);
 
@@ -108,10 +137,11 @@ class RoutineGeneratorService {
           slot: slot,
           primaryPool: primaryPool,
           secondaryPool: secondaryPool,
-          fullCatalog: catalog,
+          fullCatalog: workingCatalog,
           usedToday: usedToday,
           usageCount: usageCount,
           goal: config.goal,
+          jointSafeMode: config.jointSafeMode,
           variationSeed: config.variationSeed + dayIdx * 7 + slotIdx,
         );
         if (picked == null) {
@@ -151,14 +181,21 @@ class RoutineGeneratorService {
       );
     }
 
-    final splitLabel = _splitLabel(daysPerWeek);
-    final equipmentSummary = _equipmentSummary(config.equipmentOptions);
+    final splitLabel = config.environment == ExerciseEnvironment.pool
+        ? 'Acuático · ${_splitLabel(daysPerWeek)}'
+        : _splitLabel(daysPerWeek);
+    final equipmentSummary = config.environment == ExerciseEnvironment.pool
+        ? 'piscina (bajo impacto)'
+        : _equipmentSummary(config.equipmentOptions);
+    final jointNote = config.jointSafeMode
+        ? ' Prioriza bajo impacto y cuidado articular.'
+        : '';
 
     return Routine(
       name: '$splitLabel · ${config.goal.label}',
       description:
           'Plan $splitLabel de $daysPerWeek días (~${config.estimatedMinutes} min/sesión) '
-          'orientado a ${config.goal.label.toLowerCase()} con $equipmentSummary.',
+          'orientado a ${config.goal.label.toLowerCase()} con $equipmentSummary.$jointNote',
       goal: config.goal,
       daysPerWeek: daysPerWeek,
       estimatedMinutes: config.estimatedMinutes,
@@ -166,6 +203,51 @@ class RoutineGeneratorService {
       createdAt: now ?? DateTime.now(),
       days: List<RoutineDay>.unmodifiable(generatedDays),
     );
+  }
+
+  List<Exercise> _filterByEnvironment(
+    List<Exercise> catalog,
+    ExerciseEnvironment? environment,
+  ) {
+    if (environment == null) {
+      // Por defecto excluye piscina salvo que el usuario la elija explícitamente.
+      final land = catalog
+          .where((e) => e.environment != ExerciseEnvironment.pool)
+          .toList(growable: false);
+      return land.isNotEmpty ? land : catalog;
+    }
+    if (environment == ExerciseEnvironment.pool) {
+      return catalog
+          .where((e) => e.environment == ExerciseEnvironment.pool)
+          .toList(growable: false);
+    }
+    if (environment == ExerciseEnvironment.gym) {
+      return catalog
+          .where((e) => e.environment != ExerciseEnvironment.pool)
+          .toList(growable: false);
+    }
+    if (environment == ExerciseEnvironment.home) {
+      return catalog
+          .where(
+            (e) =>
+                e.environment == ExerciseEnvironment.home ||
+                e.equipment == EquipmentType.bodyweight ||
+                e.equipment == EquipmentType.dumbbells ||
+                e.equipment == EquipmentType.band,
+          )
+          .where((e) => e.environment != ExerciseEnvironment.pool)
+          .toList(growable: false);
+    }
+    // Parque: peso corporal y bandas.
+    return catalog
+        .where(
+          (e) =>
+              e.environment == ExerciseEnvironment.park ||
+              e.equipment == EquipmentType.bodyweight ||
+              e.equipment == EquipmentType.band,
+        )
+        .where((e) => e.environment != ExerciseEnvironment.pool)
+        .toList(growable: false);
   }
 
   int _exercisesPerSession(int minutes) {
@@ -204,6 +286,7 @@ class RoutineGeneratorService {
     required Set<String> usedToday,
     required Map<String, int> usageCount,
     required RoutineGoal goal,
+    required bool jointSafeMode,
     required int variationSeed,
   }) {
     final pools = <List<Exercise>>[primaryPool, secondaryPool, fullCatalog];
@@ -225,6 +308,7 @@ class RoutineGeneratorService {
           exact,
           usageCount: usageCount,
           goal: goal,
+          jointSafeMode: jointSafeMode,
           variationSeed: variationSeed,
         );
       }
@@ -245,6 +329,7 @@ class RoutineGeneratorService {
           byMuscle,
           usageCount: usageCount,
           goal: goal,
+          jointSafeMode: jointSafeMode,
           variationSeed: variationSeed,
         );
       }
@@ -262,6 +347,7 @@ class RoutineGeneratorService {
           byPattern,
           usageCount: usageCount,
           goal: goal,
+          jointSafeMode: jointSafeMode,
           variationSeed: variationSeed,
         );
       }
@@ -277,6 +363,7 @@ class RoutineGeneratorService {
           remaining,
           usageCount: usageCount,
           goal: goal,
+          jointSafeMode: jointSafeMode,
           variationSeed: variationSeed,
         );
       }
@@ -289,10 +376,18 @@ class RoutineGeneratorService {
     List<Exercise> candidates, {
     required Map<String, int> usageCount,
     required RoutineGoal goal,
+    required bool jointSafeMode,
     required int variationSeed,
   }) {
     final ranked = List<Exercise>.from(candidates)
       ..sort((a, b) {
+        if (jointSafeMode) {
+          final safeDiff = _jointSafetyScore(b).compareTo(_jointSafetyScore(a));
+          if (safeDiff != 0) {
+            return safeDiff;
+          }
+        }
+
         // Prioriza variedad entre días (menor uso previo).
         final usageDiff = (usageCount[a.id] ?? 0).compareTo(
           usageCount[b.id] ?? 0,
@@ -311,13 +406,33 @@ class RoutineGeneratorService {
         return a.id.compareTo(b.id);
       });
 
-    // Agrupa empatados con el menor uso previo para rotar con variationSeed.
+    // Agrupa empatados con el menor uso previo (y misma seguridad articular) para rotar.
     final minUsage = usageCount[ranked.first.id] ?? 0;
+    final topSafety = jointSafeMode ? _jointSafetyScore(ranked.first) : 0;
     final topTier = ranked
-        .where((e) => (usageCount[e.id] ?? 0) == minUsage)
+        .where(
+          (e) =>
+              (usageCount[e.id] ?? 0) == minUsage &&
+              (!jointSafeMode || _jointSafetyScore(e) == topSafety),
+        )
         .toList(growable: false);
     final index = variationSeed % topTier.length;
     return topTier[index];
+  }
+
+  int _jointSafetyScore(Exercise exercise) {
+    var score = switch (exercise.impactLevel) {
+      ImpactLevel.low => 30,
+      ImpactLevel.medium => 10,
+      ImpactLevel.high => -30,
+    };
+    if (exercise.jointFriendlyTags.contains(JointFriendlyTags.kneeFriendly)) {
+      score += 15;
+    }
+    if (exercise.hasHighKneeLoad) {
+      score -= 25;
+    }
+    return score;
   }
 
   int _goalAffinityScore(Exercise exercise, RoutineGoal goal) {

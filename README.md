@@ -30,9 +30,10 @@ FormLab is the training pillar of an interconnected personal health suite alongs
 
 ## Features
 
-- **Routine Builder:** Generate balanced 2–5 day splits completely offline (Full Body, Upper/Lower, or PPL + Upper/Lower) based on available equipment, time, and goal—or craft custom routines with drag-and-drop reordering, a 30-exercise technique catalog with posture cues, live in-session swaps (equipment, fatigue, or joint-friendly tags), complementary finisher suggestions, and an optional BYOK Gemini AI Coach.
-- **Active Session & Rest Timer:** Log sets in seconds with pre-filled inputs, dynamic set addition/removal, instant access to posture guides without losing progress, a timestamp-resilient background rest timer (`-15s` / `+15s` / `Skip`), and a dedicated cardio/treadmill tracker with editable MET/ACSM calorie estimation.
-- **Ghost History & Analytics:** Surface your last completed weight and reps inline as ghost benchmarks (`Last: 60 kg × 8`), visualize weekly volume trends and muscle distribution via native `CustomPaint` charts, track per-exercise **estimated 1RM (Epley formula)** and automatic PR badges, and correlate sleep/readiness against lifted volume.
+- **Routine Builder & Aquatic Catalog:** Generate balanced 2–5 day splits completely offline (Full Body, Upper/Lower, or PPL + Upper/Lower) filtered by equipment and training environment (**Gym**, **Park**, **Home**, **Pool**) with automatic **Joint-Safe / Low-Impact** prioritization—or craft custom routines with drag-and-drop reordering, a 36-exercise catalog (including bilingual low-impact pool exercises), posture cues, live swaps, complementary finishers, and an optional BYOK Gemini AI Coach.
+- **Active Session, Plate Calculator & Rest Timer:** Log sets in seconds with **one-tap inline previous-session auto-fill**, a built-in **barbell Plate Calculator** (`20` / `15` / `10 kg` or custom bar with visual per-side plate loading), **advanced set types** (`normal`, `warmup`, `dropset`, `failure`, `myorep`) plus **superset grouping**, a timestamp-resilient background rest timer (`-15s` / `+15s` / `Skip`), and a cardio/treadmill tracker with editable MET/ACSM calorie estimation.
+- **Ghost History & Analytics:** Surface your last completed weight and reps inline as tappable ghost benchmarks (`Last: 60 kg × 8`), visualize weekly volume trends and muscle distribution via native `CustomPaint` charts, track per-exercise **estimated 1RM (Epley formula)** and automatic PR badges (strictly excluding `warmup` sets from effective volume, 1RM, and PRs), and correlate sleep/readiness against lifted volume.
+- **Body Profile & Joint Protection:** Configure body weight, optional height (auto-calculating BMI), and **Joint-Safe / Low-Impact mode** in Settings; users with BMI ≥ 30 or joint protection enabled automatically receive low-impact recommendations and warnings against high knee-load lifts in both routine generation and live exercise swaps.
 - **Ecosystem Sync:** Export structured daily training payloads (`"source": "formlab"`, `"schemaVersion": 1`) designed for **MacroLab** JSON import and `macrolab://sync?payload=...` interoperability, toggle the **Health Connect** readiness adapter (`minSdk 26`), and launch **ChefLab** directly via `cheflab://recipes` deep links with graceful clipboard fallback when not installed.
 - **Readiness & Mobility:** Complete a 10-second morning check-in (sleep hours, quality, energy, stress, sore muscles) to compute a 0–100 recovery traffic light (Optimal / Maintenance / Deload), paired with 5 guided postural micro-routines featuring step-by-step timers and midpoint side-switch cues.
 - **EN / ES Localization:** Full English and Spanish support powered by `flutter_localizations` and `intl`, with instant **System / Español / English** switching persisted locally in Settings.
@@ -51,7 +52,7 @@ FormLab is the training pillar of an interconnected personal health suite alongs
 
 ## Architecture & Ecosystem Integration
 
-FormLab follows a modular **feature-first** Flutter architecture (`lib/core/` + `lib/features/{today,workout,mobility,progress,settings}`) backed by an **offline-first SQLite** database (`sqflite`, schema v5) with automatic exercise and mobility seeding. All core training, analytics, and exercise substitution logic executes locally with zero external runtime dependencies.
+FormLab follows a modular **feature-first** Flutter architecture (`lib/core/` + `lib/features/{today,workout,mobility,progress,settings}`) backed by an **offline-first SQLite** database (`sqflite`, schema v6) with automatic exercise and mobility seeding. All core training, analytics, and exercise substitution logic executes locally with zero external runtime dependencies.
 
 ```mermaid
 flowchart LR
@@ -95,7 +96,7 @@ flutter build apk --release
 
 ## Testing
 
-FormLab ships with **48 automated unit and widget tests** covering MacroLab JSON export contracts, ChefLab deep link URI formatting, SQLite persistence (`sqflite_common_ffi`), routine generation, live swaps, readiness/mobility flows, Epley 1RM analytics, and live EN/ES locale switching.
+FormLab ships with **56 automated unit and widget tests** covering MacroLab JSON export contracts, ChefLab deep link URI formatting, SQLite persistence (`sqflite_common_ffi`, schema v6), barbell plate calculation, warmup analytics exclusion, body profile BMI joint-safe filtering, bilingual aquatic pool exercises, routine generation, live swaps, readiness/mobility flows, Epley 1RM analytics, and live EN/ES locale switching.
 
 ```bash
 # Static analysis

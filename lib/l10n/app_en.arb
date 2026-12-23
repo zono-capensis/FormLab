@@ -751,5 +751,76 @@
   "mobilityCatHips": "Hips",
   "mobilityCatWrists": "Wrists",
   "mobilityCatWarmup": "Warm-up",
-  "mobilityCatCooldown": "Cool-down"
+  "mobilityCatCooldown": "Cool-down",
+  "impactLow": "Low impact",
+  "impactMedium": "Medium impact",
+  "impactHigh": "High impact",
+  "envGym": "Gym",
+  "envPark": "Park",
+  "envHome": "Home",
+  "envPool": "Pool",
+  "catalogFilterEnvironment": "Environment",
+  "setTypeNormal": "Normal",
+  "setTypeWarmup": "Warm-up",
+  "setTypeDropset": "Drop set",
+  "setTypeFailure": "Failure",
+  "setTypeMyorep": "Myo-rep",
+  "setTypePickerTitle": "Set type",
+  "setTypeWarmupNote": "Excluded from effective volume, 1RM & PRs",
+  "supersetLinkTooltip": "Link superset group",
+  "supersetBadge": "Superset {group}",
+  "@supersetBadge": {
+    "placeholders": {
+      "group": { "type": "String" }
+    }
+  },
+  "supersetNone": "No superset",
+  "activeWorkoutTapToFillTooltip": "Tap to fill previous weight & reps",
+  "activeWorkoutPlateCalcTooltip": "Plate calculator",
+  "plateCalcEyebrow": "BARBELL LOADER",
+  "plateCalcTitle": "Plate Calculator",
+  "plateCalcTargetWeight": "Target total weight (kg)",
+  "plateCalcBarWeight": "Bar weight",
+  "plateCalcCustomBar": "Custom",
+  "plateCalcCustomBarLabel": "Custom bar (kg)",
+  "plateCalcPerSideTitle": "Plates per side",
+  "plateCalcBarOnly": "Bar only — no plates needed.",
+  "plateCalcBelowBar": "Target weight is below the selected bar weight.",
+  "plateCalcAchievable": "Loaded total: {weight} kg",
+  "@plateCalcAchievable": {
+    "placeholders": {
+      "weight": { "type": "String" }
+    }
+  },
+  "plateCalcRemainderNote": "Closest load using 1.25 kg plates ({diff} kg difference).",
+  "@plateCalcRemainderNote": {
+    "placeholders": {
+      "diff": { "type": "String" }
+    }
+  },
+  "plateCalcApplyBtn": "Apply {weight} kg to set",
+  "@plateCalcApplyBtn": {
+    "placeholders": {
+      "weight": { "type": "String" }
+    }
+  },
+  "settingsBodyProfileSection": "Body profile & joint protection",
+  "settingsBodyWeightLabel": "Body weight (kg)",
+  "settingsHeightLabel": "Height (cm, optional)",
+  "settingsSaveProfileBtn": "Save profile",
+  "settingsProfileSavedMsg": "Body profile saved locally.",
+  "settingsBmiLabel": "BMI {bmi}",
+  "@settingsBmiLabel": {
+    "placeholders": {
+      "bmi": { "type": "String" }
+    }
+  },
+  "settingsJointSafeTitle": "Joint-safe / Low-impact mode",
+  "settingsJointSafeSubtitle": "Prioritizes low-impact movements and warns about heavy knee load.",
+  "settingsJointSafeAutoNote": "Auto-enabled for BMI ≥ 30: favors controlled machines, bike, elliptical, and pool options.",
+  "generatorEnvironmentTitle": "Training environment",
+  "generatorEnvironmentDesc": "Filter exercises by Gym, Park, Home, or Pool (aquatic low-impact).",
+  "generatorJointSafeTitle": "Joint-safe / Low-impact mode",
+  "generatorJointSafeDesc": "Avoids high knee-impact lifts and favors controlled or aquatic options.",
+  "swapJointSafeBanner": "Joint-safe mode active: avoiding high knee load. Showing low-impact, machine, or pool alternatives first."
 }

@@ -91,6 +91,53 @@ enum FatigueLevel {
   }
 }
 
+/// Nivel de impacto articular / axial del ejercicio.
+enum ImpactLevel {
+  low('low', 'Bajo impacto'),
+  medium('medium', 'Impacto medio'),
+  high('high', 'Alto impacto');
+
+  const ImpactLevel(this.dbValue, this.label);
+
+  final String dbValue;
+  final String label;
+
+  static ImpactLevel fromDbValue(String? value) {
+    return ImpactLevel.values.firstWhere(
+      (item) => item.dbValue == value,
+      orElse: () => ImpactLevel.low,
+    );
+  }
+}
+
+/// Entorno principal donde se ejecuta el ejercicio.
+enum ExerciseEnvironment {
+  gym('gym', 'Gym'),
+  park('park', 'Parque'),
+  home('home', 'Casa'),
+  pool('pool', 'Piscina');
+
+  const ExerciseEnvironment(this.dbValue, this.label);
+
+  final String dbValue;
+  final String label;
+
+  static ExerciseEnvironment fromDbValue(String? value) {
+    return ExerciseEnvironment.values.firstWhere(
+      (item) => item.dbValue == value,
+      orElse: () => ExerciseEnvironment.gym,
+    );
+  }
+}
+
+/// Etiquetas de articulaciones sometidas a mayor carga mecánica.
+abstract final class JointLoadTags {
+  static const String knees = 'knees';
+  static const String lowerBack = 'lower_back';
+  static const String shoulders = 'shoulders';
+  static const String wrists = 'wrists';
+}
+
 /// Etiquetas estándar de cuidado articular para reemplazos adaptativos.
 abstract final class JointFriendlyTags {
   static const String lowBackSafe = 'low_back_safe';
@@ -127,6 +174,11 @@ class Exercise {
     required this.commonMistake,
     this.mediaAsset,
     this.videoUrl,
+    this.impactLevel = ImpactLevel.low,
+    this.jointLoadTags = const <String>[],
+    this.environment = ExerciseEnvironment.gym,
+    this.nameEn,
+    this.descriptionEn,
   });
 
   final String id;
@@ -142,6 +194,35 @@ class Exercise {
   final String commonMistake;
   final String? mediaAsset;
   final String? videoUrl;
+  final ImpactLevel impactLevel;
+  final List<String> jointLoadTags;
+  final ExerciseEnvironment environment;
+  final String? nameEn;
+  final String? descriptionEn;
+
+  /// Devuelve el nombre adaptado al idioma activo (`en` o `es`).
+  String localizedName(String languageCode) {
+    if (languageCode == 'en' && nameEn != null && nameEn!.trim().isNotEmpty) {
+      return nameEn!;
+    }
+    return name;
+  }
+
+  /// Devuelve la descripción adaptada al idioma activo (`en` o `es`).
+  String localizedDescription(String languageCode) {
+    if (languageCode == 'en' &&
+        descriptionEn != null &&
+        descriptionEn!.trim().isNotEmpty) {
+      return descriptionEn!;
+    }
+    return description;
+  }
+
+  /// Indica si el ejercicio supone alta presión/impacto sobre rodillas.
+  bool get hasHighKneeLoad =>
+      impactLevel == ImpactLevel.high ||
+      (jointLoadTags.contains(JointLoadTags.knees) &&
+          !jointFriendlyTags.contains(JointFriendlyTags.kneeFriendly));
 
   Map<String, Object?> toMap() {
     return <String, Object?>{
@@ -158,6 +239,11 @@ class Exercise {
       DatabaseTables.exerciseCommonMistake: commonMistake,
       DatabaseTables.exerciseMediaAsset: mediaAsset,
       DatabaseTables.exerciseVideoUrl: videoUrl,
+      DatabaseTables.exerciseImpactLevel: impactLevel.dbValue,
+      DatabaseTables.exerciseJointLoadTags: jsonEncode(jointLoadTags),
+      DatabaseTables.exerciseEnvironment: environment.dbValue,
+      DatabaseTables.exerciseNameEn: nameEn,
+      DatabaseTables.exerciseDescriptionEn: descriptionEn,
     };
   }
 
@@ -190,6 +276,17 @@ class Exercise {
       commonMistake: map[DatabaseTables.exerciseCommonMistake] as String,
       mediaAsset: map[DatabaseTables.exerciseMediaAsset] as String?,
       videoUrl: map[DatabaseTables.exerciseVideoUrl] as String?,
+      impactLevel: ImpactLevel.fromDbValue(
+        map[DatabaseTables.exerciseImpactLevel] as String?,
+      ),
+      jointLoadTags: _decodeStringList(
+        map[DatabaseTables.exerciseJointLoadTags] as String?,
+      ),
+      environment: ExerciseEnvironment.fromDbValue(
+        map[DatabaseTables.exerciseEnvironment] as String?,
+      ),
+      nameEn: map[DatabaseTables.exerciseNameEn] as String?,
+      descriptionEn: map[DatabaseTables.exerciseDescriptionEn] as String?,
     );
   }
 

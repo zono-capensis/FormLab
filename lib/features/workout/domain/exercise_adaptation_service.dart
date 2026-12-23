@@ -69,11 +69,14 @@ class ExerciseAdaptationService {
   ///
   /// Prioriza siempre la coincidencia de `primaryMuscle` + `movementPattern`
   /// antes de relajar criterios para asegurar opciones útiles en el gimnasio.
+  /// Cuando [jointSafeMode] está activo (IMC ≥ 30 o modo bajo impacto), prioriza
+  /// ejercicios de impacto bajo y penaliza alta presión en rodillas.
   List<SwapSuggestion> findSwapAlternatives({
     required Exercise current,
     required List<Exercise> catalog,
     required SwapReason reason,
     Set<String> excludeExerciseIds = const <String>{},
+    bool jointSafeMode = false,
     int limit = 6,
   }) {
     final excluded = <String>{...excludeExerciseIds, current.id};
@@ -93,6 +96,7 @@ class ExerciseAdaptationService {
             current: current,
             candidate: candidate,
             reason: reason,
+            jointSafeMode: jointSafeMode,
           ),
         )
         .toList()
@@ -105,6 +109,11 @@ class ExerciseAdaptationService {
       });
 
     return scored.take(limit).toList(growable: false);
+  }
+
+  /// Indica si conviene advertir al usuario en modo de protección articular.
+  bool shouldWarnJointImpact(Exercise exercise, {required bool jointSafeMode}) {
+    return jointSafeMode && exercise.hasHighKneeLoad;
   }
 
   /// Analiza los ejercicios trabajados y sugiere 1 o 2 complementarios ausentes
@@ -318,6 +327,7 @@ class ExerciseAdaptationService {
     required Exercise current,
     required Exercise candidate,
     required SwapReason reason,
+    required bool jointSafeMode,
   }) {
     var score = 0;
     final sameMuscle = candidate.primaryMuscle == current.primaryMuscle;
@@ -349,12 +359,30 @@ class ExerciseAdaptationService {
       score += 30;
     }
 
+    if (jointSafeMode) {
+      score += switch (candidate.impactLevel) {
+        ImpactLevel.low => 40,
+        ImpactLevel.medium => 5,
+        ImpactLevel.high => -55,
+      };
+      if (candidate.hasHighKneeLoad) {
+        score -= 35;
+      }
+      if (candidate.jointFriendlyTags.contains(JointFriendlyTags.kneeFriendly)) {
+        score += 15;
+      }
+      if (candidate.environment == ExerciseEnvironment.pool) {
+        score += 10;
+      }
+    }
+
     final summary = _buildReasonSummary(
       current: current,
       candidate: candidate,
       reason: reason,
       sameMuscle: sameMuscle,
       samePattern: samePattern,
+      jointSafeMode: jointSafeMode,
     );
 
     return SwapSuggestion(
@@ -370,6 +398,7 @@ class ExerciseAdaptationService {
     required SwapReason reason,
     required bool sameMuscle,
     required bool samePattern,
+    required bool jointSafeMode,
   }) {
     final base = sameMuscle && samePattern
         ? 'Mismo patrón (${candidate.movementPattern.label})'
@@ -377,7 +406,7 @@ class ExerciseAdaptationService {
             ? 'Mismo grupo (${candidate.primaryMuscle.label})'
             : 'Patrón compatible (${candidate.movementPattern.label})';
 
-    return switch (reason) {
+    final tail = switch (reason) {
       SwapReason.equipmentUnavailable =>
         '$base · cambia a ${candidate.equipment.label}',
       SwapReason.lowerFatigue =>
@@ -387,6 +416,11 @@ class ExerciseAdaptationService {
       SwapReason.kneeFriendly =>
         '$base · ${JointFriendlyTags.labelFor(reason.jointTag!)}',
     };
+
+    if (jointSafeMode && candidate.impactLevel == ImpactLevel.low) {
+      return '$tail · bajo impacto';
+    }
+    return tail;
   }
 
   int _fatigueRank(FatigueLevel level) {

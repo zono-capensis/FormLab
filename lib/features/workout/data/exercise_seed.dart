@@ -18,6 +18,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.horizontalPush,
     equipment: EquipmentType.barbell,
     fatigueLevel: FatigueLevel.high,
+    impactLevel: ImpactLevel.medium,
+    jointLoadTags: <String>[JointLoadTags.shoulders, JointLoadTags.wrists],
+    environment: ExerciseEnvironment.gym,
     jointFriendlyTags: <String>[JointFriendlyTags.kneeFriendly],
     postureCues: <String>[
       'Retrae y deprime las escápulas contra el banco antes de sacar la barra.',
@@ -118,6 +121,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.horizontalPush,
     equipment: EquipmentType.bodyweight,
     fatigueLevel: FatigueLevel.medium,
+    impactLevel: ImpactLevel.low,
+    jointLoadTags: <String>[JointLoadTags.wrists, JointLoadTags.shoulders],
+    environment: ExerciseEnvironment.home,
     jointFriendlyTags: <String>[
       JointFriendlyTags.shoulderFriendly,
       JointFriendlyTags.kneeFriendly,
@@ -148,6 +154,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.verticalPull,
     equipment: EquipmentType.bodyweight,
     fatigueLevel: FatigueLevel.high,
+    impactLevel: ImpactLevel.low,
+    jointLoadTags: <String>[JointLoadTags.shoulders],
+    environment: ExerciseEnvironment.park,
     jointFriendlyTags: <String>[
       JointFriendlyTags.lowBackSafe,
       JointFriendlyTags.kneeFriendly,
@@ -199,6 +208,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.horizontalPull,
     equipment: EquipmentType.barbell,
     fatigueLevel: FatigueLevel.high,
+    impactLevel: ImpactLevel.medium,
+    jointLoadTags: <String>[JointLoadTags.lowerBack],
+    environment: ExerciseEnvironment.gym,
     jointFriendlyTags: <String>[JointFriendlyTags.kneeFriendly],
     postureCues: <String>[
       'Inclina el torso desde la cadera manteniendo la columna neutra y abdomen firme.',
@@ -277,6 +289,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.verticalPush,
     equipment: EquipmentType.barbell,
     fatigueLevel: FatigueLevel.high,
+    impactLevel: ImpactLevel.medium,
+    jointLoadTags: <String>[JointLoadTags.shoulders, JointLoadTags.lowerBack],
+    environment: ExerciseEnvironment.gym,
     jointFriendlyTags: <String>[JointFriendlyTags.kneeFriendly],
     postureCues: <String>[
       'Contrae glúteos y abdomen para bloquear la pelvis antes de empujar.',
@@ -377,6 +392,8 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.horizontalPull,
     equipment: EquipmentType.band,
     fatigueLevel: FatigueLevel.low,
+    impactLevel: ImpactLevel.low,
+    environment: ExerciseEnvironment.home,
     jointFriendlyTags: <String>[
       JointFriendlyTags.shoulderFriendly,
       JointFriendlyTags.lowBackSafe,
@@ -408,6 +425,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.kneeDominant,
     equipment: EquipmentType.barbell,
     fatigueLevel: FatigueLevel.high,
+    impactLevel: ImpactLevel.high,
+    jointLoadTags: <String>[JointLoadTags.knees, JointLoadTags.lowerBack],
+    environment: ExerciseEnvironment.gym,
     jointFriendlyTags: <String>[JointFriendlyTags.wristFriendly],
     postureCues: <String>[
       'Toma aire hacia el abdomen (bracing) antes de iniciar el descenso.',
@@ -431,6 +451,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.kneeDominant,
     equipment: EquipmentType.dumbbells,
     fatigueLevel: FatigueLevel.medium,
+    impactLevel: ImpactLevel.medium,
+    jointLoadTags: <String>[JointLoadTags.knees],
+    environment: ExerciseEnvironment.home,
     jointFriendlyTags: <String>[
       JointFriendlyTags.lowBackSafe,
       JointFriendlyTags.shoulderFriendly,
@@ -456,8 +479,11 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.kneeDominant,
     equipment: EquipmentType.machine,
     fatigueLevel: FatigueLevel.medium,
+    impactLevel: ImpactLevel.low,
+    environment: ExerciseEnvironment.gym,
     jointFriendlyTags: <String>[
       JointFriendlyTags.lowBackSafe,
+      JointFriendlyTags.kneeFriendly,
       JointFriendlyTags.wristFriendly,
       JointFriendlyTags.shoulderFriendly,
     ],
@@ -513,6 +539,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.hipHinge,
     equipment: EquipmentType.barbell,
     fatigueLevel: FatigueLevel.high,
+    impactLevel: ImpactLevel.medium,
+    jointLoadTags: <String>[JointLoadTags.lowerBack],
+    environment: ExerciseEnvironment.gym,
     jointFriendlyTags: <String>[JointFriendlyTags.kneeFriendly],
     postureCues: <String>[
       'Desbloquea suavemente las rodillas y mantén ese ángulo casi fijo.',
@@ -588,6 +617,8 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.hipHinge,
     equipment: EquipmentType.band,
     fatigueLevel: FatigueLevel.low,
+    impactLevel: ImpactLevel.low,
+    environment: ExerciseEnvironment.home,
     jointFriendlyTags: <String>[
       JointFriendlyTags.lowBackSafe,
       JointFriendlyTags.kneeFriendly,
@@ -754,6 +785,8 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     movementPattern: MovementPattern.core,
     equipment: EquipmentType.bodyweight,
     fatigueLevel: FatigueLevel.low,
+    impactLevel: ImpactLevel.low,
+    environment: ExerciseEnvironment.park,
     jointFriendlyTags: <String>[
       JointFriendlyTags.lowBackSafe,
       JointFriendlyTags.kneeFriendly,
@@ -796,5 +829,199 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     mediaAsset: 'assets/exercises/cable_pallof_press.webp',
     videoUrl:
         'https://www.youtube.com/results?search_query=tecnica+press+pallof+polea',
+  ),
+
+  // ===========================================================================
+  // PISCINA / ACUÁTICOS (6 · Bajo impacto · Bilingüe ES/EN)
+  // ===========================================================================
+  Exercise(
+    id: 'pool_aqua_walking',
+    name: 'Caminata rápida en piscina (Aqua Walking)',
+    nameEn: 'Brisk Pool Walking (Aqua Walking)',
+    description:
+        'Desplazamiento vigoroso en agua a la altura del pecho para trabajar tren inferior y cardio sin impacto articular.',
+    descriptionEn:
+        'Brisk chest-deep water walking that trains lower-body endurance and cardio with virtually zero joint impact.',
+    primaryMuscle: MuscleGroup.quads,
+    secondaryMuscles: <String>['Glúteos', 'Core', 'Gemelos'],
+    movementPattern: MovementPattern.kneeDominant,
+    equipment: EquipmentType.bodyweight,
+    fatigueLevel: FatigueLevel.low,
+    impactLevel: ImpactLevel.low,
+    jointLoadTags: <String>[],
+    environment: ExerciseEnvironment.pool,
+    jointFriendlyTags: <String>[
+      JointFriendlyTags.kneeFriendly,
+      JointFriendlyTags.lowBackSafe,
+      JointFriendlyTags.wristFriendly,
+      JointFriendlyTags.shoulderFriendly,
+    ],
+    postureCues: <String>[
+      'Camina con el agua entre la cintura y el pecho manteniendo el tronco erguido.',
+      'Apoya primero el talón y empuja el agua de forma firme con todo el pie.',
+      'Acompaña con braceo activo bajo el agua para aumentar la resistencia.',
+    ],
+    commonMistake:
+        'Caminar de puntillas inclinando el torso demasiado hacia delante.',
+    videoUrl:
+        'https://www.youtube.com/results?search_query=aqua+walking+pool+workout+technique',
+  ),
+  Exercise(
+    id: 'pool_aqua_jogging',
+    name: 'Aquajogging (trote en agua profunda)',
+    nameEn: 'Deep-Water Aqua Jogging',
+    description:
+        'Trote suspendido en agua profunda con cinturón flotador que descarga por completo rodillas y columna.',
+    descriptionEn:
+        'Suspended deep-water jogging with a flotation belt for aerobic conditioning with zero axial knee or spine load.',
+    primaryMuscle: MuscleGroup.hamstringsGlutes,
+    secondaryMuscles: <String>['Cuádriceps', 'Core', 'Flexores de cadera'],
+    movementPattern: MovementPattern.hipHinge,
+    equipment: EquipmentType.bodyweight,
+    fatigueLevel: FatigueLevel.low,
+    impactLevel: ImpactLevel.low,
+    jointLoadTags: <String>[],
+    environment: ExerciseEnvironment.pool,
+    jointFriendlyTags: <String>[
+      JointFriendlyTags.kneeFriendly,
+      JointFriendlyTags.lowBackSafe,
+      JointFriendlyTags.wristFriendly,
+      JointFriendlyTags.shoulderFriendly,
+    ],
+    postureCues: <String>[
+      'Ajusta el cinturón flotador en la cintura para mantener los hombros al nivel del agua.',
+      'Simula una zancada de carrera manteniendo ligera inclinación frontal y abdomen firme.',
+      'Empuja el agua hacia atrás con las piernas y coordina los brazos en 90°.',
+    ],
+    commonMistake:
+        'Pedalear como en bicicleta en lugar de realizar una zancada completa hacia atrás.',
+    videoUrl:
+        'https://www.youtube.com/results?search_query=deep+water+aqua+jogging+form',
+  ),
+  Exercise(
+    id: 'pool_flutter_kick_board',
+    name: 'Patada de crol con tabla',
+    nameEn: 'Kickboard Flutter Kick',
+    description:
+        'Trabajo continuo de cuádriceps, glúteos y core mediante patada fluida en piscina usando tabla.',
+    descriptionEn:
+        'Continuous aquatic lower-body and core conditioning using a kickboard and steady hip-driven flutter kicks.',
+    primaryMuscle: MuscleGroup.quads,
+    secondaryMuscles: <String>['Glúteos', 'Core', 'Flexores de cadera'],
+    movementPattern: MovementPattern.kneeDominant,
+    equipment: EquipmentType.bodyweight,
+    fatigueLevel: FatigueLevel.low,
+    impactLevel: ImpactLevel.low,
+    jointLoadTags: <String>[],
+    environment: ExerciseEnvironment.pool,
+    jointFriendlyTags: <String>[
+      JointFriendlyTags.kneeFriendly,
+      JointFriendlyTags.lowBackSafe,
+      JointFriendlyTags.wristFriendly,
+    ],
+    postureCues: <String>[
+      'Sujeta la tabla con brazos extendidos y cuello alineado mirando hacia delante-abajo.',
+      'Inicia la patada desde la cadera manteniendo tobillos relajados y rodillas suaves.',
+      'Mantén un ritmo constante generando espuma suave en la superficie.',
+    ],
+    commonMistake:
+        'Doblar excesivamente las rodillas y sacar los pies muy fuera del agua, perdiendo propulsión.',
+    videoUrl:
+        'https://www.youtube.com/results?search_query=kickboard+flutter+kick+swimming+technique',
+  ),
+  Exercise(
+    id: 'pool_high_knees',
+    name: 'Elevaciones de rodilla en piscina',
+    nameEn: 'Pool High-Knee March',
+    description:
+        'Elevación alterna de rodillas contra la resistencia del agua para fortalecer flexores de cadera y core.',
+    descriptionEn:
+        'Alternating high-knee drives against water resistance to strengthen hip flexors, core stability, and balance.',
+    primaryMuscle: MuscleGroup.core,
+    secondaryMuscles: <String>['Cuádriceps', 'Flexores de cadera', 'Glúteos'],
+    movementPattern: MovementPattern.core,
+    equipment: EquipmentType.bodyweight,
+    fatigueLevel: FatigueLevel.low,
+    impactLevel: ImpactLevel.low,
+    jointLoadTags: <String>[],
+    environment: ExerciseEnvironment.pool,
+    jointFriendlyTags: <String>[
+      JointFriendlyTags.kneeFriendly,
+      JointFriendlyTags.lowBackSafe,
+      JointFriendlyTags.wristFriendly,
+      JointFriendlyTags.shoulderFriendly,
+    ],
+    postureCues: <String>[
+      'Activa el abdomen para mantener la pelvis nivelada sin balancearte lateralmente.',
+      'Sube cada rodilla hasta la altura de la cadera empujando el agua con control.',
+      'Baja el pie con firmeza apoyando toda la planta antes de cambiar de pierna.',
+    ],
+    commonMistake:
+        'Inclinar la espalda hacia atrás para levantar la rodilla más alto.',
+    videoUrl:
+        'https://www.youtube.com/results?search_query=pool+high+knees+water+aerobics',
+  ),
+  Exercise(
+    id: 'pool_water_chest_press_fly',
+    name: 'Empujes y aperturas de brazo en el agua',
+    nameEn: 'Water Resistance Chest Push & Fly',
+    description:
+        'Trabajo de pectoral, hombros y espalda alta aprovechando la resistencia bidireccional del agua.',
+    descriptionEn:
+        'Upper-body pushing and fly movement leveraging bidirectional water drag for chest, shoulders, and upper back.',
+    primaryMuscle: MuscleGroup.chest,
+    secondaryMuscles: <String>['Hombros', 'Espalda alta', 'Core'],
+    movementPattern: MovementPattern.horizontalPush,
+    equipment: EquipmentType.bodyweight,
+    fatigueLevel: FatigueLevel.low,
+    impactLevel: ImpactLevel.low,
+    jointLoadTags: <String>[],
+    environment: ExerciseEnvironment.pool,
+    jointFriendlyTags: <String>[
+      JointFriendlyTags.kneeFriendly,
+      JointFriendlyTags.lowBackSafe,
+      JointFriendlyTags.wristFriendly,
+      JointFriendlyTags.shoulderFriendly,
+    ],
+    postureCues: <String>[
+      'Sumérgete hasta los hombros con pies en paso escalonado para estabilizar el torso.',
+      'Abre y cierra los brazos bajo el agua con palmas firmes generando resistencia en ambas fases.',
+      'Mantén los hombros bajos lejos de las orejas y controla la velocidad del barrido.',
+    ],
+    commonMistake:
+        'Sacar las manos fuera del agua o encoger los trapecios al acelerar el movimiento.',
+    videoUrl:
+        'https://www.youtube.com/results?search_query=water+chest+fly+aqua+fitness',
+  ),
+  Exercise(
+    id: 'pool_easy_swim_recovery',
+    name: 'Natación suave (crol / espalda)',
+    nameEn: 'Easy Recovery Swim (Freestyle / Backstroke)',
+    description:
+        'Nado aeróbico continuo en Zona 2 para recuperación activa, movilidad torácica y descarga articular.',
+    descriptionEn:
+        'Continuous Zone 2 freestyle or backstroke swimming for active recovery, thoracic mobility, and joint unloading.',
+    primaryMuscle: MuscleGroup.back,
+    secondaryMuscles: <String>['Hombros', 'Core', 'Glúteos'],
+    movementPattern: MovementPattern.verticalPull,
+    equipment: EquipmentType.bodyweight,
+    fatigueLevel: FatigueLevel.low,
+    impactLevel: ImpactLevel.low,
+    jointLoadTags: <String>[],
+    environment: ExerciseEnvironment.pool,
+    jointFriendlyTags: <String>[
+      JointFriendlyTags.kneeFriendly,
+      JointFriendlyTags.lowBackSafe,
+      JointFriendlyTags.wristFriendly,
+    ],
+    postureCues: <String>[
+      'Mantén el cuerpo largo y horizontal con respiración rítmica y sin apnea prolongada.',
+      'Alarga cada brazada rodando suavemente los hombros sin cruzar la línea media.',
+      'Alterna largos de crol y espalda para equilibrar la cintura escapular.',
+    ],
+    commonMistake:
+        'Levantar demasiado la cabeza al respirar, hundiendo las caderas y sobrecargando las cervicales.',
+    videoUrl:
+        'https://www.youtube.com/results?search_query=easy+recovery+swimming+freestyle+backstroke',
   ),
 ];
