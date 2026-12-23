@@ -6,6 +6,7 @@ import '../../features/mobility/domain/mobility_routine.dart';
 import '../../features/workout/data/exercise_seed.dart';
 import '../../features/workout/domain/cardio_session.dart';
 import '../../features/workout/domain/exercise.dart';
+import '../../features/workout/domain/mesocycle.dart';
 import '../../features/workout/domain/routine.dart';
 import '../../features/workout/domain/workout_session.dart';
 import 'database_tables.dart';
@@ -79,6 +80,7 @@ class AppDatabase {
     await _createRoutinesSchema(db);
     await _createSessionAndCardioSchema(db);
     await _createMobilitySchema(db);
+    await db.execute(DatabaseTables.createMesocyclesTable);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -118,6 +120,23 @@ class AppDatabase {
         }
       }
       await _syncSeedExercisesMetadata(db);
+    }
+    if (oldVersion < 7) {
+      for (final statement in DatabaseTables.migrateRoutineExercisesToV7) {
+        try {
+          await db.execute(statement);
+        } catch (_) {
+          // Columna ya existente en caso de migración parcial previa.
+        }
+      }
+      for (final statement in DatabaseTables.migrateWorkoutSetsToV7) {
+        try {
+          await db.execute(statement);
+        } catch (_) {
+          // Columna ya existente en caso de migración parcial previa.
+        }
+      }
+      await db.execute(DatabaseTables.createMesocyclesTable);
     }
   }
 
@@ -725,6 +744,51 @@ class AppDatabase {
     return rows.map(WorkoutSet.fromMap).toList(growable: false);
   }
 
+  /// Devuelve las series completadas de las últimas [limit] sesiones para [exerciseId],
+  /// ordenadas de la más reciente a la más antigua (para doble progresión y deload).
+  Future<List<List<WorkoutSet>>> getRecentCompletedSessionsForExercise(
+    String exerciseId, {
+    int limit = 3,
+  }) async {
+    final db = await database;
+    final sessionRows = await db.rawQuery(
+      '''
+      SELECT DISTINCT ws.${DatabaseTables.workoutSetSessionId} AS session_id,
+                      s.${DatabaseTables.workoutSessionEndedAt} AS ended_at
+      FROM ${DatabaseTables.workoutSets} ws
+      INNER JOIN ${DatabaseTables.workoutSessions} s
+        ON s.${DatabaseTables.workoutSessionId} = ws.${DatabaseTables.workoutSetSessionId}
+      WHERE ws.${DatabaseTables.workoutSetExerciseId} = ?
+        AND ws.${DatabaseTables.workoutSetIsCompleted} = 1
+      ORDER BY s.${DatabaseTables.workoutSessionEndedAt} DESC,
+               ws.${DatabaseTables.workoutSetSessionId} DESC
+      LIMIT ?
+      ''',
+      <Object>[exerciseId, limit],
+    );
+    if (sessionRows.isEmpty) {
+      return const <List<WorkoutSet>>[];
+    }
+
+    final result = <List<WorkoutSet>>[];
+    for (final row in sessionRows) {
+      final sid = row['session_id'] as int;
+      final setsRows = await db.query(
+        DatabaseTables.workoutSets,
+        where:
+            '${DatabaseTables.workoutSetSessionId} = ? '
+            'AND ${DatabaseTables.workoutSetExerciseId} = ? '
+            'AND ${DatabaseTables.workoutSetIsCompleted} = 1',
+        whereArgs: <Object>[sid, exerciseId],
+        orderBy: '${DatabaseTables.workoutSetNumber} ASC',
+      );
+      result.add(
+        setsRows.map(WorkoutSet.fromMap).toList(growable: false),
+      );
+    }
+    return List<List<WorkoutSet>>.unmodifiable(result);
+  }
+
   Future<Map<String, List<WorkoutSet>>> getLastCompletedSetsForExercises(
     Iterable<String> exerciseIds,
   ) async {
@@ -831,6 +895,73 @@ class AppDatabase {
       limit: limit,
     );
     return rows.map(MobilityLog.fromMap).toList(growable: false);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mesociclos y periodización (`mesocycles` - v1.4)
+  // ---------------------------------------------------------------------------
+
+  Future<Mesocycle?> getActiveMesocycle() async {
+    final db = await database;
+    final rows = await db.query(
+      DatabaseTables.mesocycles,
+      where: '${DatabaseTables.mesocycleIsActive} = 1',
+      orderBy: '${DatabaseTables.mesocycleId} DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    return Mesocycle.fromMap(rows.first);
+  }
+
+  Future<List<Mesocycle>> getMesocycles() async {
+    final db = await database;
+    final rows = await db.query(
+      DatabaseTables.mesocycles,
+      orderBy:
+          '${DatabaseTables.mesocycleIsActive} DESC, '
+          '${DatabaseTables.mesocycleId} DESC',
+    );
+    return rows.map(Mesocycle.fromMap).toList(growable: false);
+  }
+
+  Future<int> saveMesocycle(Mesocycle mesocycle) async {
+    final db = await database;
+    return db.transaction((txn) async {
+      if (mesocycle.isActive) {
+        await txn.update(
+          DatabaseTables.mesocycles,
+          <String, Object?>{DatabaseTables.mesocycleIsActive: 0},
+          where: mesocycle.id != null
+              ? '${DatabaseTables.mesocycleId} != ?'
+              : null,
+          whereArgs: mesocycle.id != null ? <Object>[mesocycle.id!] : null,
+        );
+      }
+
+      if (mesocycle.id == null) {
+        final map = mesocycle.toMap()..remove(DatabaseTables.mesocycleId);
+        return txn.insert(DatabaseTables.mesocycles, map);
+      }
+
+      await txn.update(
+        DatabaseTables.mesocycles,
+        mesocycle.toMap(),
+        where: '${DatabaseTables.mesocycleId} = ?',
+        whereArgs: <Object>[mesocycle.id!],
+      );
+      return mesocycle.id!;
+    });
+  }
+
+  Future<void> deleteMesocycle(int id) async {
+    final db = await database;
+    await db.delete(
+      DatabaseTables.mesocycles,
+      where: '${DatabaseTables.mesocycleId} = ?',
+      whereArgs: <Object>[id],
+    );
   }
 
   /// Cierra la conexión de base de datos de forma segura.

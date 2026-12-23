@@ -12,10 +12,13 @@ import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
+import '../data/mesocycle_repository.dart';
 import '../data/routine_repository.dart';
 import '../data/workout_session_repository.dart';
 import '../domain/exercise.dart';
 import '../domain/exercise_adaptation_service.dart';
+import '../domain/mesocycle.dart';
+import '../domain/progression_engine_service.dart';
 import '../domain/rest_timer_controller.dart';
 import '../domain/routine.dart';
 import '../domain/workout_session.dart';
@@ -41,9 +44,11 @@ class ActiveWorkoutScreen extends StatefulWidget {
     this.exerciseRepository,
     this.routineRepository,
     this.userProfileRepository,
+    this.mesocycleRepository,
     this.coachService,
     this.ecosystemService,
     this.adaptationService = const ExerciseAdaptationService(),
+    this.progressionEngine = const ProgressionEngineService(),
     this.clock,
   });
 
@@ -53,9 +58,11 @@ class ActiveWorkoutScreen extends StatefulWidget {
   final ExerciseRepository? exerciseRepository;
   final RoutineRepository? routineRepository;
   final UserProfileRepository? userProfileRepository;
+  final MesocycleRepository? mesocycleRepository;
   final GeminiCoachService? coachService;
   final EcosystemSyncService? ecosystemService;
   final ExerciseAdaptationService adaptationService;
+  final ProgressionEngineService progressionEngine;
   final DateTime Function()? clock;
 
   @override
@@ -68,6 +75,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   late final ExerciseRepository _exerciseRepository;
   late final RoutineRepository _routineRepository;
   late final UserProfileRepository _userProfileRepository;
+  late final MesocycleRepository _mesocycleRepository;
   late final GeminiCoachService _coachService;
   late final DateTime Function() _clock;
   late final DateTime _startedAt;
@@ -80,6 +88,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
 
   List<Exercise> _catalog = const <Exercise>[];
   UserBodyProfile _userProfile = const UserBodyProfile();
+  Mesocycle? _activeMesocycle;
   final List<_ActiveExerciseEntry> _entries = <_ActiveExerciseEntry>[];
   final TextEditingController _notesController = TextEditingController();
 
@@ -117,6 +126,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     _routineRepository = widget.routineRepository ?? RoutineRepository();
     _userProfileRepository =
         widget.userProfileRepository ?? UserProfileRepository();
+    _mesocycleRepository = widget.mesocycleRepository ?? MesocycleRepository();
     _coachService = widget.coachService ?? GeminiCoachService();
     _clock = widget.clock ?? DateTime.now;
     _startedAt = _clock();
@@ -203,6 +213,9 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
           displayName: item.displayName,
           exercise: item.exercise,
           targetRepsLabel: item.targetReps,
+          targetRepMin: item.effectiveRepMin,
+          targetRepMax: item.effectiveRepMax,
+          weightIncrementKg: item.effectiveWeightIncrementKg,
           restSeconds: item.restSeconds,
           sets: sets,
         ),
@@ -213,11 +226,13 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   Future<void> _loadGhostHistory() async {
     final catalog = await _exerciseRepository.getExercises();
     final profile = await _userProfileRepository.getProfile();
+    final activeMesocycle = await _mesocycleRepository.getActiveMesocycle();
     if (_entries.isEmpty) {
       if (mounted) {
         setState(() {
           _catalog = catalog;
           _userProfile = profile;
+          _activeMesocycle = activeMesocycle;
           _isLoadingHistory = false;
         });
       }
@@ -225,18 +240,35 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     }
 
     final ids = _entries.map((e) => e.exerciseId);
-    final historyMap = await _sessionRepository.getLastCompletedSetsForExercises(
+    final recentMap =
+        await _sessionRepository.getRecentCompletedSessionsForExercises(
       ids,
+      limit: 3,
     );
     if (!mounted) {
       return;
     }
 
+    final isDeloadWeek = activeMesocycle?.isDeloadWeek ?? false;
     setState(() {
       _catalog = catalog;
       _userProfile = profile;
+      _activeMesocycle = activeMesocycle;
       for (final entry in _entries) {
-        entry.applyGhostHistory(historyMap[entry.exerciseId] ?? const []);
+        final recentSessions =
+            recentMap[entry.exerciseId] ?? const <List<WorkoutSet>>[];
+        final latestGhost =
+            recentSessions.isNotEmpty ? recentSessions.first : const <WorkoutSet>[];
+        entry.applyGhostHistory(latestGhost);
+        entry.recommendation = widget.progressionEngine.evaluate(
+          recentSessionsSets: recentSessions,
+          targetRepMin: entry.targetRepMin,
+          targetRepMax: entry.targetRepMax,
+          weightIncrementKg: entry.weightIncrementKg,
+          targetSets: entry.sets.length,
+          exercise: entry.exercise,
+          isMesocycleDeloadWeek: isDeloadWeek,
+        );
       }
       _isLoadingHistory = false;
     });
@@ -251,21 +283,31 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   }
 
   Future<void> _appendExerciseToSession(Exercise picked) async {
-    final ghostSets = await _sessionRepository.getLastCompletedSetsForExercise(
+    final recentSessions =
+        await _sessionRepository.getRecentCompletedSessionsForExercise(
       picked.id,
+      limit: 3,
     );
     if (!mounted) {
       return;
     }
 
+    final ghostSets =
+        recentSessions.isNotEmpty ? recentSessions.first : const <WorkoutSet>[];
     final setCount = ghostSets.isNotEmpty ? ghostSets.length.clamp(1, 6) : 3;
+    final targetRepsLabel = picked.movementPattern == MovementPattern.core
+        ? '12-15'
+        : '8-12';
+    final parsedRange = RoutineExercise.parseRepRange(targetRepsLabel);
+    final increment = RoutineExercise.defaultWeightIncrementFor(picked);
     final entry = _ActiveExerciseEntry(
       exerciseId: picked.id,
       displayName: picked.name,
       exercise: picked,
-      targetRepsLabel: picked.movementPattern == MovementPattern.core
-          ? '12-15'
-          : '8-12',
+      targetRepsLabel: targetRepsLabel,
+      targetRepMin: parsedRange.$1,
+      targetRepMax: parsedRange.$2,
+      weightIncrementKg: increment,
       restSeconds: picked.fatigueLevel == FatigueLevel.high
           ? 120
           : picked.fatigueLevel == FatigueLevel.low
@@ -275,7 +317,17 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
         setCount,
         (index) => _EditableSetRow(setNumber: index + 1, defaultReps: 10),
       ),
-    )..applyGhostHistory(ghostSets);
+    )
+      ..applyGhostHistory(ghostSets)
+      ..recommendation = widget.progressionEngine.evaluate(
+        recentSessionsSets: recentSessions,
+        targetRepMin: parsedRange.$1,
+        targetRepMax: parsedRange.$2,
+        weightIncrementKg: increment,
+        targetSets: setCount,
+        exercise: picked,
+        isMesocycleDeloadWeek: _activeMesocycle?.isDeloadWeek ?? false,
+      );
 
     setState(() {
       _entries.add(entry);
@@ -321,12 +373,17 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     }
 
     final replacement = result.replacement;
-    final ghostSets = await _sessionRepository.getLastCompletedSetsForExercise(
+    final recentSessions =
+        await _sessionRepository.getRecentCompletedSessionsForExercise(
       replacement.id,
+      limit: 3,
     );
     if (!mounted) {
       return;
     }
+
+    final ghostSets =
+        recentSessions.isNotEmpty ? recentSessions.first : const <WorkoutSet>[];
 
     if (result.updateRoutine && canUpdateRoutine) {
       await _routineRepository.replaceRoutineExercise(
@@ -337,11 +394,15 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       );
     }
 
+    final increment = RoutineExercise.defaultWeightIncrementFor(replacement);
     final replacementEntry = _ActiveExerciseEntry(
       exerciseId: replacement.id,
       displayName: replacement.name,
       exercise: replacement,
       targetRepsLabel: currentEntry.targetRepsLabel,
+      targetRepMin: currentEntry.targetRepMin,
+      targetRepMax: currentEntry.targetRepMax,
+      weightIncrementKg: increment,
       restSeconds: currentEntry.restSeconds,
       sets: List<_EditableSetRow>.generate(
         currentEntry.sets.length,
@@ -350,7 +411,17 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
           defaultReps: _parseTargetReps(currentEntry.targetRepsLabel),
         ),
       ),
-    )..applyGhostHistory(ghostSets);
+    )
+      ..applyGhostHistory(ghostSets)
+      ..recommendation = widget.progressionEngine.evaluate(
+        recentSessionsSets: recentSessions,
+        targetRepMin: currentEntry.targetRepMin,
+        targetRepMax: currentEntry.targetRepMax,
+        weightIncrementKg: increment,
+        targetSets: currentEntry.sets.length,
+        exercise: replacement,
+        isMesocycleDeloadWeek: _activeMesocycle?.isDeloadWeek ?? false,
+      );
 
     if (!mounted) {
       return;
@@ -424,64 +495,151 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     });
   }
 
-  Future<void> _pickSetType(_EditableSetRow row) async {
+  void _applyProgressionRecommendation(_ActiveExerciseEntry entry) {
+    final rec = entry.recommendation;
+    if (rec == null) {
+      return;
+    }
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (rec.recommendedSetsDelta < 0 && entry.sets.length > 1) {
+        var toTrim = rec.recommendedSetsDelta.abs();
+        for (var i = entry.sets.length - 1;
+            i >= 0 && toTrim > 0 && entry.sets.length > 1;
+            i--) {
+          if (!entry.sets[i].isCompleted &&
+              entry.sets[i].setType != WorkoutSetType.warmup) {
+            final removed = entry.sets.removeAt(i);
+            removed.dispose();
+            toTrim--;
+          }
+        }
+        for (var i = 0; i < entry.sets.length; i++) {
+          entry.sets[i].setNumber = i + 1;
+        }
+      }
+
+      for (final row in entry.sets) {
+        if (!row.isCompleted && row.setType != WorkoutSetType.warmup) {
+          row.weightController.text = _formatWeight(rec.recommendedWeightKg);
+          row.repsController.text = '${rec.recommendedReps}';
+        }
+      }
+    });
+
     final l10n = context.l10n;
-    final selected = await showModalBottomSheet<WorkoutSetType>(
-      context: context,
-      useSafeArea: true,
-      builder: (sheetContext) {
-        final theme = Theme.of(sheetContext);
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  l10n.setTypePickerTitle,
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                for (final type in WorkoutSetType.values)
-                  ListTile(
-                    dense: true,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    selected: row.setType == type,
-                    leading: CircleAvatar(
-                      radius: 14,
-                      child: Text(
-                        type.shortCode.isEmpty
-                            ? '${row.setNumber}'
-                            : type.shortCode,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    title: Text(type.localizedLabel(l10n)),
-                    subtitle: type == WorkoutSetType.warmup
-                        ? Text(
-                            l10n.setTypeWarmupNote,
-                            style: theme.textTheme.labelSmall,
-                          )
-                        : null,
-                    trailing: row.setType == type
-                        ? const Icon(Icons.check_rounded, size: 18)
-                        : null,
-                    onTap: () => Navigator.of(sheetContext).pop(type),
-                  ),
-              ],
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.progressionAppliedMsg(
+              _formatWeight(rec.recommendedWeightKg),
+              rec.recommendedReps,
             ),
           ),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  Future<void> _pickSetType(_EditableSetRow row) async {
+    final l10n = context.l10n;
+    var selectedType = row.setType;
+    var selectedRir = row.rir;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            final theme = Theme.of(sheetContext);
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.setTypePickerTitle,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    for (final type in WorkoutSetType.values)
+                      ListTile(
+                        dense: true,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        selected: selectedType == type,
+                        leading: CircleAvatar(
+                          radius: 14,
+                          child: Text(
+                            type.shortCode.isEmpty
+                                ? '${row.setNumber}'
+                                : type.shortCode,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        title: Text(type.localizedLabel(l10n)),
+                        subtitle: type == WorkoutSetType.warmup
+                            ? Text(
+                                l10n.setTypeWarmupNote,
+                                style: theme.textTheme.labelSmall,
+                              )
+                            : null,
+                        trailing: selectedType == type
+                            ? const Icon(Icons.check_rounded, size: 18)
+                            : null,
+                        onTap: () {
+                          selectedType = type;
+                          setState(() => row.setType = type);
+                          Navigator.of(sheetContext).pop();
+                        },
+                      ),
+                    const Divider(height: 20),
+                    Text(
+                      l10n.setRirSectionTitle,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        ChoiceChip(
+                          label: Text(l10n.setRirNone),
+                          selected: selectedRir == null,
+                          onSelected: (_) {
+                            setSheetState(() => selectedRir = null);
+                            setState(() => row.rir = null);
+                          },
+                        ),
+                        for (var rir = 0; rir <= 5; rir++)
+                          ChoiceChip(
+                            label: Text(l10n.setRirOption(rir, 10 - rir)),
+                            selected: selectedRir == rir,
+                            onSelected: (_) {
+                              setSheetState(() => selectedRir = rir);
+                              setState(() => row.rir = rir);
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );
-    if (selected != null && mounted) {
-      setState(() => row.setType = selected);
-    }
   }
 
   void _fillFromGhost(_EditableSetRow row) {
@@ -601,6 +759,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
             completedAt: row.completedAt ?? _clock(),
             setType: row.setType,
             supersetGroupId: entry.supersetGroupId,
+            rir: row.rir,
+            rpe: row.rir != null ? (10 - row.rir!).toDouble() : null,
           ),
         );
       }
@@ -790,6 +950,39 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                 children: <Widget>[
+                  if (_activeMesocycle?.isDeloadWeek ?? false) ...<Widget>[
+                    SectionCard(
+                      padding: const EdgeInsets.all(12),
+                      borderColor: theme
+                          .extension<FormLabColors>()!
+                          .readinessYellow
+                          .withValues(alpha: 0.55),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.spa_outlined,
+                            color: theme
+                                .extension<FormLabColors>()!
+                                .readinessYellow,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              l10n.mesocycleDeloadBanner(
+                                _activeMesocycle!.currentWeek,
+                                _activeMesocycle!.totalWeeks,
+                              ),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   if (_entries.isEmpty)
                     SectionCard(
                       child: Column(
@@ -828,6 +1021,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                             _toggleSetCompleted(_entries[i], row),
                         onPickSetType: _pickSetType,
                         onFillFromGhost: _fillFromGhost,
+                        onApplyRecommendation: () =>
+                            _applyProgressionRecommendation(_entries[i]),
                         onToggleSuperset: () =>
                             _cycleSupersetGroup(_entries[i]),
                         onOpenPlateCalculator: _entries[i].exercise?.equipment ==
@@ -918,6 +1113,7 @@ class _ActiveExerciseCard extends StatelessWidget {
     required this.onToggleSet,
     required this.onPickSetType,
     required this.onFillFromGhost,
+    required this.onApplyRecommendation,
     required this.onToggleSuperset,
     required this.onSwap,
     this.onOpenPlateCalculator,
@@ -930,10 +1126,56 @@ class _ActiveExerciseCard extends StatelessWidget {
   final ValueChanged<_EditableSetRow> onToggleSet;
   final ValueChanged<_EditableSetRow> onPickSetType;
   final ValueChanged<_EditableSetRow> onFillFromGhost;
+  final VoidCallback onApplyRecommendation;
   final VoidCallback onToggleSuperset;
   final VoidCallback onSwap;
   final VoidCallback? onOpenPlateCalculator;
   final VoidCallback? onOpenTechnique;
+
+  String _recommendationLabel(
+    BuildContext context,
+    ProgressionRecommendation rec,
+  ) {
+    final l10n = context.l10n;
+    final weight = _ActiveWorkoutScreenState._formatWeight(
+      rec.recommendedWeightKg,
+    );
+    return switch (rec.action) {
+      ProgressionAction.increaseWeight =>
+        l10n.progressionIncreaseWeightChip(weight, rec.recommendedReps),
+      ProgressionAction.increaseReps =>
+        l10n.progressionIncreaseRepsChip(weight),
+      ProgressionAction.miniDeload =>
+        l10n.progressionMiniDeloadChip(weight, rec.recommendedReps),
+      ProgressionAction.mesocycleDeload => l10n.progressionMesocycleDeloadChip(
+          weight,
+          rec.recommendedReps,
+          rec.recommendedSetsDelta,
+        ),
+    };
+  }
+
+  Color _recommendationColor(
+    ProgressionAction action,
+    ColorScheme colorScheme,
+    FormLabColors colors,
+  ) {
+    return switch (action) {
+      ProgressionAction.increaseWeight => colors.readinessGreen,
+      ProgressionAction.increaseReps => colorScheme.secondary,
+      ProgressionAction.miniDeload => colors.readinessYellow,
+      ProgressionAction.mesocycleDeload => colors.mobilityAccent,
+    };
+  }
+
+  IconData _recommendationIcon(ProgressionAction action) {
+    return switch (action) {
+      ProgressionAction.increaseWeight => Icons.trending_up_rounded,
+      ProgressionAction.increaseReps => Icons.add_circle_outline_rounded,
+      ProgressionAction.miniDeload => Icons.warning_amber_rounded,
+      ProgressionAction.mesocycleDeload => Icons.spa_outlined,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1019,6 +1261,25 @@ class _ActiveExerciseCard extends StatelessWidget {
                 ),
             ],
           ),
+          if (entry.recommendation != null) ...<Widget>[
+            const SizedBox(height: 8),
+            Tooltip(
+              message: l10n.progressionApplyTooltip,
+              child: InkWell(
+                onTap: onApplyRecommendation,
+                borderRadius: BorderRadius.circular(999),
+                child: StatusPill(
+                  label: _recommendationLabel(context, entry.recommendation!),
+                  color: _recommendationColor(
+                    entry.recommendation!.action,
+                    colorScheme,
+                    colors,
+                  ),
+                  icon: _recommendationIcon(entry.recommendation!.action),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           Row(
             children: <Widget>[
@@ -1204,18 +1465,34 @@ class _SetInputRow extends StatelessWidget {
                         : badgeColor.withValues(alpha: 0.5),
                   ),
                 ),
-                child: Text(
-                  row.setType.shortCode.isEmpty
-                      ? '${row.setNumber}'
-                      : row.setType.shortCode,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: badgeColor,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const <FontFeature>[
-                      FontFeature.tabularFigures(),
-                    ],
-                  ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      row.setType.shortCode.isEmpty
+                          ? '${row.setNumber}'
+                          : row.setType.shortCode,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: badgeColor,
+                        fontWeight: FontWeight.w700,
+                        height: 1.0,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                    if (row.rir != null)
+                      Text(
+                        'R${row.rir}',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontSize: 9,
+                          height: 1.0,
+                          color: colorScheme.secondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -1521,6 +1798,9 @@ class _ActiveExerciseEntry {
     required this.displayName,
     required this.exercise,
     required this.targetRepsLabel,
+    required this.targetRepMin,
+    required this.targetRepMax,
+    required this.weightIncrementKg,
     required this.restSeconds,
     required this.sets,
   });
@@ -1529,9 +1809,13 @@ class _ActiveExerciseEntry {
   final String displayName;
   final Exercise? exercise;
   final String targetRepsLabel;
+  final int targetRepMin;
+  final int targetRepMax;
+  final double weightIncrementKg;
   final int restSeconds;
   final List<_EditableSetRow> sets;
   String? supersetGroupId;
+  ProgressionRecommendation? recommendation;
   List<WorkoutSet> _ghostSets = const <WorkoutSet>[];
 
   void applyGhostHistory(List<WorkoutSet> ghostSets) {
@@ -1576,6 +1860,7 @@ class _EditableSetRow {
   final TextEditingController repsController;
   WorkoutSet? ghostSet;
   WorkoutSetType setType = WorkoutSetType.normal;
+  int? rir;
   bool isCompleted = false;
   DateTime? completedAt;
 

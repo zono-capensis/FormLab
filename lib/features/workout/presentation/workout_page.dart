@@ -7,10 +7,12 @@ import '../../../core/widgets/section_card.dart';
 import '../data/cardio_repository.dart';
 import '../data/exercise_repository.dart';
 import '../data/exercise_seed.dart';
+import '../data/mesocycle_repository.dart';
 import '../data/routine_repository.dart';
 import '../data/workout_session_repository.dart';
 import '../domain/cardio_session.dart';
 import '../domain/exercise.dart';
+import '../domain/mesocycle.dart';
 import '../domain/routine.dart';
 import '../domain/workout_session.dart';
 import 'active_workout_screen.dart';
@@ -18,6 +20,7 @@ import 'cardio_page.dart';
 import 'routine_builder_page.dart';
 import 'routine_detail_page.dart';
 import 'routine_generator_page.dart';
+import 'widgets/mesocycle_card.dart';
 
 /// Pestaña **Entreno**: Sesión libre, Cardio, Mis Rutinas, Generador y Catálogo.
 class WorkoutPage extends StatefulWidget {
@@ -27,12 +30,14 @@ class WorkoutPage extends StatefulWidget {
     this.routineRepository,
     this.sessionRepository,
     this.cardioRepository,
+    this.mesocycleRepository,
   });
 
   final ExerciseRepository? exerciseRepository;
   final RoutineRepository? routineRepository;
   final WorkoutSessionRepository? sessionRepository;
   final CardioRepository? cardioRepository;
+  final MesocycleRepository? mesocycleRepository;
 
   @override
   State<WorkoutPage> createState() => _WorkoutPageState();
@@ -43,11 +48,13 @@ class _WorkoutPageState extends State<WorkoutPage> {
   late final RoutineRepository _routineRepository;
   late final WorkoutSessionRepository _sessionRepository;
   late final CardioRepository _cardioRepository;
+  late final MesocycleRepository _mesocycleRepository;
 
   int _exerciseCount = initialExerciseSeed.length;
   List<Routine> _routines = const <Routine>[];
   List<WorkoutSession> _recentWorkouts = const <WorkoutSession>[];
   List<CardioSession> _recentCardio = const <CardioSession>[];
+  Mesocycle? _mesocycle;
   bool _loadingRoutines = true;
 
   @override
@@ -57,26 +64,68 @@ class _WorkoutPageState extends State<WorkoutPage> {
     _routineRepository = widget.routineRepository ?? RoutineRepository();
     _sessionRepository = widget.sessionRepository ?? WorkoutSessionRepository();
     _cardioRepository = widget.cardioRepository ?? CardioRepository();
+    _mesocycleRepository = widget.mesocycleRepository ?? MesocycleRepository();
     _loadData();
   }
 
   Future<void> _loadData() async {
-    final results = await Future.wait<Object>(<Future<Object>>[
+    final results = await Future.wait<Object?>(<Future<Object?>>[
       _exerciseRepository.countExercises(),
       _routineRepository.getRoutines(),
       _sessionRepository.getRecentSessions(limit: 5),
       _cardioRepository.getRecentCardioSessions(limit: 5),
+      _mesocycleRepository.getLatestMesocycle(),
     ]);
     if (!mounted) {
       return;
     }
     setState(() {
-      _exerciseCount = results[0] as int;
-      _routines = results[1] as List<Routine>;
-      _recentWorkouts = results[2] as List<WorkoutSession>;
-      _recentCardio = results[3] as List<CardioSession>;
+      _exerciseCount = results[0]! as int;
+      _routines = results[1]! as List<Routine>;
+      _recentWorkouts = results[2]! as List<WorkoutSession>;
+      _recentCardio = results[3]! as List<CardioSession>;
+      _mesocycle = results[4] as Mesocycle?;
       _loadingRoutines = false;
     });
+  }
+
+  Future<void> _createOrEditMesocycle() async {
+    final result = await MesocycleConfigDialog.show(
+      context,
+      initial: _mesocycle,
+    );
+    if (result == null) {
+      return;
+    }
+    await _mesocycleRepository.saveMesocycle(result);
+    await _loadData();
+  }
+
+  Future<void> _advanceMesocycleWeek() async {
+    final current = _mesocycle;
+    if (current == null) {
+      return;
+    }
+    await _mesocycleRepository.advanceWeek(current);
+    await _loadData();
+  }
+
+  Future<void> _toggleMesocyclePause() async {
+    final current = _mesocycle;
+    if (current == null) {
+      return;
+    }
+    await _mesocycleRepository.togglePaused(current);
+    await _loadData();
+  }
+
+  Future<void> _restartMesocycle() async {
+    final current = _mesocycle;
+    if (current == null) {
+      return;
+    }
+    await _mesocycleRepository.restart(current);
+    await _loadData();
   }
 
   Future<void> _openFreeWorkout() async {
@@ -85,6 +134,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         builder: (_) => ActiveWorkoutScreen(
           sessionRepository: _sessionRepository,
           exerciseRepository: _exerciseRepository,
+          mesocycleRepository: _mesocycleRepository,
         ),
       ),
     );
@@ -343,6 +393,16 @@ class _WorkoutPageState extends State<WorkoutPage> {
               ],
             ],
           ),
+        const SizedBox(height: 20),
+        SectionHeader(title: l10n.mesocycleSectionTitle),
+        const SizedBox(height: 10),
+        MesocycleCard(
+          mesocycle: _mesocycle,
+          onCreateOrEdit: _createOrEditMesocycle,
+          onAdvanceWeek: _advanceMesocycleWeek,
+          onTogglePause: _toggleMesocyclePause,
+          onRestart: _restartMesocycle,
+        ),
         if (_recentWorkouts.isNotEmpty) ...<Widget>[
           const SizedBox(height: 20),
           SectionHeader(

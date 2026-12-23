@@ -1647,4 +1647,116 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get swapJointSafeBanner =>
       'Protección articular activa: evitando alta presión en rodillas. Priorizamos bajo impacto, máquina o piscina.';
+
+  @override
+  String progressionIncreaseWeightChip(String weight, int reps) {
+    return 'Hoy: $weight kg × $reps';
+  }
+
+  @override
+  String progressionIncreaseRepsChip(String weight) {
+    return 'Mantén $weight kg · busca +1 rep';
+  }
+
+  @override
+  String progressionMiniDeloadChip(String weight, int reps) {
+    return 'Mini-descarga: $weight kg × $reps (-1 serie)';
+  }
+
+  @override
+  String progressionMesocycleDeloadChip(
+    String weight,
+    int reps,
+    int setsDelta,
+  ) {
+    return 'Descarga: $weight kg × $reps ($setsDelta series)';
+  }
+
+  @override
+  String progressionAppliedMsg(String weight, int reps) {
+    return 'Objetivo aplicado: $weight kg × $reps';
+  }
+
+  @override
+  String get progressionApplyTooltip =>
+      'Toca para aplicar el objetivo de hoy a las series pendientes';
+
+  @override
+  String get setRirSectionTitle => 'Esfuerzo (RIR / RPE)';
+
+  @override
+  String get setRirNone => 'Sin RIR';
+
+  @override
+  String setRirLabel(int rir) {
+    return 'RIR $rir';
+  }
+
+  @override
+  String setRirOption(int rir, int rpe) {
+    return 'RIR $rir · RPE $rpe';
+  }
+
+  @override
+  String get mesocycleSectionTitle => 'Mesociclo activo';
+
+  @override
+  String get mesocycleEmptyTitle => 'Sin mesociclo activo';
+
+  @override
+  String get mesocycleEmptyDesc =>
+      'Planifica un bloque de 4–6 semanas con semana de descarga automática para controlar la fatiga.';
+
+  @override
+  String get mesocycleCreateBtn => 'Crear mesociclo';
+
+  @override
+  String mesocycleWeekProgress(int current, int total) {
+    return 'Semana $current de $total';
+  }
+
+  @override
+  String get mesocyclePhaseAccumulation => 'Fase de acumulación';
+
+  @override
+  String get mesocyclePhaseDeload => 'Descarga';
+
+  @override
+  String get mesocyclePhasePaused => 'Pausado';
+
+  @override
+  String mesocycleDeloadBanner(int current, int total) {
+    return 'Semana de descarga ($current/$total): carga (~12.5%) y series efectivas reducidas automáticamente para disipar fatiga.';
+  }
+
+  @override
+  String get mesocycleAdvanceWeekBtn => 'Siguiente semana';
+
+  @override
+  String get mesocyclePauseBtn => 'Pausar';
+
+  @override
+  String get mesocycleResumeBtn => 'Reanudar';
+
+  @override
+  String get mesocycleRestartBtn => 'Reiniciar';
+
+  @override
+  String get mesocycleDialogTitle => 'Configurar mesociclo';
+
+  @override
+  String get mesocycleNameLabel => 'Nombre del mesociclo';
+
+  @override
+  String get mesocycleDefaultName => 'Bloque de Hipertrofia';
+
+  @override
+  String get mesocycleWeeksLabel => 'Duración (semanas)';
+
+  @override
+  String get mesocycleIncludeDeloadLabel =>
+      'Incluir semana de descarga al final';
+
+  @override
+  String get mesocycleNotesLabel => 'Notas (opcional)';
 }

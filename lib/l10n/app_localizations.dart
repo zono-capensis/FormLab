@@ -2979,6 +2979,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Joint-safe mode active: avoiding high knee load. Showing low-impact, machine, or pool alternatives first.'**
   String get swapJointSafeBanner;
+
+  /// No description provided for @progressionIncreaseWeightChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {weight} kg × {reps}'**
+  String progressionIncreaseWeightChip(String weight, int reps);
+
+  /// No description provided for @progressionIncreaseRepsChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {weight} kg · aim +1 rep'**
+  String progressionIncreaseRepsChip(String weight);
+
+  /// No description provided for @progressionMiniDeloadChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini-deload: {weight} kg × {reps} (-1 set)'**
+  String progressionMiniDeloadChip(String weight, int reps);
+
+  /// No description provided for @progressionMesocycleDeloadChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Deload week: {weight} kg × {reps} ({setsDelta} sets)'**
+  String progressionMesocycleDeloadChip(String weight, int reps, int setsDelta);
+
+  /// No description provided for @progressionAppliedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied target: {weight} kg × {reps}'**
+  String progressionAppliedMsg(String weight, int reps);
+
+  /// No description provided for @progressionApplyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to apply today\'s target to incomplete sets'**
+  String get progressionApplyTooltip;
+
+  /// No description provided for @setRirSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort (RIR / RPE)'**
+  String get setRirSectionTitle;
+
+  /// No description provided for @setRirNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get setRirNone;
+
+  /// No description provided for @setRirLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'RIR {rir}'**
+  String setRirLabel(int rir);
+
+  /// No description provided for @setRirOption.
+  ///
+  /// In en, this message translates to:
+  /// **'RIR {rir} · RPE {rpe}'**
+  String setRirOption(int rir, int rpe);
+
+  /// No description provided for @mesocycleSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active mesocycle'**
+  String get mesocycleSectionTitle;
+
+  /// No description provided for @mesocycleEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active mesocycle'**
+  String get mesocycleEmptyTitle;
+
+  /// No description provided for @mesocycleEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a 4–6 week block with an automatic deload week to manage fatigue.'**
+  String get mesocycleEmptyDesc;
+
+  /// No description provided for @mesocycleCreateBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Create mesocycle'**
+  String get mesocycleCreateBtn;
+
+  /// No description provided for @mesocycleWeekProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {current} of {total}'**
+  String mesocycleWeekProgress(int current, int total);
+
+  /// No description provided for @mesocyclePhaseAccumulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulation phase'**
+  String get mesocyclePhaseAccumulation;
+
+  /// No description provided for @mesocyclePhaseDeload.
+  ///
+  /// In en, this message translates to:
+  /// **'Deload week'**
+  String get mesocyclePhaseDeload;
+
+  /// No description provided for @mesocyclePhasePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get mesocyclePhasePaused;
+
+  /// No description provided for @mesocycleDeloadBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Deload week ({current}/{total}): load (~12.5%) and working sets automatically reduced to dissipate fatigue.'**
+  String mesocycleDeloadBanner(int current, int total);
+
+  /// No description provided for @mesocycleAdvanceWeekBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get mesocycleAdvanceWeekBtn;
+
+  /// No description provided for @mesocyclePauseBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get mesocyclePauseBtn;
+
+  /// No description provided for @mesocycleResumeBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get mesocycleResumeBtn;
+
+  /// No description provided for @mesocycleRestartBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get mesocycleRestartBtn;
+
+  /// No description provided for @mesocycleDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure mesocycle'**
+  String get mesocycleDialogTitle;
+
+  /// No description provided for @mesocycleNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mesocycle name'**
+  String get mesocycleNameLabel;
+
+  /// No description provided for @mesocycleDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hypertrophy Block'**
+  String get mesocycleDefaultName;
+
+  /// No description provided for @mesocycleWeeksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Block length (weeks)'**
+  String get mesocycleWeeksLabel;
+
+  /// No description provided for @mesocycleIncludeDeloadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Include deload in final week'**
+  String get mesocycleIncludeDeloadLabel;
+
+  /// No description provided for @mesocycleNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get mesocycleNotesLabel;
 }
 
 class _AppLocalizationsDelegate

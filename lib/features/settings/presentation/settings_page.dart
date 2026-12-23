@@ -12,6 +12,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../mobility/data/mobility_repository.dart';
+import '../../workout/data/mesocycle_repository.dart';
+import '../../workout/domain/mesocycle.dart';
+import '../../workout/presentation/widgets/mesocycle_card.dart';
 
 /// Pantalla de Ajustes: Tema, Idioma, Gemini BYOK, Recordatorio, Ecosistema y SQLite.
 class SettingsPage extends StatefulWidget {
@@ -23,6 +26,7 @@ class SettingsPage extends StatefulWidget {
     this.mobilityRepository,
     this.ecosystemService,
     this.userProfileRepository,
+    this.mesocycleRepository,
   }) : localeController = localeController ?? LocaleController();
 
   final ThemeController themeController;
@@ -31,6 +35,7 @@ class SettingsPage extends StatefulWidget {
   final MobilityRepository? mobilityRepository;
   final EcosystemSyncService? ecosystemService;
   final UserProfileRepository? userProfileRepository;
+  final MesocycleRepository? mesocycleRepository;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -41,6 +46,7 @@ class _SettingsPageState extends State<SettingsPage> {
   late final MobilityRepository _mobilityRepository;
   late final EcosystemSyncService _ecosystemService;
   late final UserProfileRepository _userProfileRepository;
+  late final MesocycleRepository _mesocycleRepository;
   final TextEditingController _apiKeyController = TextEditingController();
 
   bool _obscureKey = true;
@@ -48,6 +54,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _loadingKey = true;
   bool _healthConnectEnabled = false;
   UserBodyProfile _bodyProfile = const UserBodyProfile();
+  Mesocycle? _mesocycle;
   MobilityReminderConfig _mobilityReminder = const MobilityReminderConfig(
     enabled: false,
     hour: 16,
@@ -63,6 +70,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _ecosystemService = widget.ecosystemService ?? EcosystemSyncService();
     _userProfileRepository =
         widget.userProfileRepository ?? UserProfileRepository();
+    _mesocycleRepository = widget.mesocycleRepository ?? MesocycleRepository();
     _loadSettings();
   }
 
@@ -77,6 +85,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final reminder = await _mobilityRepository.getReminderConfig();
     final healthConnect = await _ecosystemService.isHealthConnectEnabled();
     final profile = await _userProfileRepository.getProfile();
+    final mesocycle = await _mesocycleRepository.getLatestMesocycle();
     if (!mounted) {
       return;
     }
@@ -88,8 +97,57 @@ class _SettingsPageState extends State<SettingsPage> {
       _mobilityReminder = reminder;
       _healthConnectEnabled = healthConnect;
       _bodyProfile = profile;
+      _mesocycle = mesocycle;
       _loadingKey = false;
     });
+  }
+
+  Future<void> _editMesocycle() async {
+    final result = await MesocycleConfigDialog.show(
+      context,
+      initial: _mesocycle,
+    );
+    if (result == null) {
+      return;
+    }
+    await _mesocycleRepository.saveMesocycle(result);
+    final updated = await _mesocycleRepository.getLatestMesocycle();
+    if (mounted) {
+      setState(() => _mesocycle = updated);
+    }
+  }
+
+  Future<void> _advanceMesocycleWeek() async {
+    final current = _mesocycle;
+    if (current == null) {
+      return;
+    }
+    final updated = await _mesocycleRepository.advanceWeek(current);
+    if (mounted) {
+      setState(() => _mesocycle = updated);
+    }
+  }
+
+  Future<void> _toggleMesocyclePause() async {
+    final current = _mesocycle;
+    if (current == null) {
+      return;
+    }
+    final updated = await _mesocycleRepository.togglePaused(current);
+    if (mounted) {
+      setState(() => _mesocycle = updated);
+    }
+  }
+
+  Future<void> _restartMesocycle() async {
+    final current = _mesocycle;
+    if (current == null) {
+      return;
+    }
+    final updated = await _mesocycleRepository.restart(current);
+    if (mounted) {
+      setState(() => _mesocycle = updated);
+    }
   }
 
   Future<void> _toggleJointSafeMode(bool enabled) async {
@@ -714,6 +772,16 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 20),
+          SectionHeader(title: l10n.mesocycleSectionTitle),
+          const SizedBox(height: 10),
+          MesocycleCard(
+            mesocycle: _mesocycle,
+            onCreateOrEdit: _editMesocycle,
+            onAdvanceWeek: _advanceMesocycleWeek,
+            onTogglePause: _toggleMesocyclePause,
+            onRestart: _restartMesocycle,
           ),
           const SizedBox(height: 20),
           SectionHeader(title: l10n.settingsEcosystemSection),

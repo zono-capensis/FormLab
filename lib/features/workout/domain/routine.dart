@@ -33,6 +33,9 @@ class RoutineExercise {
     required this.targetSets,
     required this.targetReps,
     required this.restSeconds,
+    this.targetRepMin,
+    this.targetRepMax,
+    this.weightIncrementKg,
     this.exercise,
   });
 
@@ -48,6 +51,9 @@ class RoutineExercise {
   final int orderIndex;
   final int targetSets;
   final String targetReps;
+  final int? targetRepMin;
+  final int? targetRepMax;
+  final double? weightIncrementKg;
   final int restSeconds;
 
   /// Referencia opcional hidratada del catálogo local (`exercises`).
@@ -55,7 +61,50 @@ class RoutineExercise {
 
   String get displayName => exercise?.name ?? exerciseId;
 
+  /// Límite inferior efectivo del rango de repeticiones (ej. 8 en "8-12").
+  int get effectiveRepMin => targetRepMin ?? parseRepRange(targetReps).$1;
+
+  /// Límite superior efectivo del rango de repeticiones (ej. 12 en "8-12").
+  int get effectiveRepMax => targetRepMax ?? parseRepRange(targetReps).$2;
+
+  /// Incremento de carga por defecto según equipo/patrón (2.5 kg barra/compuestos, 1.25 kg aislados/mancuernas).
+  double get effectiveWeightIncrementKg {
+    if (weightIncrementKg != null && weightIncrementKg! > 0) {
+      return weightIncrementKg!;
+    }
+    return defaultWeightIncrementFor(exercise);
+  }
+
+  static (int, int) parseRepRange(String raw) {
+    final matches = RegExp(r'\d+').allMatches(raw).toList(growable: false);
+    if (matches.isEmpty) {
+      return (8, 12);
+    }
+    final first = int.tryParse(matches.first.group(0)!) ?? 8;
+    if (matches.length == 1) {
+      return (first, first);
+    }
+    final second = int.tryParse(matches[1].group(0)!) ?? first;
+    return first <= second ? (first, second) : (second, first);
+  }
+
+  static double defaultWeightIncrementFor(Exercise? exercise) {
+    if (exercise == null) {
+      return 2.5;
+    }
+    if (exercise.equipment == EquipmentType.barbell) {
+      return 2.5;
+    }
+    if (exercise.movementPattern == MovementPattern.isolation ||
+        exercise.equipment == EquipmentType.dumbbells ||
+        exercise.equipment == EquipmentType.band) {
+      return 1.25;
+    }
+    return 2.5;
+  }
+
   Map<String, Object?> toMap({int? overrideRoutineId}) {
+    final parsed = parseRepRange(targetReps);
     return <String, Object?>{
       if (id != null) DatabaseTables.routineExerciseId: id,
       DatabaseTables.routineExerciseRoutineId: overrideRoutineId ?? routineId,
@@ -65,6 +114,10 @@ class RoutineExercise {
       DatabaseTables.routineExerciseOrderIndex: orderIndex,
       DatabaseTables.routineExerciseTargetSets: targetSets,
       DatabaseTables.routineExerciseTargetReps: targetReps,
+      DatabaseTables.routineExerciseTargetRepMin: targetRepMin ?? parsed.$1,
+      DatabaseTables.routineExerciseTargetRepMax: targetRepMax ?? parsed.$2,
+      DatabaseTables.routineExerciseWeightIncrementKg:
+          weightIncrementKg ?? defaultWeightIncrementFor(exercise),
       DatabaseTables.routineExerciseRestSeconds: restSeconds,
     };
   }
@@ -82,6 +135,11 @@ class RoutineExercise {
       orderIndex: map[DatabaseTables.routineExerciseOrderIndex] as int,
       targetSets: map[DatabaseTables.routineExerciseTargetSets] as int,
       targetReps: map[DatabaseTables.routineExerciseTargetReps] as String,
+      targetRepMin: map[DatabaseTables.routineExerciseTargetRepMin] as int?,
+      targetRepMax: map[DatabaseTables.routineExerciseTargetRepMax] as int?,
+      weightIncrementKg:
+          (map[DatabaseTables.routineExerciseWeightIncrementKg] as num?)
+              ?.toDouble(),
       restSeconds: map[DatabaseTables.routineExerciseRestSeconds] as int,
       exercise: exercise,
     );
@@ -96,6 +154,9 @@ class RoutineExercise {
     int? orderIndex,
     int? targetSets,
     String? targetReps,
+    int? targetRepMin,
+    int? targetRepMax,
+    double? weightIncrementKg,
     int? restSeconds,
     Exercise? exercise,
   }) {
@@ -108,6 +169,9 @@ class RoutineExercise {
       orderIndex: orderIndex ?? this.orderIndex,
       targetSets: targetSets ?? this.targetSets,
       targetReps: targetReps ?? this.targetReps,
+      targetRepMin: targetRepMin ?? this.targetRepMin,
+      targetRepMax: targetRepMax ?? this.targetRepMax,
+      weightIncrementKg: weightIncrementKg ?? this.weightIncrementKg,
       restSeconds: restSeconds ?? this.restSeconds,
       exercise: exercise ?? this.exercise,
     );

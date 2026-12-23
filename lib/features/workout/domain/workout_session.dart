@@ -40,6 +40,8 @@ class WorkoutSet {
     this.completedAt,
     this.setType = WorkoutSetType.normal,
     this.supersetGroupId,
+    this.rir,
+    this.rpe,
   });
 
   final int? id;
@@ -52,6 +54,34 @@ class WorkoutSet {
   final DateTime? completedAt;
   final WorkoutSetType setType;
   final String? supersetGroupId;
+
+  /// Repeticiones en reserva opcionales (0–5).
+  final int? rir;
+
+  /// Esfuerzo percibido opcional (5.0–10.0).
+  final double? rpe;
+
+  /// RIR efectivo derivado directamente de [rir] o convertido desde [rpe] (`10 - rpe`).
+  int? get effectiveRir {
+    if (rir != null) {
+      return rir!.clamp(0, 5);
+    }
+    if (rpe != null) {
+      return (10.0 - rpe!).round().clamp(0, 5);
+    }
+    return null;
+  }
+
+  /// RPE efectivo derivado de [rpe] o convertido desde [rir] (`10 - rir`).
+  double? get effectiveRpe {
+    if (rpe != null) {
+      return rpe!.clamp(5.0, 10.0);
+    }
+    if (rir != null) {
+      return (10 - rir!.clamp(0, 5)).toDouble();
+    }
+    return null;
+  }
 
   /// Verdadero solo para series completadas efectivas (excluye `warmup`).
   bool get countsTowardEffectiveVolume =>
@@ -72,6 +102,8 @@ class WorkoutSet {
       DatabaseTables.workoutSetCompletedAt: completedAt?.toIso8601String(),
       DatabaseTables.workoutSetType: setType.dbValue,
       DatabaseTables.workoutSetSupersetGroupId: supersetGroupId,
+      DatabaseTables.workoutSetRir: rir,
+      DatabaseTables.workoutSetRpe: rpe,
     };
   }
 
@@ -92,6 +124,8 @@ class WorkoutSet {
       ),
       supersetGroupId:
           map[DatabaseTables.workoutSetSupersetGroupId] as String?,
+      rir: map[DatabaseTables.workoutSetRir] as int?,
+      rpe: (map[DatabaseTables.workoutSetRpe] as num?)?.toDouble(),
     );
   }
 
@@ -106,6 +140,8 @@ class WorkoutSet {
     DateTime? completedAt,
     WorkoutSetType? setType,
     String? supersetGroupId,
+    int? rir,
+    double? rpe,
   }) {
     return WorkoutSet(
       id: id ?? this.id,
@@ -118,6 +154,8 @@ class WorkoutSet {
       completedAt: completedAt ?? this.completedAt,
       setType: setType ?? this.setType,
       supersetGroupId: supersetGroupId ?? this.supersetGroupId,
+      rir: rir ?? this.rir,
+      rpe: rpe ?? this.rpe,
     );
   }
 }

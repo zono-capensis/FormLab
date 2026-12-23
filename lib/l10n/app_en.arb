@@ -822,5 +822,87 @@
   "generatorEnvironmentDesc": "Filter exercises by Gym, Park, Home, or Pool (aquatic low-impact).",
   "generatorJointSafeTitle": "Joint-safe / Low-impact mode",
   "generatorJointSafeDesc": "Avoids high knee-impact lifts and favors controlled or aquatic options.",
-  "swapJointSafeBanner": "Joint-safe mode active: avoiding high knee load. Showing low-impact, machine, or pool alternatives first."
+  "swapJointSafeBanner": "Joint-safe mode active: avoiding high knee load. Showing low-impact, machine, or pool alternatives first.",
+  "progressionIncreaseWeightChip": "Today: {weight} kg × {reps}",
+  "@progressionIncreaseWeightChip": {
+    "placeholders": {
+      "weight": { "type": "String" },
+      "reps": { "type": "int" }
+    }
+  },
+  "progressionIncreaseRepsChip": "Keep {weight} kg · aim +1 rep",
+  "@progressionIncreaseRepsChip": {
+    "placeholders": {
+      "weight": { "type": "String" }
+    }
+  },
+  "progressionMiniDeloadChip": "Mini-deload: {weight} kg × {reps} (-1 set)",
+  "@progressionMiniDeloadChip": {
+    "placeholders": {
+      "weight": { "type": "String" },
+      "reps": { "type": "int" }
+    }
+  },
+  "progressionMesocycleDeloadChip": "Deload week: {weight} kg × {reps} ({setsDelta} sets)",
+  "@progressionMesocycleDeloadChip": {
+    "placeholders": {
+      "weight": { "type": "String" },
+      "reps": { "type": "int" },
+      "setsDelta": { "type": "int" }
+    }
+  },
+  "progressionAppliedMsg": "Applied target: {weight} kg × {reps}",
+  "@progressionAppliedMsg": {
+    "placeholders": {
+      "weight": { "type": "String" },
+      "reps": { "type": "int" }
+    }
+  },
+  "progressionApplyTooltip": "Tap to apply today's target to incomplete sets",
+  "setRirSectionTitle": "Effort (RIR / RPE)",
+  "setRirNone": "None",
+  "setRirLabel": "RIR {rir}",
+  "@setRirLabel": {
+    "placeholders": {
+      "rir": { "type": "int" }
+    }
+  },
+  "setRirOption": "RIR {rir} · RPE {rpe}",
+  "@setRirOption": {
+    "placeholders": {
+      "rir": { "type": "int" },
+      "rpe": { "type": "int" }
+    }
+  },
+  "mesocycleSectionTitle": "Active mesocycle",
+  "mesocycleEmptyTitle": "No active mesocycle",
+  "mesocycleEmptyDesc": "Plan a 4–6 week block with an automatic deload week to manage fatigue.",
+  "mesocycleCreateBtn": "Create mesocycle",
+  "mesocycleWeekProgress": "Week {current} of {total}",
+  "@mesocycleWeekProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "mesocyclePhaseAccumulation": "Accumulation phase",
+  "mesocyclePhaseDeload": "Deload week",
+  "mesocyclePhasePaused": "Paused",
+  "mesocycleDeloadBanner": "Deload week ({current}/{total}): load (~12.5%) and working sets automatically reduced to dissipate fatigue.",
+  "@mesocycleDeloadBanner": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "mesocycleAdvanceWeekBtn": "Next week",
+  "mesocyclePauseBtn": "Pause",
+  "mesocycleResumeBtn": "Resume",
+  "mesocycleRestartBtn": "Restart",
+  "mesocycleDialogTitle": "Configure mesocycle",
+  "mesocycleNameLabel": "Mesocycle name",
+  "mesocycleDefaultName": "Hypertrophy Block",
+  "mesocycleWeeksLabel": "Block length (weeks)",
+  "mesocycleIncludeDeloadLabel": "Include deload in final week",
+  "mesocycleNotesLabel": "Notes (optional)"
 }

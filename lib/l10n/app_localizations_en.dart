@@ -1639,4 +1639,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get swapJointSafeBanner =>
       'Joint-safe mode active: avoiding high knee load. Showing low-impact, machine, or pool alternatives first.';
+
+  @override
+  String progressionIncreaseWeightChip(String weight, int reps) {
+    return 'Today: $weight kg × $reps';
+  }
+
+  @override
+  String progressionIncreaseRepsChip(String weight) {
+    return 'Keep $weight kg · aim +1 rep';
+  }
+
+  @override
+  String progressionMiniDeloadChip(String weight, int reps) {
+    return 'Mini-deload: $weight kg × $reps (-1 set)';
+  }
+
+  @override
+  String progressionMesocycleDeloadChip(
+    String weight,
+    int reps,
+    int setsDelta,
+  ) {
+    return 'Deload week: $weight kg × $reps ($setsDelta sets)';
+  }
+
+  @override
+  String progressionAppliedMsg(String weight, int reps) {
+    return 'Applied target: $weight kg × $reps';
+  }
+
+  @override
+  String get progressionApplyTooltip =>
+      'Tap to apply today\'s target to incomplete sets';
+
+  @override
+  String get setRirSectionTitle => 'Effort (RIR / RPE)';
+
+  @override
+  String get setRirNone => 'None';
+
+  @override
+  String setRirLabel(int rir) {
+    return 'RIR $rir';
+  }
+
+  @override
+  String setRirOption(int rir, int rpe) {
+    return 'RIR $rir · RPE $rpe';
+  }
+
+  @override
+  String get mesocycleSectionTitle => 'Active mesocycle';
+
+  @override
+  String get mesocycleEmptyTitle => 'No active mesocycle';
+
+  @override
+  String get mesocycleEmptyDesc =>
+      'Plan a 4–6 week block with an automatic deload week to manage fatigue.';
+
+  @override
+  String get mesocycleCreateBtn => 'Create mesocycle';
+
+  @override
+  String mesocycleWeekProgress(int current, int total) {
+    return 'Week $current of $total';
+  }
+
+  @override
+  String get mesocyclePhaseAccumulation => 'Accumulation phase';
+
+  @override
+  String get mesocyclePhaseDeload => 'Deload week';
+
+  @override
+  String get mesocyclePhasePaused => 'Paused';
+
+  @override
+  String mesocycleDeloadBanner(int current, int total) {
+    return 'Deload week ($current/$total): load (~12.5%) and working sets automatically reduced to dissipate fatigue.';
+  }
+
+  @override
+  String get mesocycleAdvanceWeekBtn => 'Next week';
+
+  @override
+  String get mesocyclePauseBtn => 'Pause';
+
+  @override
+  String get mesocycleResumeBtn => 'Resume';
+
+  @override
+  String get mesocycleRestartBtn => 'Restart';
+
+  @override
+  String get mesocycleDialogTitle => 'Configure mesocycle';
+
+  @override
+  String get mesocycleNameLabel => 'Mesocycle name';
+
+  @override
+  String get mesocycleDefaultName => 'Hypertrophy Block';
+
+  @override
+  String get mesocycleWeeksLabel => 'Block length (weeks)';
+
+  @override
+  String get mesocycleIncludeDeloadLabel => 'Include deload in final week';
+
+  @override
+  String get mesocycleNotesLabel => 'Notes (optional)';
 }

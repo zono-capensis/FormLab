@@ -7,9 +7,10 @@
 /// - v4: `workout_sessions`, `workout_sets`, `cardio_sessions`
 /// - v5: columnas extendidas de `daily_checkins` + `mobility_routines`, `mobility_steps`, `mobility_logs`
 /// - v6: metadatos de impacto/entorno/EN en `exercises` + `set_type` y `superset_group_id` en `workout_sets`
+/// - v7: `rir`/`rpe` en `workout_sets`, rangos/incremento en `routine_exercises`, tabla `mesocycles`
 abstract final class DatabaseTables {
   static const String databaseName = 'formlab.db';
-  static const int databaseVersion = 6;
+  static const int databaseVersion = 7;
 
   // --- Tabla: user_preferences (clave-valor) ---
   static const String userPreferences = 'user_preferences';
@@ -177,6 +178,9 @@ abstract final class DatabaseTables {
   static const String routineExerciseOrderIndex = 'order_index';
   static const String routineExerciseTargetSets = 'target_sets';
   static const String routineExerciseTargetReps = 'target_reps';
+  static const String routineExerciseTargetRepMin = 'target_rep_min';
+  static const String routineExerciseTargetRepMax = 'target_rep_max';
+  static const String routineExerciseWeightIncrementKg = 'weight_increment_kg';
   static const String routineExerciseRestSeconds = 'rest_seconds';
 
   static const String createRoutineExercisesTable = '''
@@ -189,6 +193,9 @@ abstract final class DatabaseTables {
       $routineExerciseOrderIndex INTEGER NOT NULL,
       $routineExerciseTargetSets INTEGER NOT NULL,
       $routineExerciseTargetReps TEXT NOT NULL,
+      $routineExerciseTargetRepMin INTEGER,
+      $routineExerciseTargetRepMax INTEGER,
+      $routineExerciseWeightIncrementKg REAL,
       $routineExerciseRestSeconds INTEGER NOT NULL,
       FOREIGN KEY ($routineExerciseRoutineId)
         REFERENCES $routines ($routineId)
@@ -198,6 +205,12 @@ abstract final class DatabaseTables {
         ON DELETE RESTRICT
     )
   ''';
+
+  static const List<String> migrateRoutineExercisesToV7 = <String>[
+    'ALTER TABLE $routineExercises ADD COLUMN $routineExerciseTargetRepMin INTEGER',
+    'ALTER TABLE $routineExercises ADD COLUMN $routineExerciseTargetRepMax INTEGER',
+    'ALTER TABLE $routineExercises ADD COLUMN $routineExerciseWeightIncrementKg REAL',
+  ];
 
   static const String createRoutineExercisesLookupIndex = '''
     CREATE INDEX IF NOT EXISTS idx_routine_exercises_routine_day
@@ -254,6 +267,8 @@ abstract final class DatabaseTables {
   static const String workoutSetCompletedAt = 'completed_at';
   static const String workoutSetType = 'set_type';
   static const String workoutSetSupersetGroupId = 'superset_group_id';
+  static const String workoutSetRir = 'rir';
+  static const String workoutSetRpe = 'rpe';
 
   static const String createWorkoutSetsTable = '''
     CREATE TABLE IF NOT EXISTS $workoutSets (
@@ -267,6 +282,8 @@ abstract final class DatabaseTables {
       $workoutSetCompletedAt TEXT,
       $workoutSetType TEXT NOT NULL DEFAULT 'normal',
       $workoutSetSupersetGroupId TEXT,
+      $workoutSetRir INTEGER,
+      $workoutSetRpe REAL,
       FOREIGN KEY ($workoutSetSessionId)
         REFERENCES $workoutSessions ($workoutSessionId)
         ON DELETE CASCADE,
@@ -279,6 +296,11 @@ abstract final class DatabaseTables {
   static const List<String> migrateWorkoutSetsToV6 = <String>[
     "ALTER TABLE $workoutSets ADD COLUMN $workoutSetType TEXT NOT NULL DEFAULT 'normal'",
     'ALTER TABLE $workoutSets ADD COLUMN $workoutSetSupersetGroupId TEXT',
+  ];
+
+  static const List<String> migrateWorkoutSetsToV7 = <String>[
+    'ALTER TABLE $workoutSets ADD COLUMN $workoutSetRir INTEGER',
+    'ALTER TABLE $workoutSets ADD COLUMN $workoutSetRpe REAL',
   ];
 
   static const String createWorkoutSetsSessionIndex = '''
@@ -400,6 +422,30 @@ abstract final class DatabaseTables {
   static const String createMobilityLogsCompletedAtIndex = '''
     CREATE INDEX IF NOT EXISTS idx_mobility_logs_completed_at
     ON $mobilityLogs ($mobilityLogCompletedAt DESC)
+  ''';
+
+  // --- Tabla: mesocycles (periodización y semanas de descarga - v1.4) ---
+  static const String mesocycles = 'mesocycles';
+  static const String mesocycleId = 'id';
+  static const String mesocycleName = 'name';
+  static const String mesocycleTotalWeeks = 'total_weeks';
+  static const String mesocycleCurrentWeek = 'current_week';
+  static const String mesocycleIncludeDeloadWeek = 'include_deload_week';
+  static const String mesocycleStartDate = 'start_date';
+  static const String mesocycleIsActive = 'is_active';
+  static const String mesocycleNotes = 'notes';
+
+  static const String createMesocyclesTable = '''
+    CREATE TABLE IF NOT EXISTS $mesocycles (
+      $mesocycleId INTEGER PRIMARY KEY AUTOINCREMENT,
+      $mesocycleName TEXT NOT NULL,
+      $mesocycleTotalWeeks INTEGER NOT NULL DEFAULT 5,
+      $mesocycleCurrentWeek INTEGER NOT NULL DEFAULT 1,
+      $mesocycleIncludeDeloadWeek INTEGER NOT NULL DEFAULT 1,
+      $mesocycleStartDate TEXT NOT NULL,
+      $mesocycleIsActive INTEGER NOT NULL DEFAULT 1,
+      $mesocycleNotes TEXT
+    )
   ''';
 }
 

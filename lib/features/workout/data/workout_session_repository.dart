@@ -77,4 +77,50 @@ class WorkoutSessionRepository {
     }
     return result;
   }
+
+  /// Devuelve las últimas [limit] sesiones completadas de un ejercicio (más reciente primero).
+  Future<List<List<WorkoutSet>>> getRecentCompletedSessionsForExercise(
+    String exerciseId, {
+    int limit = 3,
+  }) async {
+    if (_inMemorySessions != null) {
+      final result = <List<WorkoutSet>>[];
+      for (final session in _inMemorySessions) {
+        final matched = session.sets
+            .where((s) => s.exerciseId == exerciseId && s.isCompleted)
+            .toList()
+          ..sort((a, b) => a.setNumber.compareTo(b.setNumber));
+        if (matched.isNotEmpty) {
+          result.add(List<WorkoutSet>.unmodifiable(matched));
+          if (result.length >= limit) {
+            break;
+          }
+        }
+      }
+      return List<List<WorkoutSet>>.unmodifiable(result);
+    }
+    try {
+      return await _database.getRecentCompletedSessionsForExercise(
+        exerciseId,
+        limit: limit,
+      );
+    } catch (_) {
+      return const <List<WorkoutSet>>[];
+    }
+  }
+
+  Future<Map<String, List<List<WorkoutSet>>>>
+      getRecentCompletedSessionsForExercises(
+    Iterable<String> exerciseIds, {
+    int limit = 3,
+  }) async {
+    final result = <String, List<List<WorkoutSet>>>{};
+    for (final id in exerciseIds.toSet()) {
+      result[id] = await getRecentCompletedSessionsForExercise(
+        id,
+        limit: limit,
+      );
+    }
+    return result;
+  }
 }
