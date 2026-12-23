@@ -6,9 +6,11 @@ import '../../../core/database/database_tables.dart';
 import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
 import '../../../core/ecosystem/health_connect_readiness_service.dart';
+import '../../../core/ecosystem/macrolab_profile_sync_service.dart';
 import '../../../core/ecosystem/wear_os_sync_service.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/l10n/locale_controller.dart';
+import '../../../core/profile/body_composition_ui_helper.dart';
 import '../../../core/profile/user_body_profile.dart';
 import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
@@ -44,8 +46,10 @@ class SettingsPage extends StatefulWidget {
     this.ecosystemService,
     this.healthConnectService,
     this.wearOsSyncService,
+    this.profileSyncService,
     this.userProfileRepository,
     this.mesocycleRepository,
+    this.onProfileUpdated,
   }) : localeController = localeController ?? LocaleController();
 
   final ThemeController themeController;
@@ -58,8 +62,10 @@ class SettingsPage extends StatefulWidget {
   final EcosystemSyncService? ecosystemService;
   final HealthConnectReadinessService? healthConnectService;
   final WearOsSyncService? wearOsSyncService;
+  final MacroLabProfileSyncService? profileSyncService;
   final UserProfileRepository? userProfileRepository;
   final MesocycleRepository? mesocycleRepository;
+  final VoidCallback? onProfileUpdated;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -72,6 +78,7 @@ class _SettingsPageState extends State<SettingsPage> {
   late final EcosystemSyncService _ecosystemService;
   late final HealthConnectReadinessService _healthConnectService;
   late final WearOsSyncService _wearOsSyncService;
+  late final MacroLabProfileSyncService _profileSyncService;
   late final UserProfileRepository _userProfileRepository;
   late final MesocycleRepository _mesocycleRepository;
   final TextEditingController _apiKeyController = TextEditingController();
@@ -109,6 +116,8 @@ class _SettingsPageState extends State<SettingsPage> {
     _healthConnectService =
         widget.healthConnectService ?? HealthConnectReadinessService();
     _wearOsSyncService = widget.wearOsSyncService ?? WearOsSyncService();
+    _profileSyncService =
+        widget.profileSyncService ?? MacroLabProfileSyncService();
     _userProfileRepository =
         widget.userProfileRepository ?? UserProfileRepository();
     _mesocycleRepository = widget.mesocycleRepository ?? MesocycleRepository();
@@ -208,9 +217,39 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _toggleJointSafeMode(bool enabled) async {
-    final updated = _bodyProfile.copyWith(preferJointSafeExercises: enabled);
+    final updated = _bodyProfile.copyWith(
+      preferJointSafeExercises: enabled,
+      profileUpdatedAt: DateTime.now(),
+    );
     setState(() => _bodyProfile = updated);
     await _userProfileRepository.saveProfile(updated);
+    widget.onProfileUpdated?.call();
+  }
+
+  Future<void> _importProfileFromMacroLab() async {
+    final l10n = context.l10n;
+    final merged = await BodyCompositionUiHelper.showMacroLabImportDialog(
+      context,
+      currentProfile: _bodyProfile,
+      syncService: _profileSyncService,
+    );
+    if (merged == null || !mounted) {
+      return;
+    }
+    setState(() => _bodyProfile = merged);
+    await _userProfileRepository.saveProfile(merged);
+    widget.onProfileUpdated?.call();
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.macrolabImportSuccessMsg),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   Future<void> _editBodyProfileDialog() async {
@@ -225,76 +264,204 @@ class _SettingsPageState extends State<SettingsPage> {
           ? _bodyProfile.heightCm!.toStringAsFixed(0)
           : '',
     );
+    final bodyFatController = TextEditingController(
+      text: _bodyProfile.bodyFatPercent != null
+          ? _bodyProfile.bodyFatPercent!.toStringAsFixed(1)
+          : '',
+    );
+    var selectedGoal = _bodyProfile.trainingGoal;
+    var selectedMuscle = _bodyProfile.muscleLevel;
+    var selectedSelfComp = _bodyProfile.selfAssessedBodyComp;
 
     final saved = await showDialog<UserBodyProfile>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(l10n.settingsBodyProfileSection),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextField(
-                controller: weightController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: l10n.settingsBodyWeightLabel,
-                  hintText: '75.0',
-                  border: const OutlineInputBorder(),
-                  isDense: true,
+        return StatefulBuilder(
+          builder: (innerContext, setDialogState) {
+            final theme = Theme.of(innerContext);
+            return AlertDialog(
+              title: Text(l10n.settingsBodyProfileSection),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    TextField(
+                      controller: weightController,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: l10n.settingsBodyWeightLabel,
+                        hintText: '75.0',
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: heightController,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: l10n.settingsHeightLabel,
+                        hintText: '175',
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: bodyFatController,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: l10n.bodyFatLabel,
+                        hintText: '18.5',
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      l10n.bodyCompSelfLabel,
+                      style: theme.textTheme.labelMedium,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: SelfAssessedBodyComp.values
+                          .map(
+                            (comp) => ChoiceChip(
+                              label: Text(
+                                BodyCompositionUiHelper.selfCompLabel(
+                                  comp,
+                                  l10n,
+                                ),
+                              ),
+                              selected: selectedSelfComp == comp,
+                              onSelected: (selected) {
+                                setDialogState(() {
+                                  selectedSelfComp = selected ? comp : null;
+                                });
+                              },
+                            ),
+                          )
+                          .toList(growable: false),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      l10n.trainingGoalLabel,
+                      style: theme.textTheme.labelMedium,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: TrainingGoal.values
+                          .map(
+                            (goal) => ChoiceChip(
+                              label: Text(
+                                BodyCompositionUiHelper.goalLabel(goal, l10n),
+                              ),
+                              selected: selectedGoal == goal,
+                              onSelected: (selected) {
+                                setDialogState(() {
+                                  selectedGoal = selected ? goal : null;
+                                });
+                              },
+                            ),
+                          )
+                          .toList(growable: false),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      l10n.muscleLevelLabel,
+                      style: theme.textTheme.labelMedium,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: MuscleLevel.values
+                          .map(
+                            (level) => ChoiceChip(
+                              label: Text(
+                                BodyCompositionUiHelper.muscleLevelLabel(
+                                  level,
+                                  l10n,
+                                ),
+                              ),
+                              selected: selectedMuscle == level,
+                              onSelected: (selected) {
+                                setDialogState(() {
+                                  selectedMuscle = selected ? level : null;
+                                });
+                              },
+                            ),
+                          )
+                          .toList(growable: false),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: heightController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: l10n.settingsHeightLabel,
-                  hintText: '175',
-                  border: const OutlineInputBorder(),
-                  isDense: true,
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text(l10n.commonCancel),
                 ),
-              ),
-            ],
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              onPressed: () {
-                final parsedWeight = double.tryParse(
-                  weightController.text.trim().replaceAll(',', '.'),
-                );
-                final parsedHeight = double.tryParse(
-                  heightController.text.trim().replaceAll(',', '.'),
-                );
-                final next = _bodyProfile.copyWith(
-                  bodyWeightKg: parsedWeight,
-                  clearBodyWeight: parsedWeight == null || parsedWeight <= 0,
-                  heightCm: parsedHeight,
-                  clearHeight: parsedHeight == null || parsedHeight <= 0,
-                );
-                Navigator.of(dialogContext).pop(next);
-              },
-              child: Text(l10n.settingsSaveProfileBtn),
-            ),
-          ],
+                FilledButton(
+                  onPressed: () {
+                    final parsedWeight = double.tryParse(
+                      weightController.text.trim().replaceAll(',', '.'),
+                    );
+                    final parsedHeight = double.tryParse(
+                      heightController.text.trim().replaceAll(',', '.'),
+                    );
+                    final parsedBodyFat = double.tryParse(
+                      bodyFatController.text.trim().replaceAll(',', '.'),
+                    );
+                    final validBodyFat =
+                        parsedBodyFat != null &&
+                        parsedBodyFat >= 3 &&
+                        parsedBodyFat <= 65;
+                    final next = _bodyProfile.copyWith(
+                      bodyWeightKg: parsedWeight,
+                      clearBodyWeight:
+                          parsedWeight == null || parsedWeight <= 0,
+                      heightCm: parsedHeight,
+                      clearHeight: parsedHeight == null || parsedHeight <= 0,
+                      bodyFatPercent: validBodyFat ? parsedBodyFat : null,
+                      clearBodyFatPercent: !validBodyFat,
+                      trainingGoal: selectedGoal,
+                      clearTrainingGoal: selectedGoal == null,
+                      muscleLevel: selectedMuscle,
+                      clearMuscleLevel: selectedMuscle == null,
+                      selfAssessedBodyComp: selectedSelfComp,
+                      clearSelfAssessedBodyComp: selectedSelfComp == null,
+                      profileUpdatedAt: DateTime.now(),
+                    );
+                    Navigator.of(dialogContext).pop(next);
+                  },
+                  child: Text(l10n.settingsSaveProfileBtn),
+                ),
+              ],
+            );
+          },
         );
       },
     );
 
     weightController.dispose();
     heightController.dispose();
+    bodyFatController.dispose();
 
     if (saved == null || !mounted) {
       return;
     }
     setState(() => _bodyProfile = saved);
     await _userProfileRepository.saveProfile(saved);
+    widget.onProfileUpdated?.call();
     if (!mounted) {
       return;
     }
@@ -823,15 +990,59 @@ class _SettingsPageState extends State<SettingsPage> {
                                   : l10n.settingsBodyWeightLabel,
                               style: theme.textTheme.titleSmall,
                             ),
-                            if (_bodyProfile.bmi != null) ...<Widget>[
-                              const SizedBox(height: 4),
-                              StatusPill(
-                                label: l10n.settingsBmiLabel(
-                                  _bodyProfile.bmi!.toStringAsFixed(1),
-                                ),
-                                color: _bodyProfile.isHighBmi
-                                    ? colors.readinessYellow
-                                    : colors.readinessGreen,
+                            if (_bodyProfile.bmi != null ||
+                                _bodyProfile.bodyFatPercent != null ||
+                                _bodyProfile.trainingGoal != null ||
+                                _bodyProfile.muscleLevel != null ||
+                                _bodyProfile.selfAssessedBodyComp != null) ...<Widget>[
+                              const SizedBox(height: 6),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: <Widget>[
+                                  if (_bodyProfile.bmi != null)
+                                    StatusPill(
+                                      label: l10n.settingsBmiLabel(
+                                        _bodyProfile.bmi!.toStringAsFixed(1),
+                                      ),
+                                      color: _bodyProfile.shouldProtectJoints
+                                          ? colors.readinessYellow
+                                          : colors.readinessGreen,
+                                    ),
+                                  if (_bodyProfile.bodyFatPercent != null)
+                                    StatusPill(
+                                      label:
+                                          '${_bodyProfile.bodyFatPercent!.toStringAsFixed(1)}% BF',
+                                      color: colorScheme.primary,
+                                    ),
+                                  if (_bodyProfile.trainingGoal != null)
+                                    StatusPill(
+                                      label: BodyCompositionUiHelper.goalLabel(
+                                        _bodyProfile.trainingGoal!,
+                                        l10n,
+                                      ),
+                                      color: colorScheme.secondary,
+                                    ),
+                                  if (_bodyProfile.muscleLevel != null)
+                                    StatusPill(
+                                      label: BodyCompositionUiHelper
+                                          .muscleLevelLabel(
+                                        _bodyProfile.muscleLevel!,
+                                        l10n,
+                                      ),
+                                      color: colorScheme.secondary,
+                                    ),
+                                  if (_bodyProfile.bodyFatPercent == null &&
+                                      _bodyProfile.selfAssessedBodyComp != null)
+                                    StatusPill(
+                                      label: BodyCompositionUiHelper
+                                          .selfCompLabel(
+                                        _bodyProfile.selfAssessedBodyComp!,
+                                        l10n,
+                                      ),
+                                      color: colorScheme.primary,
+                                    ),
+                                ],
                               ),
                             ],
                           ],
@@ -846,6 +1057,32 @@ class _SettingsPageState extends State<SettingsPage> {
                         child: Text(l10n.commonEdit),
                       ),
                     ],
+                  ),
+                  if (_bodyProfile.hasCompositionData) ...<Widget>[
+                    const SizedBox(height: 12),
+                    BodyCompositionBanner(profile: _bodyProfile),
+                  ],
+                  if (_bodyProfile.macrolabSyncedAt != null) ...<Widget>[
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.macrolabLastSyncLabel(
+                        BodyCompositionUiHelper.formatSyncTimestamp(
+                          _bodyProfile.macrolabSyncedAt!,
+                        ),
+                      ),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _importProfileFromMacroLab,
+                      icon: const Icon(Icons.sync_alt_rounded, size: 18),
+                      label: Text(l10n.macrolabImportProfileBtn),
+                    ),
                   ),
                   const Divider(height: 20),
                   Row(
@@ -867,11 +1104,16 @@ class _SettingsPageState extends State<SettingsPage> {
                               style: theme.textTheme.titleSmall,
                             ),
                             Text(
-                              _bodyProfile.isHighBmi
-                                  ? l10n.settingsJointSafeAutoNote
-                                  : l10n.settingsJointSafeSubtitle,
+                              _bodyProfile.compositionAssessment
+                                      .isHighBmiMuscularOverride
+                                  ? l10n.profileHighBmiMuscularNote
+                                  : _bodyProfile.shouldProtectJoints &&
+                                          !_bodyProfile.preferJointSafeExercises
+                                      ? l10n.settingsJointSafeAutoNote
+                                      : l10n.settingsJointSafeSubtitle,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: _bodyProfile.isHighBmi
+                                color: _bodyProfile.shouldProtectJoints &&
+                                        !_bodyProfile.preferJointSafeExercises
                                     ? colors.readinessYellow
                                     : colorScheme.onSurfaceVariant,
                               ),
@@ -1079,6 +1321,28 @@ class _SettingsPageState extends State<SettingsPage> {
                       label: Text(l10n.settingsMacrolabExportBtn),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _importProfileFromMacroLab,
+                      icon: const Icon(Icons.sync_alt_rounded, size: 18),
+                      label: Text(l10n.macrolabImportProfileBtn),
+                    ),
+                  ),
+                  if (_bodyProfile.macrolabSyncedAt != null) ...<Widget>[
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.macrolabLastSyncLabel(
+                        BodyCompositionUiHelper.formatSyncTimestamp(
+                          _bodyProfile.macrolabSyncedAt!,
+                        ),
+                      ),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                   const Divider(height: 24),
                   Row(
                     children: <Widget>[

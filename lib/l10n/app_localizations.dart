@@ -3729,6 +3729,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gemini model updated: {model}'**
   String settingsGeminiModelSavedMsg(String model);
+
+  /// No description provided for @trainingGoalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Training goal'**
+  String get trainingGoalLabel;
+
+  /// No description provided for @trainingGoalFatLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat loss'**
+  String get trainingGoalFatLoss;
+
+  /// No description provided for @trainingGoalRecomposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Recomposition'**
+  String get trainingGoalRecomposition;
+
+  /// No description provided for @trainingGoalMuscleGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle gain'**
+  String get trainingGoalMuscleGain;
+
+  /// No description provided for @trainingGoalMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get trainingGoalMaintenance;
+
+  /// No description provided for @muscleLevelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle base / experience'**
+  String get muscleLevelLabel;
+
+  /// No description provided for @muscleLevelBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get muscleLevelBeginner;
+
+  /// No description provided for @muscleLevelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get muscleLevelIntermediate;
+
+  /// No description provided for @muscleLevelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get muscleLevelAdvanced;
+
+  /// No description provided for @bodyFatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat % (optional)'**
+  String get bodyFatLabel;
+
+  /// No description provided for @bodyCompSelfLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Body composition (if % unknown)'**
+  String get bodyCompSelfLabel;
+
+  /// No description provided for @bodyCompLeanAthletic.
+  ///
+  /// In en, this message translates to:
+  /// **'Lean / Athletic'**
+  String get bodyCompLeanAthletic;
+
+  /// No description provided for @bodyCompAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get bodyCompAverage;
+
+  /// No description provided for @bodyCompHighFat.
+  ///
+  /// In en, this message translates to:
+  /// **'High body fat / Overweight'**
+  String get bodyCompHighFat;
+
+  /// No description provided for @macrolabImportProfileBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Import profile from MacroLab'**
+  String get macrolabImportProfileBtn;
+
+  /// No description provided for @macrolabImportDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import MacroLab profile'**
+  String get macrolabImportDialogTitle;
+
+  /// No description provided for @macrolabImportDialogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the MacroLab JSON or a formlab://profile?... link to sync weight, height, body fat, goal and muscle base.'**
+  String get macrolabImportDialogDesc;
+
+  /// No description provided for @macrolabImportApplyBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Import & apply'**
+  String get macrolabImportApplyBtn;
+
+  /// No description provided for @macrolabImportInvalidMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not parse MacroLab JSON or formlab://profile link. Check the format and try again.'**
+  String get macrolabImportInvalidMsg;
+
+  /// No description provided for @macrolabImportSuccessMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile synced from MacroLab and exercise recommendations updated.'**
+  String get macrolabImportSuccessMsg;
+
+  /// No description provided for @macrolabImportNewerLocalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local profile is newer'**
+  String get macrolabImportNewerLocalTitle;
+
+  /// No description provided for @macrolabImportNewerLocalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your local FormLab profile was updated more recently than this MacroLab payload. Do you want to overwrite it anyway?'**
+  String get macrolabImportNewerLocalDesc;
+
+  /// No description provided for @macrolabImportOverwriteBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite anyway'**
+  String get macrolabImportOverwriteBtn;
+
+  /// No description provided for @macrolabImportKeepLocalBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep local'**
+  String get macrolabImportKeepLocalBtn;
+
+  /// No description provided for @macrolabLastSyncLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last MacroLab sync: {timestamp}'**
+  String macrolabLastSyncLabel(String timestamp);
+
+  /// No description provided for @macrolabDeepLinkIncomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync profile from MacroLab?'**
+  String get macrolabDeepLinkIncomingTitle;
+
+  /// No description provided for @profileStrategyLowImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-impact joint protection'**
+  String get profileStrategyLowImpact;
+
+  /// No description provided for @profileStrategyRecomp.
+  ///
+  /// In en, this message translates to:
+  /// **'Controlled compounds · 60–90s rest'**
+  String get profileStrategyRecomp;
+
+  /// No description provided for @profileStrategyHypertrophy.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy compounds & progressive overload'**
+  String get profileStrategyHypertrophy;
+
+  /// No description provided for @profileStrategyStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced standard plan'**
+  String get profileStrategyStandard;
+
+  /// No description provided for @profileAdaptedFromMacroLabBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapted to your MacroLab profile: {goal} · {strategy}'**
+  String profileAdaptedFromMacroLabBanner(String goal, String strategy);
+
+  /// No description provided for @profileAdaptedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapted to your profile: {goal} · {strategy}'**
+  String profileAdaptedBanner(String goal, String strategy);
+
+  /// No description provided for @profileHighBmiMuscularNote.
+  ///
+  /// In en, this message translates to:
+  /// **'High BMI with lean/muscular composition detected: heavy compounds stay enabled (no forced low-impact penalty).'**
+  String get profileHighBmiMuscularNote;
+
+  /// No description provided for @profileLowImpactCardioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested low-impact cardio: elliptical, walking, bike or pool.'**
+  String get profileLowImpactCardioHint;
+
+  /// No description provided for @catalogProfileLowImpactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile recommends low-impact exercises'**
+  String get catalogProfileLowImpactHint;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import '../../../core/profile/body_composition_classifier.dart';
 import 'exercise.dart';
 
 /// Motivos soportados para buscar reemplazos dinámicos 100% offline.
@@ -77,8 +78,18 @@ class ExerciseAdaptationService {
     required SwapReason reason,
     Set<String> excludeExerciseIds = const <String>{},
     bool jointSafeMode = false,
+    ExerciseRecommendationStrategy? recommendationStrategy,
     int limit = 6,
   }) {
+    final effectiveJointSafe =
+        jointSafeMode ||
+        recommendationStrategy ==
+            ExerciseRecommendationStrategy.lowImpactJointSafe;
+    final effectiveStrategy =
+        recommendationStrategy ??
+        (effectiveJointSafe
+            ? ExerciseRecommendationStrategy.lowImpactJointSafe
+            : ExerciseRecommendationStrategy.standard);
     final excluded = <String>{...excludeExerciseIds, current.id};
     final candidates = catalog
         .where((e) => !excluded.contains(e.id))
@@ -96,7 +107,8 @@ class ExerciseAdaptationService {
             current: current,
             candidate: candidate,
             reason: reason,
-            jointSafeMode: jointSafeMode,
+            jointSafeMode: effectiveJointSafe,
+            strategy: effectiveStrategy,
           ),
         )
         .toList()
@@ -112,8 +124,17 @@ class ExerciseAdaptationService {
   }
 
   /// Indica si conviene advertir al usuario en modo de protección articular.
-  bool shouldWarnJointImpact(Exercise exercise, {required bool jointSafeMode}) {
-    return jointSafeMode && exercise.hasHighKneeLoad;
+  bool shouldWarnJointImpact(
+    Exercise exercise, {
+    required bool jointSafeMode,
+    ExerciseRecommendationStrategy? recommendationStrategy,
+  }) {
+    final effectiveJointSafe =
+        jointSafeMode ||
+        recommendationStrategy ==
+            ExerciseRecommendationStrategy.lowImpactJointSafe;
+    return effectiveJointSafe &&
+        (exercise.hasHighKneeLoad || exercise.impactLevel == ImpactLevel.high);
   }
 
   /// Analiza los ejercicios trabajados y sugiere 1 o 2 complementarios ausentes
@@ -328,6 +349,7 @@ class ExerciseAdaptationService {
     required Exercise candidate,
     required SwapReason reason,
     required bool jointSafeMode,
+    required ExerciseRecommendationStrategy strategy,
   }) {
     var score = 0;
     final sameMuscle = candidate.primaryMuscle == current.primaryMuscle;
@@ -371,8 +393,32 @@ class ExerciseAdaptationService {
       if (candidate.jointFriendlyTags.contains(JointFriendlyTags.kneeFriendly)) {
         score += 15;
       }
+      if (candidate.equipment == EquipmentType.machine ||
+          candidate.equipment == EquipmentType.cable) {
+        score += 10;
+      }
       if (candidate.environment == ExerciseEnvironment.pool) {
         score += 10;
+      }
+    } else if (strategy ==
+        ExerciseRecommendationStrategy.hypertrophyHeavyCompounds) {
+      if (candidate.equipment == EquipmentType.barbell ||
+          candidate.equipment == EquipmentType.dumbbells) {
+        score += 12;
+      }
+      if (candidate.fatigueLevel == FatigueLevel.medium ||
+          candidate.fatigueLevel == FatigueLevel.high) {
+        score += 8;
+      }
+    } else if (strategy ==
+        ExerciseRecommendationStrategy.recompositionControlled) {
+      if (candidate.fatigueLevel != FatigueLevel.high) {
+        score += 8;
+      }
+      if (candidate.equipment == EquipmentType.cable ||
+          candidate.equipment == EquipmentType.machine ||
+          candidate.equipment == EquipmentType.dumbbells) {
+        score += 6;
       }
     }
 

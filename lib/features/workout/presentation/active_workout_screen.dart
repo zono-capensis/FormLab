@@ -366,6 +366,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       excludeExerciseIds: excluded,
       canUpdateRoutine: canUpdateRoutine,
       jointSafeMode: _userProfile.shouldProtectJoints,
+      recommendationStrategy: _userProfile.compositionAssessment.strategy,
       coachService: _coachService,
     );
     if (result == null || !mounted) {

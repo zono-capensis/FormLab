@@ -2092,4 +2092,123 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsGeminiModelSavedMsg(String model) {
     return 'Gemini model updated: $model';
   }
+
+  @override
+  String get trainingGoalLabel => 'Training goal';
+
+  @override
+  String get trainingGoalFatLoss => 'Fat loss';
+
+  @override
+  String get trainingGoalRecomposition => 'Recomposition';
+
+  @override
+  String get trainingGoalMuscleGain => 'Muscle gain';
+
+  @override
+  String get trainingGoalMaintenance => 'Maintenance';
+
+  @override
+  String get muscleLevelLabel => 'Muscle base / experience';
+
+  @override
+  String get muscleLevelBeginner => 'Beginner';
+
+  @override
+  String get muscleLevelIntermediate => 'Intermediate';
+
+  @override
+  String get muscleLevelAdvanced => 'Advanced';
+
+  @override
+  String get bodyFatLabel => 'Body fat % (optional)';
+
+  @override
+  String get bodyCompSelfLabel => 'Body composition (if % unknown)';
+
+  @override
+  String get bodyCompLeanAthletic => 'Lean / Athletic';
+
+  @override
+  String get bodyCompAverage => 'Average';
+
+  @override
+  String get bodyCompHighFat => 'High body fat / Overweight';
+
+  @override
+  String get macrolabImportProfileBtn => 'Import profile from MacroLab';
+
+  @override
+  String get macrolabImportDialogTitle => 'Import MacroLab profile';
+
+  @override
+  String get macrolabImportDialogDesc =>
+      'Paste the MacroLab JSON or a formlab://profile?... link to sync weight, height, body fat, goal and muscle base.';
+
+  @override
+  String get macrolabImportApplyBtn => 'Import & apply';
+
+  @override
+  String get macrolabImportInvalidMsg =>
+      'Could not parse MacroLab JSON or formlab://profile link. Check the format and try again.';
+
+  @override
+  String get macrolabImportSuccessMsg =>
+      'Profile synced from MacroLab and exercise recommendations updated.';
+
+  @override
+  String get macrolabImportNewerLocalTitle => 'Local profile is newer';
+
+  @override
+  String get macrolabImportNewerLocalDesc =>
+      'Your local FormLab profile was updated more recently than this MacroLab payload. Do you want to overwrite it anyway?';
+
+  @override
+  String get macrolabImportOverwriteBtn => 'Overwrite anyway';
+
+  @override
+  String get macrolabImportKeepLocalBtn => 'Keep local';
+
+  @override
+  String macrolabLastSyncLabel(String timestamp) {
+    return 'Last MacroLab sync: $timestamp';
+  }
+
+  @override
+  String get macrolabDeepLinkIncomingTitle => 'Sync profile from MacroLab?';
+
+  @override
+  String get profileStrategyLowImpact => 'Low-impact joint protection';
+
+  @override
+  String get profileStrategyRecomp => 'Controlled compounds · 60–90s rest';
+
+  @override
+  String get profileStrategyHypertrophy =>
+      'Heavy compounds & progressive overload';
+
+  @override
+  String get profileStrategyStandard => 'Balanced standard plan';
+
+  @override
+  String profileAdaptedFromMacroLabBanner(String goal, String strategy) {
+    return 'Adapted to your MacroLab profile: $goal · $strategy';
+  }
+
+  @override
+  String profileAdaptedBanner(String goal, String strategy) {
+    return 'Adapted to your profile: $goal · $strategy';
+  }
+
+  @override
+  String get profileHighBmiMuscularNote =>
+      'High BMI with lean/muscular composition detected: heavy compounds stay enabled (no forced low-impact penalty).';
+
+  @override
+  String get profileLowImpactCardioHint =>
+      'Suggested low-impact cardio: elliptical, walking, bike or pool.';
+
+  @override
+  String get catalogProfileLowImpactHint =>
+      'Profile recommends low-impact exercises';
 }

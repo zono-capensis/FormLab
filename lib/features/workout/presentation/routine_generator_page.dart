@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/profile/body_composition_ui_helper.dart';
 import '../../../core/profile/user_body_profile.dart';
 import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
@@ -79,6 +80,9 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
       _catalog = exercises;
       _userProfile = profile;
       _jointSafeMode = profile.shouldProtectJoints;
+      if (profile.trainingGoal != null) {
+        _goal = profile.trainingGoal!.toRoutineGoal();
+      }
     });
   }
 
@@ -132,6 +136,9 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
         equipmentOptions: Set<GeneratorEquipmentOption>.from(_equipment),
         environment: _environment,
         jointSafeMode: _jointSafeMode,
+        recommendationStrategy: _userProfile.hasCompositionData
+            ? _userProfile.compositionAssessment.strategy
+            : null,
         variationSeed: seed,
       ),
     );
@@ -200,6 +207,10 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
           color: colorScheme.primary,
           icon: Icons.auto_awesome_outlined,
         ),
+        if (_userProfile.hasCompositionData) ...<Widget>[
+          const SizedBox(height: 12),
+          BodyCompositionBanner(profile: _userProfile),
+        ],
         const SizedBox(height: 14),
         SectionCard(
           child: Column(

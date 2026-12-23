@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/profile/body_composition_ui_helper.dart';
+import '../../../core/profile/user_body_profile.dart';
+import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../domain/exercise.dart';
@@ -12,6 +15,7 @@ class ExerciseCatalogPage extends StatefulWidget {
   const ExerciseCatalogPage({
     super.key,
     this.repository,
+    this.userProfileRepository,
     this.initialMuscle,
     this.initialEquipment,
     this.initialEnvironment,
@@ -19,6 +23,7 @@ class ExerciseCatalogPage extends StatefulWidget {
   });
 
   final ExerciseRepository? repository;
+  final UserProfileRepository? userProfileRepository;
   final MuscleGroup? initialMuscle;
   final EquipmentType? initialEquipment;
   final ExerciseEnvironment? initialEnvironment;
@@ -30,12 +35,14 @@ class ExerciseCatalogPage extends StatefulWidget {
 
 class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
   late final ExerciseRepository _repository;
+  late final UserProfileRepository _userProfileRepository;
   final TextEditingController _searchController = TextEditingController();
 
   MuscleGroup? _selectedMuscle;
   EquipmentType? _selectedEquipment;
   ExerciseEnvironment? _selectedEnvironment;
   bool _lowImpactOnly = false;
+  UserBodyProfile _userProfile = const UserBodyProfile();
   List<Exercise> _exercises = const <Exercise>[];
   bool _isLoading = true;
 
@@ -43,11 +50,27 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
   void initState() {
     super.initState();
     _repository = widget.repository ?? ExerciseRepository();
+    _userProfileRepository =
+        widget.userProfileRepository ?? UserProfileRepository();
     _selectedMuscle = widget.initialMuscle;
     _selectedEquipment = widget.initialEquipment;
     _selectedEnvironment = widget.initialEnvironment;
     _lowImpactOnly = widget.initialLowImpactOnly;
-    _loadExercises();
+    _loadProfileAndExercises();
+  }
+
+  Future<void> _loadProfileAndExercises() async {
+    final profile = await _userProfileRepository.getProfile();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _userProfile = profile;
+      if (!widget.initialLowImpactOnly && profile.shouldProtectJoints) {
+        _lowImpactOnly = true;
+      }
+    });
+    await _loadExercises();
   }
 
   @override
@@ -244,6 +267,14 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
               ),
             ],
           ),
+          if (_userProfile.hasCompositionData)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+              child: BodyCompositionBanner(
+                profile: _userProfile,
+                showDetails: false,
+              ),
+            ),
           if (_hasActiveFilters)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),

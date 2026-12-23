@@ -2101,4 +2101,125 @@ class AppLocalizationsEs extends AppLocalizations {
   String settingsGeminiModelSavedMsg(String model) {
     return 'Modelo de Gemini actualizado: $model';
   }
+
+  @override
+  String get trainingGoalLabel => 'Objetivo físico';
+
+  @override
+  String get trainingGoalFatLoss => 'Pérdida de grasa';
+
+  @override
+  String get trainingGoalRecomposition => 'Recomposición';
+
+  @override
+  String get trainingGoalMuscleGain => 'Ganancia muscular';
+
+  @override
+  String get trainingGoalMaintenance => 'Mantenimiento';
+
+  @override
+  String get muscleLevelLabel => 'Base muscular / nivel';
+
+  @override
+  String get muscleLevelBeginner => 'Principiante';
+
+  @override
+  String get muscleLevelIntermediate => 'Intermedio';
+
+  @override
+  String get muscleLevelAdvanced => 'Avanzado';
+
+  @override
+  String get bodyFatLabel => '% de grasa corporal (opcional)';
+
+  @override
+  String get bodyCompSelfLabel => 'Composición corporal (si no sabes tu %)';
+
+  @override
+  String get bodyCompLeanAthletic => 'Definido / Atlético';
+
+  @override
+  String get bodyCompAverage => 'Promedio';
+
+  @override
+  String get bodyCompHighFat => 'Alto % de grasa / Sobrepeso';
+
+  @override
+  String get macrolabImportProfileBtn => 'Importar perfil desde MacroLab';
+
+  @override
+  String get macrolabImportDialogTitle => 'Importar perfil de MacroLab';
+
+  @override
+  String get macrolabImportDialogDesc =>
+      'Pega el JSON de MacroLab o un enlace formlab://profile?... para sincronizar peso, altura, % de grasa, objetivo y base muscular.';
+
+  @override
+  String get macrolabImportApplyBtn => 'Importar y aplicar';
+
+  @override
+  String get macrolabImportInvalidMsg =>
+      'No se pudo leer el JSON de MacroLab ni el enlace formlab://profile. Revisa el formato e intenta de nuevo.';
+
+  @override
+  String get macrolabImportSuccessMsg =>
+      'Perfil sincronizado desde MacroLab y recomendaciones actualizadas.';
+
+  @override
+  String get macrolabImportNewerLocalTitle => 'El perfil local es más reciente';
+
+  @override
+  String get macrolabImportNewerLocalDesc =>
+      'Tu perfil local en FormLab se actualizó más recientemente que este registro de MacroLab. ¿Deseas sobrescribirlo de todos modos?';
+
+  @override
+  String get macrolabImportOverwriteBtn => 'Sobrescribir';
+
+  @override
+  String get macrolabImportKeepLocalBtn => 'Conservar local';
+
+  @override
+  String macrolabLastSyncLabel(String timestamp) {
+    return 'Última sincronización MacroLab: $timestamp';
+  }
+
+  @override
+  String get macrolabDeepLinkIncomingTitle =>
+      '¿Sincronizar perfil desde MacroLab?';
+
+  @override
+  String get profileStrategyLowImpact => 'Bajo impacto articular';
+
+  @override
+  String get profileStrategyRecomp =>
+      'Compuestos controlados · descansos 60–90 s';
+
+  @override
+  String get profileStrategyHypertrophy =>
+      'Compuestos pesados y sobrecarga progresiva';
+
+  @override
+  String get profileStrategyStandard => 'Plan estándar equilibrado';
+
+  @override
+  String profileAdaptedFromMacroLabBanner(String goal, String strategy) {
+    return 'Adaptado a tu perfil de MacroLab: $goal · $strategy';
+  }
+
+  @override
+  String profileAdaptedBanner(String goal, String strategy) {
+    return 'Adaptado a tu perfil: $goal · $strategy';
+  }
+
+  @override
+  String get profileHighBmiMuscularNote =>
+      'IMC alto con composición atlética/muscular detectada: compuestos pesados habilitados (sin penalización forzada de bajo impacto).';
+
+  @override
+  String get profileLowImpactCardioHint =>
+      'Cardio sugerido de bajo impacto: elíptica, marcha, bicicleta o piscina.';
+
+  @override
+  String get catalogProfileLowImpactHint =>
+      'Tu perfil recomienda bajo impacto articular';
 }

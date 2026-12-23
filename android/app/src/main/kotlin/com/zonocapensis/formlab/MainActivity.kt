@@ -1,5 +1,56 @@
 package com.zonocapensis.formlab
 
+import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    companion object {
+        private const val DEEP_LINK_CHANNEL = "com.zonocapensis.formlab/deep_links"
+    }
+
+    private var deepLinkChannel: MethodChannel? = null
+    private var initialDeepLink: String? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        initialDeepLink = extractDeepLink(intent)
+
+        deepLinkChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            DEEP_LINK_CHANNEL,
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getInitialLink" -> {
+                        result.success(initialDeepLink)
+                        initialDeepLink = null
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val incoming = extractDeepLink(intent)
+        if (incoming != null) {
+            deepLinkChannel?.invokeMethod("onLink", incoming)
+        }
+    }
+
+    private fun extractDeepLink(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_VIEW) {
+            return null
+        }
+        val uri = intent.data ?: return null
+        return if (uri.scheme.equals("formlab", ignoreCase = true)) {
+            uri.toString()
+        } else {
+            null
+        }
+    }
+}

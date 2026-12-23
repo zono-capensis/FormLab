@@ -461,4 +461,10 @@ abstract final class PreferenceKeys {
   static const String bodyWeightKg = 'body_weight_kg';
   static const String heightCm = 'height_cm';
   static const String preferJointSafeExercises = 'prefer_joint_safe_exercises';
+  static const String bodyFatPercent = 'body_fat_percent';
+  static const String trainingGoal = 'training_goal';
+  static const String muscleLevel = 'muscle_level';
+  static const String selfAssessedBodyComp = 'self_assessed_body_comp';
+  static const String macrolabProfileSyncedAt = 'macrolab_profile_synced_at';
+  static const String profileUpdatedAt = 'profile_updated_at';
 }

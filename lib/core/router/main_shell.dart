@@ -5,8 +5,11 @@ import '../../features/progress/presentation/progress_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/today/presentation/today_page.dart';
 import '../../features/workout/presentation/workout_page.dart';
+import '../ecosystem/macrolab_profile_sync_service.dart';
 import '../l10n/l10n_extensions.dart';
 import '../l10n/locale_controller.dart';
+import '../profile/body_composition_ui_helper.dart';
+import '../profile/user_profile_repository.dart';
 import '../theme/theme_controller.dart';
 
 /// Contenedor principal con AppBar, Drawer, IndexedStack y NavigationBar de 5 pestañas:
@@ -16,11 +19,15 @@ class MainShell extends StatefulWidget {
     super.key,
     ThemeController? themeController,
     LocaleController? localeController,
+    this.profileSyncService,
+    this.userProfileRepository,
   }) : themeController = themeController ?? ThemeController(),
        localeController = localeController ?? LocaleController();
 
   final ThemeController themeController;
   final LocaleController localeController;
+  final MacroLabProfileSyncService? profileSyncService;
+  final UserProfileRepository? userProfileRepository;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -29,8 +36,75 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   static const int _settingsTabIndex = 4;
 
+  late final MacroLabProfileSyncService _profileSyncService;
+  late final UserProfileRepository _userProfileRepository;
   int _selectedIndex = 0;
   SettingsSection _settingsSection = SettingsSection.all;
+  int _profileSyncGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _profileSyncService =
+        widget.profileSyncService ?? MacroLabProfileSyncService();
+    _userProfileRepository =
+        widget.userProfileRepository ?? UserProfileRepository();
+    _initIncomingDeepLinks();
+  }
+
+  @override
+  void dispose() {
+    _profileSyncService.setDeepLinkHandler(null);
+    super.dispose();
+  }
+
+  Future<void> _initIncomingDeepLinks() async {
+    _profileSyncService.setDeepLinkHandler((uri) {
+      _handleIncomingDeepLink(uri);
+    });
+    final initial = await _profileSyncService.getInitialDeepLink();
+    if (initial != null && mounted) {
+      await _handleIncomingDeepLink(initial);
+    }
+  }
+
+  Future<void> _handleIncomingDeepLink(Uri uri) async {
+    final payload = _profileSyncService.parseDeepLink(uri);
+    if (payload == null || !mounted) {
+      return;
+    }
+    final current = await _userProfileRepository.getProfile();
+    if (!mounted) {
+      return;
+    }
+    final merged = await BodyCompositionUiHelper.confirmAndMergePayload(
+      context,
+      currentProfile: current,
+      payload: payload,
+      syncService: _profileSyncService,
+      alwaysConfirm: true,
+    );
+    if (merged == null || !mounted) {
+      return;
+    }
+    await _userProfileRepository.saveProfile(merged);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _profileSyncGeneration += 1;
+      _settingsSection = SettingsSection.profile;
+      _selectedIndex = _settingsTabIndex;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.macrolabImportSuccessMsg),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
 
   void _openSettingsFromDrawer(SettingsSection section) {
     Navigator.of(context).pop();
@@ -184,7 +258,7 @@ class _MainShellState extends State<MainShell> {
         index: _selectedIndex,
         children: <Widget>[
           const TodayPage(),
-          const WorkoutPage(),
+          WorkoutPage(key: ValueKey<int>(_profileSyncGeneration)),
           const MobilityPage(),
           const ProgressPage(),
           SettingsPage(
@@ -192,6 +266,9 @@ class _MainShellState extends State<MainShell> {
             localeController: widget.localeController,
             initialSection: _settingsSection,
             embedded: true,
+            onProfileUpdated: () {
+              setState(() => _profileSyncGeneration += 1);
+            },
           ),
         ],
       ),

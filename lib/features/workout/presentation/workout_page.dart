@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/profile/body_composition_ui_helper.dart';
+import '../../../core/profile/user_body_profile.dart';
+import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
@@ -32,6 +35,7 @@ class WorkoutPage extends StatefulWidget {
     this.sessionRepository,
     this.cardioRepository,
     this.mesocycleRepository,
+    this.userProfileRepository,
   });
 
   final ExerciseRepository? exerciseRepository;
@@ -39,6 +43,7 @@ class WorkoutPage extends StatefulWidget {
   final WorkoutSessionRepository? sessionRepository;
   final CardioRepository? cardioRepository;
   final MesocycleRepository? mesocycleRepository;
+  final UserProfileRepository? userProfileRepository;
 
   @override
   State<WorkoutPage> createState() => _WorkoutPageState();
@@ -50,12 +55,14 @@ class _WorkoutPageState extends State<WorkoutPage> {
   late final WorkoutSessionRepository _sessionRepository;
   late final CardioRepository _cardioRepository;
   late final MesocycleRepository _mesocycleRepository;
+  late final UserProfileRepository _userProfileRepository;
 
   int _exerciseCount = initialExerciseSeed.length;
   List<Routine> _routines = const <Routine>[];
   List<WorkoutSession> _recentWorkouts = const <WorkoutSession>[];
   List<CardioSession> _recentCardio = const <CardioSession>[];
   Mesocycle? _mesocycle;
+  UserBodyProfile _userProfile = const UserBodyProfile();
   bool _loadingRoutines = true;
 
   @override
@@ -66,6 +73,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
     _sessionRepository = widget.sessionRepository ?? WorkoutSessionRepository();
     _cardioRepository = widget.cardioRepository ?? CardioRepository();
     _mesocycleRepository = widget.mesocycleRepository ?? MesocycleRepository();
+    _userProfileRepository =
+        widget.userProfileRepository ?? UserProfileRepository();
     _loadData();
   }
 
@@ -76,6 +85,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
       _sessionRepository.getRecentSessions(limit: 5),
       _cardioRepository.getRecentCardioSessions(limit: 5),
       _mesocycleRepository.getLatestMesocycle(),
+      _userProfileRepository.getProfile(),
     ]);
     if (!mounted) {
       return;
@@ -86,6 +96,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
       _recentWorkouts = results[2]! as List<WorkoutSession>;
       _recentCardio = results[3]! as List<CardioSession>;
       _mesocycle = results[4] as Mesocycle?;
+      _userProfile = results[5]! as UserBodyProfile;
       _loadingRoutines = false;
     });
   }
@@ -319,6 +330,10 @@ class _WorkoutPageState extends State<WorkoutPage> {
           l10n.workoutHeadline,
           style: theme.textTheme.headlineSmall,
         ),
+        if (_userProfile.hasCompositionData) ...<Widget>[
+          const SizedBox(height: 12),
+          BodyCompositionBanner(profile: _userProfile),
+        ],
         const SizedBox(height: 16),
         Row(
           children: <Widget>[

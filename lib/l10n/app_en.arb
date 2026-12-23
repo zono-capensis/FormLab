@@ -1090,5 +1090,57 @@
     "placeholders": {
       "model": { "type": "String" }
     }
-  }
+  },
+  "trainingGoalLabel": "Training goal",
+  "trainingGoalFatLoss": "Fat loss",
+  "trainingGoalRecomposition": "Recomposition",
+  "trainingGoalMuscleGain": "Muscle gain",
+  "trainingGoalMaintenance": "Maintenance",
+  "muscleLevelLabel": "Muscle base / experience",
+  "muscleLevelBeginner": "Beginner",
+  "muscleLevelIntermediate": "Intermediate",
+  "muscleLevelAdvanced": "Advanced",
+  "bodyFatLabel": "Body fat % (optional)",
+  "bodyCompSelfLabel": "Body composition (if % unknown)",
+  "bodyCompLeanAthletic": "Lean / Athletic",
+  "bodyCompAverage": "Average",
+  "bodyCompHighFat": "High body fat / Overweight",
+  "macrolabImportProfileBtn": "Import profile from MacroLab",
+  "macrolabImportDialogTitle": "Import MacroLab profile",
+  "macrolabImportDialogDesc": "Paste the MacroLab JSON or a formlab://profile?... link to sync weight, height, body fat, goal and muscle base.",
+  "macrolabImportApplyBtn": "Import & apply",
+  "macrolabImportInvalidMsg": "Could not parse MacroLab JSON or formlab://profile link. Check the format and try again.",
+  "macrolabImportSuccessMsg": "Profile synced from MacroLab and exercise recommendations updated.",
+  "macrolabImportNewerLocalTitle": "Local profile is newer",
+  "macrolabImportNewerLocalDesc": "Your local FormLab profile was updated more recently than this MacroLab payload. Do you want to overwrite it anyway?",
+  "macrolabImportOverwriteBtn": "Overwrite anyway",
+  "macrolabImportKeepLocalBtn": "Keep local",
+  "macrolabLastSyncLabel": "Last MacroLab sync: {timestamp}",
+  "@macrolabLastSyncLabel": {
+    "placeholders": {
+      "timestamp": { "type": "String" }
+    }
+  },
+  "macrolabDeepLinkIncomingTitle": "Sync profile from MacroLab?",
+  "profileStrategyLowImpact": "Low-impact joint protection",
+  "profileStrategyRecomp": "Controlled compounds · 60–90s rest",
+  "profileStrategyHypertrophy": "Heavy compounds & progressive overload",
+  "profileStrategyStandard": "Balanced standard plan",
+  "profileAdaptedFromMacroLabBanner": "Adapted to your MacroLab profile: {goal} · {strategy}",
+  "@profileAdaptedFromMacroLabBanner": {
+    "placeholders": {
+      "goal": { "type": "String" },
+      "strategy": { "type": "String" }
+    }
+  },
+  "profileAdaptedBanner": "Adapted to your profile: {goal} · {strategy}",
+  "@profileAdaptedBanner": {
+    "placeholders": {
+      "goal": { "type": "String" },
+      "strategy": { "type": "String" }
+    }
+  },
+  "profileHighBmiMuscularNote": "High BMI with lean/muscular composition detected: heavy compounds stay enabled (no forced low-impact penalty).",
+  "profileLowImpactCardioHint": "Suggested low-impact cardio: elliptical, walking, bike or pool.",
+  "catalogProfileLowImpactHint": "Profile recommends low-impact exercises"
 }

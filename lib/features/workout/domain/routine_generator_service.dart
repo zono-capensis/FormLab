@@ -1,3 +1,4 @@
+import '../../../core/profile/body_composition_classifier.dart';
 import 'exercise.dart';
 import 'routine.dart';
 
@@ -37,6 +38,7 @@ class RoutineGeneratorConfig {
     required this.equipmentOptions,
     this.environment,
     this.jointSafeMode = false,
+    this.recommendationStrategy,
     this.variationSeed = 0,
   });
 
@@ -51,8 +53,16 @@ class RoutineGeneratorConfig {
   /// Prioriza ejercicios de bajo impacto (`ImpactLevel.low`) y evita carga alta en rodillas.
   final bool jointSafeMode;
 
+  /// Estrategia derivada de `BodyCompositionClassifier` (opcional para compatibilidad).
+  final ExerciseRecommendationStrategy? recommendationStrategy;
+
   /// Permite rotar variantes equilibradas dentro del catálogo sin usar red.
   final int variationSeed;
+
+  bool get effectiveJointSafeMode =>
+      jointSafeMode ||
+      recommendationStrategy ==
+          ExerciseRecommendationStrategy.lowImpactJointSafe;
 
   Set<EquipmentType> resolveAllowedEquipment() {
     if (equipmentOptions.isEmpty) {
@@ -96,11 +106,17 @@ class RoutineGeneratorService {
             .where((e) => allowedEquipment.contains(e.equipment))
             .toList(growable: false);
 
-    // En modo protección articular (IMC >= 30 o preferencia de bajo impacto),
-    // prioriza ejercicios de bajo impacto y evita alta presión en rodillas.
+    final effectiveJointSafe = config.effectiveJointSafeMode;
+    final strategy = config.recommendationStrategy ??
+        (effectiveJointSafe
+            ? ExerciseRecommendationStrategy.lowImpactJointSafe
+            : ExerciseRecommendationStrategy.standard);
+
+    // En modo protección articular (alto % grasa/sobrepeso o preferencia manual),
+    // prioriza ejercicios de bajo impacto, máquinas guiadas, poleas y piscina.
     final basePrimary =
         equipmentFiltered.isNotEmpty ? equipmentFiltered : workingCatalog;
-    final jointSafePrimary = config.jointSafeMode
+    final jointSafePrimary = effectiveJointSafe
         ? basePrimary
             .where(
               (e) =>
@@ -116,7 +132,7 @@ class RoutineGeneratorService {
           (e) =>
               (allowedEquipment.contains(e.equipment) ||
                   e.equipment == EquipmentType.bodyweight) &&
-              (!config.jointSafeMode || e.impactLevel != ImpactLevel.high),
+              (!effectiveJointSafe || e.impactLevel != ImpactLevel.high),
         )
         .toList(growable: false);
 
@@ -141,7 +157,8 @@ class RoutineGeneratorService {
           usedToday: usedToday,
           usageCount: usageCount,
           goal: config.goal,
-          jointSafeMode: config.jointSafeMode,
+          jointSafeMode: effectiveJointSafe,
+          strategy: strategy,
           variationSeed: config.variationSeed + dayIdx * 7 + slotIdx,
         );
         if (picked == null) {
@@ -156,6 +173,7 @@ class RoutineGeneratorService {
           goal: config.goal,
           estimatedMinutes: config.estimatedMinutes,
           isPrimarySlot: slotIdx < 2,
+          strategy: strategy,
         );
 
         dayExercises.add(
@@ -187,9 +205,13 @@ class RoutineGeneratorService {
     final equipmentSummary = config.environment == ExerciseEnvironment.pool
         ? 'piscina (bajo impacto)'
         : _equipmentSummary(config.equipmentOptions);
-    final jointNote = config.jointSafeMode
+    final jointNote = effectiveJointSafe
         ? ' Prioriza bajo impacto y cuidado articular.'
-        : '';
+        : strategy == ExerciseRecommendationStrategy.hypertrophyHeavyCompounds
+            ? ' Enfoque en compuestos pesados y sobrecarga progresiva.'
+            : strategy == ExerciseRecommendationStrategy.recompositionControlled
+                ? ' Compuestos controlados con descansos moderados (60–90 s).'
+                : '';
 
     return Routine(
       name: '$splitLabel · ${config.goal.label}',
@@ -287,6 +309,7 @@ class RoutineGeneratorService {
     required Map<String, int> usageCount,
     required RoutineGoal goal,
     required bool jointSafeMode,
+    required ExerciseRecommendationStrategy strategy,
     required int variationSeed,
   }) {
     final pools = <List<Exercise>>[primaryPool, secondaryPool, fullCatalog];
@@ -309,6 +332,7 @@ class RoutineGeneratorService {
           usageCount: usageCount,
           goal: goal,
           jointSafeMode: jointSafeMode,
+          strategy: strategy,
           variationSeed: variationSeed,
         );
       }
@@ -330,6 +354,7 @@ class RoutineGeneratorService {
           usageCount: usageCount,
           goal: goal,
           jointSafeMode: jointSafeMode,
+          strategy: strategy,
           variationSeed: variationSeed,
         );
       }
@@ -348,6 +373,7 @@ class RoutineGeneratorService {
           usageCount: usageCount,
           goal: goal,
           jointSafeMode: jointSafeMode,
+          strategy: strategy,
           variationSeed: variationSeed,
         );
       }
@@ -364,6 +390,7 @@ class RoutineGeneratorService {
           usageCount: usageCount,
           goal: goal,
           jointSafeMode: jointSafeMode,
+          strategy: strategy,
           variationSeed: variationSeed,
         );
       }
@@ -377,6 +404,7 @@ class RoutineGeneratorService {
     required Map<String, int> usageCount,
     required RoutineGoal goal,
     required bool jointSafeMode,
+    required ExerciseRecommendationStrategy strategy,
     required int variationSeed,
   }) {
     final ranked = List<Exercise>.from(candidates)
@@ -396,9 +424,9 @@ class RoutineGeneratorService {
           return usageDiff;
         }
 
-        // Prioriza ejercicios adecuados al objetivo (ej. compuestos pesados en fuerza).
-        final scoreA = _goalAffinityScore(a, goal);
-        final scoreB = _goalAffinityScore(b, goal);
+        // Prioriza ejercicios adecuados al objetivo y estrategia de composición corporal.
+        final scoreA = _goalAffinityScore(a, goal, strategy);
+        final scoreB = _goalAffinityScore(b, goal, strategy);
         if (scoreA != scoreB) {
           return scoreB.compareTo(scoreA);
         }
@@ -429,17 +457,26 @@ class RoutineGeneratorService {
     if (exercise.jointFriendlyTags.contains(JointFriendlyTags.kneeFriendly)) {
       score += 15;
     }
+    if (exercise.equipment == EquipmentType.machine ||
+        exercise.equipment == EquipmentType.cable ||
+        exercise.environment == ExerciseEnvironment.pool) {
+      score += 8;
+    }
     if (exercise.hasHighKneeLoad) {
       score -= 25;
     }
     return score;
   }
 
-  int _goalAffinityScore(Exercise exercise, RoutineGoal goal) {
+  int _goalAffinityScore(
+    Exercise exercise,
+    RoutineGoal goal,
+    ExerciseRecommendationStrategy strategy,
+  ) {
     final isCompound = exercise.movementPattern != MovementPattern.isolation &&
         exercise.movementPattern != MovementPattern.core;
 
-    return switch (goal) {
+    var score = switch (goal) {
       RoutineGoal.strength =>
         (isCompound ? 2 : 0) +
             (exercise.fatigueLevel == FatigueLevel.high ? 2 : 0) +
@@ -457,6 +494,33 @@ class RoutineGeneratorService {
       RoutineGoal.endurance =>
         exercise.fatigueLevel == FatigueLevel.low ? 2 : 1,
     };
+
+    switch (strategy) {
+      case ExerciseRecommendationStrategy.hypertrophyHeavyCompounds:
+        if (isCompound &&
+            (exercise.fatigueLevel == FatigueLevel.high ||
+                exercise.fatigueLevel == FatigueLevel.medium)) {
+          score += 3;
+        }
+        if (exercise.equipment == EquipmentType.barbell ||
+            exercise.equipment == EquipmentType.dumbbells) {
+          score += 2;
+        }
+      case ExerciseRecommendationStrategy.recompositionControlled:
+        if (exercise.fatigueLevel != FatigueLevel.high) {
+          score += 2;
+        }
+        if (exercise.equipment == EquipmentType.cable ||
+            exercise.equipment == EquipmentType.machine ||
+            exercise.equipment == EquipmentType.dumbbells) {
+          score += 1;
+        }
+      case ExerciseRecommendationStrategy.lowImpactJointSafe:
+      case ExerciseRecommendationStrategy.standard:
+        break;
+    }
+
+    return score;
   }
 
   _SetPrescription _prescriptionFor({
@@ -464,6 +528,7 @@ class RoutineGeneratorService {
     required RoutineGoal goal,
     required int estimatedMinutes,
     required bool isPrimarySlot,
+    required ExerciseRecommendationStrategy strategy,
   }) {
     final isCore = exercise.movementPattern == MovementPattern.core;
     final isIsolation = exercise.movementPattern == MovementPattern.isolation;
@@ -494,7 +559,7 @@ class RoutineGeneratorService {
         RoutineGoal.recomposition => _SetPrescription(
             sets: baseSets,
             reps: '12-15',
-            restSeconds: 45,
+            restSeconds: 60,
           ),
         RoutineGoal.endurance => _SetPrescription(
             sets: baseSets,
@@ -502,6 +567,23 @@ class RoutineGeneratorService {
             restSeconds: 30,
           ),
       };
+    }
+
+    if (strategy == ExerciseRecommendationStrategy.recompositionControlled) {
+      return _SetPrescription(
+        sets: baseSets,
+        reps: isIsolation ? '12-15' : '8-12',
+        restSeconds: isIsolation ? 60 : 75,
+      );
+    }
+
+    if (strategy == ExerciseRecommendationStrategy.hypertrophyHeavyCompounds &&
+        goal == RoutineGoal.hypertrophy) {
+      return _SetPrescription(
+        sets: baseSets,
+        reps: isIsolation ? '10-12' : '6-10',
+        restSeconds: isIsolation ? 75 : 120,
+      );
     }
 
     return switch (goal) {

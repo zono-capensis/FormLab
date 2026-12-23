@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ai/gemini_coach_service.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/profile/body_composition_classifier.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/exercise.dart';
@@ -31,6 +32,7 @@ class ExerciseSwapSheet extends StatefulWidget {
     this.excludeExerciseIds = const <String>{},
     this.canUpdateRoutine = false,
     this.jointSafeMode = false,
+    this.recommendationStrategy,
     this.adaptationService = const ExerciseAdaptationService(),
     this.coachService,
   });
@@ -40,6 +42,7 @@ class ExerciseSwapSheet extends StatefulWidget {
   final Set<String> excludeExerciseIds;
   final bool canUpdateRoutine;
   final bool jointSafeMode;
+  final ExerciseRecommendationStrategy? recommendationStrategy;
   final ExerciseAdaptationService adaptationService;
   final GeminiCoachService? coachService;
 
@@ -50,6 +53,7 @@ class ExerciseSwapSheet extends StatefulWidget {
     Set<String> excludeExerciseIds = const <String>{},
     bool canUpdateRoutine = false,
     bool jointSafeMode = false,
+    ExerciseRecommendationStrategy? recommendationStrategy,
     GeminiCoachService? coachService,
   }) {
     return showModalBottomSheet<ExerciseSwapResult>(
@@ -63,6 +67,7 @@ class ExerciseSwapSheet extends StatefulWidget {
         excludeExerciseIds: excludeExerciseIds,
         canUpdateRoutine: canUpdateRoutine,
         jointSafeMode: jointSafeMode,
+        recommendationStrategy: recommendationStrategy,
         coachService: coachService,
       ),
     );
@@ -88,6 +93,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
     if (widget.adaptationService.shouldWarnJointImpact(
       widget.currentExercise,
       jointSafeMode: widget.jointSafeMode,
+      recommendationStrategy: widget.recommendationStrategy,
     )) {
       _selectedReason = SwapReason.kneeFriendly;
     }
@@ -100,6 +106,7 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
         reason: _selectedReason,
         excludeExerciseIds: widget.excludeExerciseIds,
         jointSafeMode: widget.jointSafeMode,
+        recommendationStrategy: widget.recommendationStrategy,
       );
 
   Future<void> _askWhy(Exercise candidate) async {
