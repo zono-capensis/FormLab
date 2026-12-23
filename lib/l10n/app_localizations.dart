@@ -266,7 +266,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsThemeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Saved locally in user_preferences (SQLite).'**
+  /// **'Defaults to System and persists locally on this device.'**
   String get settingsThemeSubtitle;
 
   /// No description provided for @settingsThemeSystem.
@@ -428,13 +428,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHealthConnectOn.
   ///
   /// In en, this message translates to:
-  /// **'Adapter ready (minSdk 26) · sync prepared'**
+  /// **'Enabled · reads Sleep, RHR & HRV (opt-in permissions)'**
   String get settingsHealthConnectOn;
 
   /// No description provided for @settingsHealthConnectOff.
   ///
   /// In en, this message translates to:
-  /// **'Interface ready to sync calorie burn on Android'**
+  /// **'Enable to read Sleep, RHR & HRV from Android Health Connect'**
   String get settingsHealthConnectOff;
 
   /// No description provided for @settingsMacrolabDesc.
@@ -3531,6 +3531,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{env} · Scanned Routine'**
   String scannerDefaultRoutineName(String env);
+
+  /// No description provided for @drawerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adaptive Training · Offline-First'**
+  String get drawerSubtitle;
+
+  /// No description provided for @drawerSettingsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings submenu'**
+  String get drawerSettingsHeader;
+
+  /// No description provided for @settingsCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get settingsCategoryAll;
+
+  /// No description provided for @settingsCategoryAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & Language'**
+  String get settingsCategoryAppearance;
+
+  /// No description provided for @settingsCategoryProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & Joint Safety'**
+  String get settingsCategoryProfile;
+
+  /// No description provided for @settingsCategoryTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Training & Mesocycles'**
+  String get settingsCategoryTraining;
+
+  /// No description provided for @settingsCategoryIntegrations.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrations & Wearables'**
+  String get settingsCategoryIntegrations;
+
+  /// No description provided for @settingsLoadIncrementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default load increments'**
+  String get settingsLoadIncrementsTitle;
+
+  /// No description provided for @settingsLoadIncrementsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Barbell & compounds: +2.5 kg · Dumbbells & isolation: +1.25 kg (used by double progression).'**
+  String get settingsLoadIncrementsSubtitle;
+
+  /// No description provided for @settingsHealthConnectSyncBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Health Connect now'**
+  String get settingsHealthConnectSyncBtn;
+
+  /// No description provided for @settingsHealthConnectSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing biometrics...'**
+  String get settingsHealthConnectSyncing;
+
+  /// No description provided for @healthConnectSyncedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced with Health Connect'**
+  String get healthConnectSyncedBadge;
+
+  /// No description provided for @healthConnectBiometricsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep {sleep} · RHR {rhr} · HRV {hrv}'**
+  String healthConnectBiometricsSummary(String sleep, String rhr, String hrv);
+
+  /// No description provided for @healthConnectUnavailableMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect is not installed or unavailable on this device. Manual check-in remains active.'**
+  String get healthConnectUnavailableMsg;
+
+  /// No description provided for @healthConnectDeniedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect permissions were not granted. You can still use manual check-in.'**
+  String get healthConnectDeniedMsg;
+
+  /// No description provided for @healthConnectNoDataMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to Health Connect, but no sleep/RHR/HRV records were found in the last 24h.'**
+  String get healthConnectNoDataMsg;
+
+  /// No description provided for @healthConnectSyncedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics synced from Health Connect and ready for today\'s check-in.'**
+  String get healthConnectSyncedMsg;
+
+  /// No description provided for @checkinHealthConnectEditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-filled from Health Connect. You can adjust any value manually.'**
+  String get checkinHealthConnectEditNote;
+
+  /// No description provided for @settingsWearOsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wear OS Companion'**
+  String get settingsWearOsTitle;
+
+  /// No description provided for @settingsWearOsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Standalone watch module (wear_os/) using WearSyncPayload JSON over Wear Data Layer API.'**
+  String get settingsWearOsDesc;
+
+  /// No description provided for @settingsWearOsCheckBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check watch connection'**
+  String get settingsWearOsCheckBtn;
+
+  /// No description provided for @settingsWearOsConnectedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Wear OS watch connected and ready to receive active workouts.'**
+  String get settingsWearOsConnectedMsg;
+
+  /// No description provided for @settingsWearOsDisconnectedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'No Wear OS watch paired right now. Data Layer bridge (com.zonocapensis.formlab/wear_sync) is ready.'**
+  String get settingsWearOsDisconnectedMsg;
 }
 
 class _AppLocalizationsDelegate

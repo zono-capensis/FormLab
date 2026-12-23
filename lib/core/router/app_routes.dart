@@ -34,11 +34,15 @@ abstract final class AppRoutes {
   }) {
     switch (routeSettings.name) {
       case settings:
+        final initialSection = routeSettings.arguments is SettingsSection
+            ? routeSettings.arguments! as SettingsSection
+            : SettingsSection.all;
         return MaterialPageRoute<void>(
           settings: routeSettings,
           builder: (_) => SettingsPage(
             themeController: themeController,
             localeController: localeController,
+            initialSection: initialSection,
           ),
         );
       case exerciseCatalog:

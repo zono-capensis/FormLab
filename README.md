@@ -36,9 +36,10 @@ FormLab is the training pillar of an interconnected personal health suite alongs
 - **Periodization & Mesocycles:** Configure 4–6 week training blocks with an optional final **Deload Week** from the **Workout** tab or **Settings** (create, advance week, pause/resume, restart); during deload weeks, FormLab automatically scales back recommended loads (~12.5%) and trims working sets in active sessions to dissipate accumulated fatigue.
 - **Ghost History, Body Recovery Map & Analytics:** Surface your last completed weight and reps inline as tappable ghost benchmarks (`Last: 60 kg × 8`), inspect an **interactive Front & Back Muscle Recovery Map** across 11 muscle groups (72–96 h RIR/RPE-weighted decay + morning check-in soreness penalty, tap any muscle for 7-day sets and low-impact exercise lookup), visualize weekly volume trends and muscle distribution via native `CustomPaint` charts, track per-exercise **estimated 1RM (Epley formula)** and automatic PR badges (strictly excluding `warmup` sets from effective volume, fatigue, 1RM, and PRs), and correlate sleep/readiness against lifted volume.
 - **Body Profile & Joint Protection:** Configure body weight, optional height (auto-calculating BMI), and **Joint-Safe / Low-Impact mode** in Settings; users with BMI ≥ 30 or joint protection enabled automatically receive low-impact recommendations and warnings against high knee-load lifts in both routine generation and live exercise swaps.
-- **Ecosystem Sync:** Export structured daily training payloads (`"source": "formlab"`, `"schemaVersion": 1`) designed for **MacroLab** JSON import and `macrolab://sync?payload=...` interoperability, toggle the **Health Connect** readiness adapter (`minSdk 26`), and launch **ChefLab** directly via `cheflab://recipes` deep links with graceful clipboard fallback when not installed.
-- **Readiness & Mobility:** Complete a 10-second morning check-in (sleep hours, quality, energy, stress, sore muscles) to compute a 0–100 recovery traffic light (Optimal / Maintenance / Deload), paired with 5 guided postural micro-routines featuring step-by-step timers and midpoint side-switch cues.
-- **EN / ES Localization:** Full English and Spanish support powered by `flutter_localizations` and `intl`, with instant **System / Español / English** switching persisted locally in Settings.
+- **Ecosystem Sync & Android Health Connect Biometrics:** Export structured daily training payloads (`"source": "formlab"`, `"schemaVersion": 1`) designed for **MacroLab** JSON import and `macrolab://sync?payload=...` interoperability, launch **ChefLab** directly via `cheflab://recipes` deep links with graceful clipboard fallback, and opt into real **Android Health Connect** sync (`HealthConnectReadinessService` via `health`) to read **Sleep hours/stages**, **Resting Heart Rate (RHR)**, and **HRV (RMSSD)**—automatically pre-filling the morning check-in with a *"Synced with Health Connect"* badge while degrading cleanly to manual check-in if unavailable or denied.
+- **Wear OS Companion Module (`wear_os/`):** Lightweight standalone Flutter module for round Wear OS watches (e.g., Galaxy Watch) with its own `pubspec.yaml` so the phone APK stays lean. Features a current-exercise tracker, big `+1 Set` button, timestamp rest timer with haptic feedback (`HapticFeedback`), Next/Finish controls, and a `WearSyncPayload` JSON contract paired with `WearOsSyncService` (`MethodChannel` / Wear Data Layer API bridge).
+- **Readiness & Mobility:** Complete a 10-second morning check-in (sleep hours, quality, energy, stress, sore muscles, plus optional Health Connect RHR/HRV biometrics) to compute a 0–100 recovery traffic light (Optimal / Maintenance / Deload), paired with 5 guided postural micro-routines featuring step-by-step timers and midpoint side-switch cues.
+- **System Theme Default, Settings Submenu & EN/ES Localization:** Defaults cleanly to **`ThemeMode.system`** (with **System / Light / Dark** persisted in `shared_preferences`), provides a structured **Settings submenu** and navigation drawer (**Appearance & Language**, **Profile & Joint Safety**, **Training & Mesocycles**, **Integrations & Wearables**), and supports instant **System / Español / English** switching powered by `flutter_localizations` and `intl`.
 
 ---
 
@@ -61,14 +62,16 @@ flowchart LR
     FL["FormLab\n(Workouts · Cardio · Readiness)"]
     ML["MacroLab\n(Calories & Macros)"]
     CL["ChefLab\n(High-Protein Recipes)"]
-    HC["Health Connect\n(Adapter Ready · minSdk 26)"]
+    HC["Health Connect\n(Sleep · RHR · HRV · minSdk 26)"]
+    WO["Wear OS Companion\n(wear_os/ · Galaxy Watch)"]
 
     FL -- "JSON export (source: formlab, schemaVersion: 1)\n& macrolab://sync?payload=..." --> ML
     FL -- "cheflab://recipes?filter=high_protein\n&post_workout=true&kcal_burned=..." --> CL
-    FL -. "Optional sync adapter" .-> HC
+    HC -- "Opt-in biometrics\n(Sleep · RHR · HRV)" --> FL
+    FL <-- "WearSyncPayload JSON\n(Wear Data Layer MethodChannel)" --> WO
 ```
 
-For full payload definitions and URI query parameters, see the **[Ecosystem Sync Guide](docs/wiki/Ecosystem-Sync.md)** or the **[GitHub Wiki](https://github.com/zono-capensis/FormLab/wiki/Ecosystem-Sync)**.
+For full payload definitions and URI query parameters, see the **[Ecosystem Sync Guide](docs/wiki/Ecosystem-Sync.md)**, the **[Wear OS Companion README](wear_os/README.md)**, or the **[GitHub Wiki](https://github.com/zono-capensis/FormLab/wiki/Ecosystem-Sync)**.
 
 ---
 
@@ -98,7 +101,7 @@ flutter build apk --release
 
 ## Testing
 
-FormLab ships with **73 automated unit and widget tests** covering MacroLab JSON export contracts, ChefLab deep link URI formatting, SQLite persistence (`sqflite_common_ffi`, schema v7), barbell plate calculation, warmup analytics exclusion, double progression & RIR/RPE autoregulation, mesocycle deload adjustments, muscle fatigue recovery mapping, offline visual posture guides, photo OCR park/gym routine matching, body profile BMI joint-safe filtering, bilingual aquatic pool exercises, routine generation, live swaps, readiness/mobility flows, Epley 1RM analytics, and live EN/ES locale switching.
+FormLab ships with **81 automated unit and widget tests** covering MacroLab JSON export contracts, ChefLab deep link URI formatting, Health Connect biometrics sync & readiness adjustments, `WearSyncPayload` / `WearOsSyncService` companion contracts, `ThemeMode.system` default & `SharedPreferences` persistence, structured Settings drawer/submenu filtering, SQLite persistence (`sqflite_common_ffi`, schema v7), barbell plate calculation, warmup analytics exclusion, double progression & RIR/RPE autoregulation, mesocycle deload adjustments, muscle fatigue recovery mapping, offline visual posture guides, photo OCR park/gym routine matching, body profile BMI joint-safe filtering, bilingual aquatic pool exercises, routine generation, live swaps, readiness/mobility flows, Epley 1RM analytics, and live EN/ES locale switching.
 
 ```bash
 # Static analysis

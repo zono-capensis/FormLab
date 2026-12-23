@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/mobility/presentation/mobility_page.dart';
 import '../../features/progress/presentation/progress_page.dart';
+import '../../features/settings/presentation/settings_page.dart';
 import '../../features/today/presentation/today_page.dart';
 import '../../features/workout/presentation/workout_page.dart';
 import '../l10n/l10n_extensions.dart';
@@ -25,8 +26,16 @@ class _MainShellState extends State<MainShell> {
     ProgressPage(),
   ];
 
-  void _openSettings() {
-    Navigator.of(context).pushNamed(AppRoutes.settings);
+  void _openSettings([SettingsSection section = SettingsSection.all]) {
+    Navigator.of(context).pushNamed(
+      AppRoutes.settings,
+      arguments: section,
+    );
+  }
+
+  void _openSettingsFromDrawer(SettingsSection section) {
+    Navigator.of(context).pop();
+    _openSettings(section);
   }
 
   @override
@@ -60,6 +69,93 @@ class _MainShellState extends State<MainShell> {
     final currentDestination = destinations[_selectedIndex];
 
     return Scaffold(
+      drawer: Drawer(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                child: Row(
+                  children: <Widget>[
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.fitness_center_rounded,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'FormLab',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            l10n.drawerSubtitle,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+                child: Text(
+                  l10n.drawerSettingsHeader.toUpperCase(),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    letterSpacing: 1.0,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.palette_outlined),
+                title: Text(l10n.settingsCategoryAppearance),
+                onTap: () => _openSettingsFromDrawer(SettingsSection.appearance),
+              ),
+              ListTile(
+                leading: const Icon(Icons.health_and_safety_outlined),
+                title: Text(l10n.settingsCategoryProfile),
+                onTap: () => _openSettingsFromDrawer(SettingsSection.profile),
+              ),
+              ListTile(
+                leading: const Icon(Icons.event_repeat_outlined),
+                title: Text(l10n.settingsCategoryTraining),
+                onTap: () => _openSettingsFromDrawer(SettingsSection.training),
+              ),
+              ListTile(
+                leading: const Icon(Icons.watch_outlined),
+                title: Text(l10n.settingsCategoryIntegrations),
+                onTap: () =>
+                    _openSettingsFromDrawer(SettingsSection.integrations),
+              ),
+              const Divider(height: 16),
+              ListTile(
+                leading: const Icon(Icons.settings_outlined),
+                title: Text(l10n.settingsTitle),
+                onTap: () => _openSettingsFromDrawer(SettingsSection.all),
+              ),
+            ],
+          ),
+        ),
+      ),
       appBar: AppBar(
         title: Row(
           mainAxisSize: MainAxisSize.min,

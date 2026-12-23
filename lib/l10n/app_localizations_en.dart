@@ -107,7 +107,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsThemeSubtitle =>
-      'Saved locally in user_preferences (SQLite).';
+      'Defaults to System and persists locally on this device.';
 
   @override
   String get settingsThemeSystem => 'System';
@@ -197,11 +197,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsHealthConnectOn =>
-      'Adapter ready (minSdk 26) · sync prepared';
+      'Enabled · reads Sleep, RHR & HRV (opt-in permissions)';
 
   @override
   String get settingsHealthConnectOff =>
-      'Interface ready to sync calorie burn on Android';
+      'Enable to read Sleep, RHR & HRV from Android Health Connect';
 
   @override
   String get settingsMacrolabDesc =>
@@ -1972,4 +1972,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String scannerDefaultRoutineName(String env) {
     return '$env · Scanned Routine';
   }
+
+  @override
+  String get drawerSubtitle => 'Adaptive Training · Offline-First';
+
+  @override
+  String get drawerSettingsHeader => 'Settings submenu';
+
+  @override
+  String get settingsCategoryAll => 'All';
+
+  @override
+  String get settingsCategoryAppearance => 'Appearance & Language';
+
+  @override
+  String get settingsCategoryProfile => 'Profile & Joint Safety';
+
+  @override
+  String get settingsCategoryTraining => 'Training & Mesocycles';
+
+  @override
+  String get settingsCategoryIntegrations => 'Integrations & Wearables';
+
+  @override
+  String get settingsLoadIncrementsTitle => 'Default load increments';
+
+  @override
+  String get settingsLoadIncrementsSubtitle =>
+      'Barbell & compounds: +2.5 kg · Dumbbells & isolation: +1.25 kg (used by double progression).';
+
+  @override
+  String get settingsHealthConnectSyncBtn => 'Sync Health Connect now';
+
+  @override
+  String get settingsHealthConnectSyncing => 'Syncing biometrics...';
+
+  @override
+  String get healthConnectSyncedBadge => 'Synced with Health Connect';
+
+  @override
+  String healthConnectBiometricsSummary(String sleep, String rhr, String hrv) {
+    return 'Sleep $sleep · RHR $rhr · HRV $hrv';
+  }
+
+  @override
+  String get healthConnectUnavailableMsg =>
+      'Health Connect is not installed or unavailable on this device. Manual check-in remains active.';
+
+  @override
+  String get healthConnectDeniedMsg =>
+      'Health Connect permissions were not granted. You can still use manual check-in.';
+
+  @override
+  String get healthConnectNoDataMsg =>
+      'Connected to Health Connect, but no sleep/RHR/HRV records were found in the last 24h.';
+
+  @override
+  String get healthConnectSyncedMsg =>
+      'Biometrics synced from Health Connect and ready for today\'s check-in.';
+
+  @override
+  String get checkinHealthConnectEditNote =>
+      'Pre-filled from Health Connect. You can adjust any value manually.';
+
+  @override
+  String get settingsWearOsTitle => 'Wear OS Companion';
+
+  @override
+  String get settingsWearOsDesc =>
+      'Standalone watch module (wear_os/) using WearSyncPayload JSON over Wear Data Layer API.';
+
+  @override
+  String get settingsWearOsCheckBtn => 'Check watch connection';
+
+  @override
+  String get settingsWearOsConnectedMsg =>
+      'Wear OS watch connected and ready to receive active workouts.';
+
+  @override
+  String get settingsWearOsDisconnectedMsg =>
+      'No Wear OS watch paired right now. Data Layer bridge (com.zonocapensis.formlab/wear_sync) is ready.';
 }

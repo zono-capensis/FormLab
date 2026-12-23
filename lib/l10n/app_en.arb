@@ -58,7 +58,7 @@
   },
   "settingsAppearanceSection": "Appearance",
   "settingsThemeTitle": "App theme",
-  "settingsThemeSubtitle": "Saved locally in user_preferences (SQLite).",
+  "settingsThemeSubtitle": "Defaults to System and persists locally on this device.",
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
@@ -95,8 +95,8 @@
   },
   "settingsEcosystemSection": "Ecosystem (Macrolab & ChefLab)",
   "settingsHealthConnectTitle": "Health Connect readiness",
-  "settingsHealthConnectOn": "Adapter ready (minSdk 26) · sync prepared",
-  "settingsHealthConnectOff": "Interface ready to sync calorie burn on Android",
+  "settingsHealthConnectOn": "Enabled · reads Sleep, RHR & HRV (opt-in permissions)",
+  "settingsHealthConnectOff": "Enable to read Sleep, RHR & HRV from Android Health Connect",
   "settingsMacrolabDesc": "Export date, duration, volume, calories and readiness as JSON.",
   "settingsMacrolabExportBtn": "Export today's summary (JSON)",
   "settingsMacrolabDialogTitle": "Today's summary (Macrolab)",
@@ -1029,5 +1029,35 @@
     "placeholders": {
       "env": { "type": "String" }
     }
-  }
+  },
+  "drawerSubtitle": "Adaptive Training · Offline-First",
+  "drawerSettingsHeader": "Settings submenu",
+  "settingsCategoryAll": "All",
+  "settingsCategoryAppearance": "Appearance & Language",
+  "settingsCategoryProfile": "Profile & Joint Safety",
+  "settingsCategoryTraining": "Training & Mesocycles",
+  "settingsCategoryIntegrations": "Integrations & Wearables",
+  "settingsLoadIncrementsTitle": "Default load increments",
+  "settingsLoadIncrementsSubtitle": "Barbell & compounds: +2.5 kg · Dumbbells & isolation: +1.25 kg (used by double progression).",
+  "settingsHealthConnectSyncBtn": "Sync Health Connect now",
+  "settingsHealthConnectSyncing": "Syncing biometrics...",
+  "healthConnectSyncedBadge": "Synced with Health Connect",
+  "healthConnectBiometricsSummary": "Sleep {sleep} · RHR {rhr} · HRV {hrv}",
+  "@healthConnectBiometricsSummary": {
+    "placeholders": {
+      "sleep": { "type": "String" },
+      "rhr": { "type": "String" },
+      "hrv": { "type": "String" }
+    }
+  },
+  "healthConnectUnavailableMsg": "Health Connect is not installed or unavailable on this device. Manual check-in remains active.",
+  "healthConnectDeniedMsg": "Health Connect permissions were not granted. You can still use manual check-in.",
+  "healthConnectNoDataMsg": "Connected to Health Connect, but no sleep/RHR/HRV records were found in the last 24h.",
+  "healthConnectSyncedMsg": "Biometrics synced from Health Connect and ready for today's check-in.",
+  "checkinHealthConnectEditNote": "Pre-filled from Health Connect. You can adjust any value manually.",
+  "settingsWearOsTitle": "Wear OS Companion",
+  "settingsWearOsDesc": "Standalone watch module (wear_os/) using WearSyncPayload JSON over Wear Data Layer API.",
+  "settingsWearOsCheckBtn": "Check watch connection",
+  "settingsWearOsConnectedMsg": "Wear OS watch connected and ready to receive active workouts.",
+  "settingsWearOsDisconnectedMsg": "No Wear OS watch paired right now. Data Layer bridge (com.zonocapensis.formlab/wear_sync) is ready."
 }

@@ -43,18 +43,53 @@ class ReadinessCalculatorService {
     required int energyLevel,
     required int stressLevel,
     List<String> soreMuscles = const <String>[],
+    double? restingHeartRateBpm,
+    double? hrvRmssdMs,
   }) {
     final hoursScore = _scoreSleepHours(sleepHours);
     final qualityScore = ((sleepQuality.clamp(1, 5) - 1) / 4.0) * 20.0;
     final energyScore = ((energyLevel.clamp(1, 5) - 1) / 4.0) * 25.0;
     final stressScore = ((5 - stressLevel.clamp(1, 5)) / 4.0) * 20.0;
     final sorenessPenalty = (soreMuscles.length * 3).clamp(0, 12).toDouble();
+    final biometricAdjustment = _biometricAdjustment(
+      restingHeartRateBpm: restingHeartRateBpm,
+      hrvRmssdMs: hrvRmssdMs,
+    );
 
-    final rawScore =
-        hoursScore + qualityScore + energyScore + stressScore - sorenessPenalty;
+    final rawScore = hoursScore +
+        qualityScore +
+        energyScore +
+        stressScore -
+        sorenessPenalty +
+        biometricAdjustment;
     final score = rawScore.round().clamp(0, 100);
 
     return classifyScore(score);
+  }
+
+  /// Ajuste fisiológico acotado (±8 pts) cuando existen RHR y/o HRV desde Health Connect.
+  double _biometricAdjustment({
+    double? restingHeartRateBpm,
+    double? hrvRmssdMs,
+  }) {
+    var delta = 0.0;
+    if (hrvRmssdMs != null && hrvRmssdMs > 0) {
+      if (hrvRmssdMs >= 65) {
+        delta += 5.0;
+      } else if (hrvRmssdMs >= 45) {
+        delta += 2.0;
+      } else if (hrvRmssdMs <= 30) {
+        delta -= 5.0;
+      }
+    }
+    if (restingHeartRateBpm != null && restingHeartRateBpm > 0) {
+      if (restingHeartRateBpm <= 58) {
+        delta += 3.0;
+      } else if (restingHeartRateBpm >= 75) {
+        delta -= 4.0;
+      }
+    }
+    return delta.clamp(-8.0, 8.0);
   }
 
   ReadinessAssessment classifyScore(int score) {

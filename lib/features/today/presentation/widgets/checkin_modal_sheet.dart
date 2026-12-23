@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/database/models/daily_checkin.dart';
+import '../../../../core/ecosystem/health_connect_readiness_service.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
@@ -11,17 +12,20 @@ class CheckinModalSheet extends StatefulWidget {
   const CheckinModalSheet({
     super.key,
     this.initialCheckin,
+    this.healthBiometrics,
     this.calculator = const ReadinessCalculatorService(),
     this.now,
   });
 
   final DailyCheckin? initialCheckin;
+  final HealthConnectBiometrics? healthBiometrics;
   final ReadinessCalculatorService calculator;
   final DateTime? now;
 
   static Future<DailyCheckin?> show(
     BuildContext context, {
     DailyCheckin? initialCheckin,
+    HealthConnectBiometrics? healthBiometrics,
     DateTime? now,
   }) {
     return showModalBottomSheet<DailyCheckin>(
@@ -31,6 +35,7 @@ class CheckinModalSheet extends StatefulWidget {
       backgroundColor: Colors.transparent,
       builder: (_) => CheckinModalSheet(
         initialCheckin: initialCheckin,
+        healthBiometrics: healthBiometrics,
         now: now,
       ),
     );
@@ -52,8 +57,11 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
   void initState() {
     super.initState();
     final initial = widget.initialCheckin;
-    _sleepHours = (initial?.sleepHours ?? 7.5).clamp(3.5, 11.0);
-    _sleepQuality = (initial?.sleepQuality ?? 4).clamp(1, 5);
+    final bio = widget.healthBiometrics;
+    final rawSleep = initial?.sleepHours ?? bio?.sleepHours ?? 7.5;
+    _sleepHours = ((rawSleep * 2).round() / 2).clamp(3.5, 11.0);
+    _sleepQuality =
+        (initial?.sleepQuality ?? bio?.inferredSleepQuality ?? 4).clamp(1, 5);
     _energyLevel = (initial?.energyLevel ?? 4).clamp(1, 5);
     _stressLevel = (initial?.stressLevel ?? 2).clamp(1, 5);
     _soreMuscles = Set<String>.from(initial?.soreMuscles ?? const <String>[]);
@@ -72,6 +80,8 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
         energyLevel: _energyLevel,
         stressLevel: _stressLevel,
         soreMuscles: _soreMuscles.toList(growable: false),
+        restingHeartRateBpm: widget.healthBiometrics?.restingHeartRateBpm,
+        hrvRmssdMs: widget.healthBiometrics?.hrvRmssdMs,
       );
 
   void _save() {
@@ -182,6 +192,52 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                     controller: scrollController,
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
                     children: <Widget>[
+                      if (widget.healthBiometrics != null &&
+                          widget.healthBiometrics!.hasUsefulData) ...<Widget>[
+                        SectionCard(
+                          padding: const EdgeInsets.all(12),
+                          borderColor:
+                              colors.readinessGreen.withValues(alpha: 0.45),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              StatusPill(
+                                label: l10n.healthConnectSyncedBadge,
+                                color: colors.readinessGreen,
+                                icon: Icons.watch_outlined,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                l10n.healthConnectBiometricsSummary(
+                                  widget.healthBiometrics!.sleepHours != null
+                                      ? '${widget.healthBiometrics!.sleepHours!.toStringAsFixed(1)}h'
+                                      : '--',
+                                  widget.healthBiometrics!
+                                              .restingHeartRateBpm !=
+                                          null
+                                      ? '${widget.healthBiometrics!.restingHeartRateBpm!.round()} bpm'
+                                      : '--',
+                                  widget.healthBiometrics!.hrvRmssdMs != null
+                                      ? '${widget.healthBiometrics!.hrvRmssdMs!.round()} ms'
+                                      : '--',
+                                ),
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.checkinHealthConnectEditNote,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                       SectionCard(
                         padding: const EdgeInsets.all(14),
                         child: Column(

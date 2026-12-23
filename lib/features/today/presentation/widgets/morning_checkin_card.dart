@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/database/models/daily_checkin.dart';
+import '../../../../core/ecosystem/health_connect_readiness_service.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
@@ -11,10 +12,12 @@ class MorningCheckinCard extends StatelessWidget {
     super.key,
     required this.onStartCheckin,
     this.checkin,
+    this.healthBiometrics,
   });
 
   final VoidCallback onStartCheckin;
   final DailyCheckin? checkin;
+  final HealthConnectBiometrics? healthBiometrics;
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +28,10 @@ class MorningCheckinCard extends StatelessWidget {
     final isCompleted =
         checkin != null && checkin!.readinessStatus != ReadinessLevel.pending;
 
-    final sleepText = checkin?.sleepHours != null
-        ? '${checkin!.sleepHours!.toStringAsFixed(1)} h'
+    final effectiveSleepHours =
+        checkin?.sleepHours ?? healthBiometrics?.sleepHours;
+    final sleepText = effectiveSleepHours != null
+        ? '${effectiveSleepHours.toStringAsFixed(1)} h'
         : '-- h';
     final energyText = checkin?.energyLevel != null
         ? '${checkin!.energyLevel} / 5'
@@ -74,6 +79,32 @@ class MorningCheckinCard extends StatelessWidget {
               height: 1.4,
             ),
           ),
+          if (healthBiometrics != null &&
+              healthBiometrics!.hasUsefulData) ...<Widget>[
+            const SizedBox(height: 10),
+            StatusPill(
+              label: l10n.healthConnectSyncedBadge,
+              color: colors.readinessGreen,
+              icon: Icons.watch_outlined,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.healthConnectBiometricsSummary(
+                healthBiometrics!.sleepHours != null
+                    ? '${healthBiometrics!.sleepHours!.toStringAsFixed(1)}h'
+                    : '--',
+                healthBiometrics!.restingHeartRateBpm != null
+                    ? '${healthBiometrics!.restingHeartRateBpm!.round()} bpm'
+                    : '--',
+                healthBiometrics!.hrvRmssdMs != null
+                    ? '${healthBiometrics!.hrvRmssdMs!.round()} ms'
+                    : '--',
+              ),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           Row(
             children: <Widget>[

@@ -4,6 +4,8 @@ import '../../../core/ai/ai_settings_repository.dart';
 import '../../../core/database/database_tables.dart';
 import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
+import '../../../core/ecosystem/health_connect_readiness_service.dart';
+import '../../../core/ecosystem/wear_os_sync_service.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/profile/user_body_profile.dart';
@@ -16,24 +18,41 @@ import '../../workout/data/mesocycle_repository.dart';
 import '../../workout/domain/mesocycle.dart';
 import '../../workout/presentation/widgets/mesocycle_card.dart';
 
-/// Pantalla de Ajustes: Tema, Idioma, Gemini BYOK, Recordatorio, Ecosistema y SQLite.
+/// Secciones estructuradas del submenú de Ajustes.
+enum SettingsSection {
+  all,
+  appearance,
+  profile,
+  training,
+  integrations,
+}
+
+/// Pantalla de Ajustes organizada en submenú estructurado:
+/// Apariencia e idioma, Perfil y seguridad articular, Entrenamiento y mesociclos,
+/// e Integraciones y Wearables.
 class SettingsPage extends StatefulWidget {
   SettingsPage({
     super.key,
     required this.themeController,
     LocaleController? localeController,
+    this.initialSection = SettingsSection.all,
     this.aiSettingsRepository,
     this.mobilityRepository,
     this.ecosystemService,
+    this.healthConnectService,
+    this.wearOsSyncService,
     this.userProfileRepository,
     this.mesocycleRepository,
   }) : localeController = localeController ?? LocaleController();
 
   final ThemeController themeController;
   final LocaleController localeController;
+  final SettingsSection initialSection;
   final AiSettingsRepository? aiSettingsRepository;
   final MobilityRepository? mobilityRepository;
   final EcosystemSyncService? ecosystemService;
+  final HealthConnectReadinessService? healthConnectService;
+  final WearOsSyncService? wearOsSyncService;
   final UserProfileRepository? userProfileRepository;
   final MesocycleRepository? mesocycleRepository;
 
@@ -45,14 +64,19 @@ class _SettingsPageState extends State<SettingsPage> {
   late final AiSettingsRepository _aiSettingsRepository;
   late final MobilityRepository _mobilityRepository;
   late final EcosystemSyncService _ecosystemService;
+  late final HealthConnectReadinessService _healthConnectService;
+  late final WearOsSyncService _wearOsSyncService;
   late final UserProfileRepository _userProfileRepository;
   late final MesocycleRepository _mesocycleRepository;
   final TextEditingController _apiKeyController = TextEditingController();
 
+  late SettingsSection _selectedSection;
   bool _obscureKey = true;
   bool _hasSavedKey = false;
   bool _loadingKey = true;
   bool _healthConnectEnabled = false;
+  bool _syncingHealthConnect = false;
+  HealthConnectBiometrics? _lastSyncedBiometrics;
   UserBodyProfile _bodyProfile = const UserBodyProfile();
   Mesocycle? _mesocycle;
   MobilityReminderConfig _mobilityReminder = const MobilityReminderConfig(
@@ -64,10 +88,14 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void initState() {
     super.initState();
+    _selectedSection = widget.initialSection;
     _aiSettingsRepository =
         widget.aiSettingsRepository ?? AiSettingsRepository();
     _mobilityRepository = widget.mobilityRepository ?? MobilityRepository();
     _ecosystemService = widget.ecosystemService ?? EcosystemSyncService();
+    _healthConnectService =
+        widget.healthConnectService ?? HealthConnectReadinessService();
+    _wearOsSyncService = widget.wearOsSyncService ?? WearOsSyncService();
     _userProfileRepository =
         widget.userProfileRepository ?? UserProfileRepository();
     _mesocycleRepository = widget.mesocycleRepository ?? MesocycleRepository();
@@ -79,6 +107,9 @@ class _SettingsPageState extends State<SettingsPage> {
     _apiKeyController.dispose();
     super.dispose();
   }
+
+  bool _showSection(SettingsSection section) =>
+      _selectedSection == SettingsSection.all || _selectedSection == section;
 
   Future<void> _loadSettings() async {
     final stored = await _aiSettingsRepository.getGeminiApiKey();
@@ -256,6 +287,69 @@ class _SettingsPageState extends State<SettingsPage> {
     await _ecosystemService.setHealthConnectEnabled(enabled);
   }
 
+  Future<void> _syncHealthConnectNow() async {
+    if (_syncingHealthConnect) {
+      return;
+    }
+    final l10n = context.l10n;
+    setState(() => _syncingHealthConnect = true);
+    final result = await _healthConnectService.fetchLatestBiometrics(
+      requestPermissions: true,
+    );
+    if (!mounted) {
+      return;
+    }
+    if (result.isSynced) {
+      await _ecosystemService.setHealthConnectEnabled(true);
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _syncingHealthConnect = false;
+      if (result.isSynced) {
+        _healthConnectEnabled = true;
+        _lastSyncedBiometrics = result.biometrics;
+      }
+    });
+
+    final message = switch (result.status) {
+      HealthConnectSyncStatus.synced => l10n.healthConnectSyncedMsg,
+      HealthConnectSyncStatus.unavailable => l10n.healthConnectUnavailableMsg,
+      HealthConnectSyncStatus.permissionDenied => l10n.healthConnectDeniedMsg,
+      HealthConnectSyncStatus.noRecentData => l10n.healthConnectNoDataMsg,
+    };
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  Future<void> _checkWearOsConnection() async {
+    final l10n = context.l10n;
+    final connected = await _wearOsSyncService.isWatchConnected();
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            connected
+                ? l10n.settingsWearOsConnectedMsg
+                : l10n.settingsWearOsDisconnectedMsg,
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   Future<void> _exportTodayJsonForMacrolab() async {
     final l10n = context.l10n;
     final export = await _ecosystemService.buildDailyExport();
@@ -409,6 +503,17 @@ class _SettingsPageState extends State<SettingsPage> {
       );
   }
 
+  String _sectionLabel(SettingsSection section) {
+    final l10n = context.l10n;
+    return switch (section) {
+      SettingsSection.all => l10n.settingsCategoryAll,
+      SettingsSection.appearance => l10n.settingsCategoryAppearance,
+      SettingsSection.profile => l10n.settingsCategoryProfile,
+      SettingsSection.training => l10n.settingsCategoryTraining,
+      SettingsSection.integrations => l10n.settingsCategoryIntegrations,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -420,344 +525,282 @@ class _SettingsPageState extends State<SettingsPage> {
       appBar: AppBar(
         title: Text(l10n.settingsTitle),
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: <Widget>[
-          SectionHeader(title: l10n.settingsAppearanceSection),
-          const SizedBox(height: 10),
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  l10n.settingsThemeTitle,
-                  style: theme.textTheme.titleSmall,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.settingsThemeSubtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: SettingsSection.values
+                .map(
+                  (section) => ChoiceChip(
+                    label: Text(_sectionLabel(section)),
+                    selected: _selectedSection == section,
+                    onSelected: (_) {
+                      setState(() => _selectedSection = section);
+                    },
                   ),
-                ),
-                const SizedBox(height: 14),
-                ListenableBuilder(
-                  listenable: widget.themeController,
-                  builder: (context, _) {
-                    return SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<ThemeMode>(
-                        segments: <ButtonSegment<ThemeMode>>[
-                          ButtonSegment<ThemeMode>(
-                            value: ThemeMode.system,
-                            icon: const Icon(
-                              Icons.brightness_auto_outlined,
-                              size: 18,
-                            ),
-                            label: Text(l10n.settingsThemeSystem),
-                          ),
-                          ButtonSegment<ThemeMode>(
-                            value: ThemeMode.light,
-                            icon: const Icon(
-                              Icons.light_mode_outlined,
-                              size: 18,
-                            ),
-                            label: Text(l10n.settingsThemeLight),
-                          ),
-                          ButtonSegment<ThemeMode>(
-                            value: ThemeMode.dark,
-                            icon: const Icon(
-                              Icons.dark_mode_outlined,
-                              size: 18,
-                            ),
-                            label: Text(l10n.settingsThemeDark),
-                          ),
-                        ],
-                        selected: <ThemeMode>{widget.themeController.themeMode},
-                        onSelectionChanged: (selection) {
-                          widget.themeController.setThemeMode(selection.first);
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
+                )
+                .toList(growable: false),
           ),
-          const SizedBox(height: 20),
-          SectionHeader(title: l10n.settingsLanguageSection),
-          const SizedBox(height: 10),
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.translate_rounded,
-                      color: colorScheme.primary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.settingsLanguageTitle,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.settingsLanguageSubtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+          const SizedBox(height: 16),
+
+          // ── 1. Apariencia e idioma ────────────────────────────────────
+          if (_showSection(SettingsSection.appearance)) ...<Widget>[
+            SectionHeader(title: l10n.settingsCategoryAppearance),
+            const SizedBox(height: 10),
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    l10n.settingsThemeTitle,
+                    style: theme.textTheme.titleSmall,
                   ),
-                ),
-                const SizedBox(height: 14),
-                ListenableBuilder(
-                  listenable: widget.localeController,
-                  builder: (context, _) {
-                    return SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<AppLocaleOption>(
-                        segments: <ButtonSegment<AppLocaleOption>>[
-                          ButtonSegment<AppLocaleOption>(
-                            value: AppLocaleOption.system,
-                            label: Text(l10n.settingsLanguageSystem),
-                          ),
-                          ButtonSegment<AppLocaleOption>(
-                            value: AppLocaleOption.spanish,
-                            label: Text(l10n.settingsLanguageSpanish),
-                          ),
-                          ButtonSegment<AppLocaleOption>(
-                            value: AppLocaleOption.english,
-                            label: Text(l10n.settingsLanguageEnglish),
-                          ),
-                        ],
-                        selected: <AppLocaleOption>{
-                          widget.localeController.option,
-                        },
-                        onSelectionChanged: (selection) {
-                          widget.localeController
-                              .setLocaleOption(selection.first);
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          SectionHeader(title: l10n.settingsAiSection),
-          const SizedBox(height: 10),
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.key_outlined,
-                      color: colorScheme.primary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.settingsGeminiKeyTitle,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                    ),
-                    if (!_loadingKey)
-                      StatusPill(
-                        label: _hasSavedKey
-                            ? l10n.settingsGeminiKeyConfigured
-                            : l10n.settingsGeminiKeyOfflineMode,
-                        color: _hasSavedKey
-                            ? colors.readinessGreen
-                            : colorScheme.secondary,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.settingsGeminiKeyDesc,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _apiKeyController,
-                  obscureText: _obscureKey,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  decoration: InputDecoration(
-                    labelText: l10n.settingsGeminiKeyLabel,
-                    hintText: 'AIza...',
-                    border: const OutlineInputBorder(),
-                    isDense: true,
-                    suffixIcon: IconButton(
-                      tooltip: _obscureKey
-                          ? l10n.settingsGeminiShowKey
-                          : l10n.settingsGeminiHideKey,
-                      onPressed: () {
-                        setState(() => _obscureKey = !_obscureKey);
-                      },
-                      icon: Icon(
-                        _obscureKey
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.settingsThemeSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: _saveApiKey,
-                        icon: const Icon(Icons.save_outlined, size: 18),
-                        label: Text(l10n.settingsGeminiSaveKey),
-                      ),
-                    ),
-                    if (_hasSavedKey) ...<Widget>[
-                      const SizedBox(width: 10),
-                      OutlinedButton(
-                        onPressed: _clearApiKey,
-                        child: Text(l10n.commonDelete),
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          SectionHeader(title: l10n.settingsBodyProfileSection),
-          const SizedBox(height: 10),
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.monitor_weight_outlined,
-                      color: colorScheme.primary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            _bodyProfile.bodyWeightKg != null
-                                ? '${_bodyProfile.bodyWeightKg!.toStringAsFixed(1)} kg'
-                                    '${_bodyProfile.heightCm != null ? ' · ${_bodyProfile.heightCm!.toStringAsFixed(0)} cm' : ''}'
-                                : l10n.settingsBodyWeightLabel,
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          if (_bodyProfile.bmi != null) ...<Widget>[
-                            const SizedBox(height: 4),
-                            StatusPill(
-                              label: l10n.settingsBmiLabel(
-                                _bodyProfile.bmi!.toStringAsFixed(1),
+                  const SizedBox(height: 12),
+                  ListenableBuilder(
+                    listenable: widget.themeController,
+                    builder: (context, _) {
+                      return SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          segments: <ButtonSegment<ThemeMode>>[
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.system,
+                              icon: const Icon(
+                                Icons.brightness_auto_outlined,
+                                size: 18,
                               ),
-                              color: _bodyProfile.isHighBmi
-                                  ? colors.readinessYellow
-                                  : colors.readinessGreen,
+                              label: Text(l10n.settingsThemeSystem),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.light,
+                              icon: const Icon(
+                                Icons.light_mode_outlined,
+                                size: 18,
+                              ),
+                              label: Text(l10n.settingsThemeLight),
+                            ),
+                            ButtonSegment<ThemeMode>(
+                              value: ThemeMode.dark,
+                              icon: const Icon(
+                                Icons.dark_mode_outlined,
+                                size: 18,
+                              ),
+                              label: Text(l10n.settingsThemeDark),
                             ),
                           ],
-                        ],
-                      ),
-                    ),
-                    OutlinedButton(
-                      onPressed: _editBodyProfileDialog,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 36),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                      child: Text(l10n.commonEdit),
-                    ),
-                  ],
-                ),
-                const Divider(height: 20),
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.health_and_safety_outlined,
-                      color: _bodyProfile.shouldProtectJoints
-                          ? colors.readinessGreen
-                          : colorScheme.onSurfaceVariant,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            l10n.settingsJointSafeTitle,
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          Text(
-                            _bodyProfile.isHighBmi
-                                ? l10n.settingsJointSafeAutoNote
-                                : l10n.settingsJointSafeSubtitle,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: _bodyProfile.isHighBmi
-                                  ? colors.readinessYellow
-                                  : colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Switch(
-                      value: _bodyProfile.preferJointSafeExercises,
-                      onChanged: _toggleJointSafeMode,
-                    ),
-                  ],
-                ),
-              ],
+                          selected: <ThemeMode>{
+                            widget.themeController.themeMode,
+                          },
+                          onSelectionChanged: (selection) {
+                            widget.themeController.setThemeMode(
+                              selection.first,
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          SectionHeader(title: l10n.settingsMobilityReminderSection),
-          const SizedBox(height: 10),
-          SectionCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  Icons.self_improvement_rounded,
-                  color: colors.mobilityAccent,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: InkWell(
-                    onTap: _pickMobilityReminderTime,
+            const SizedBox(height: 16),
+            SectionHeader(title: l10n.settingsLanguageSection),
+            const SizedBox(height: 10),
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.translate_rounded,
+                        color: colorScheme.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.settingsLanguageTitle,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.settingsLanguageSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ListenableBuilder(
+                    listenable: widget.localeController,
+                    builder: (context, _) {
+                      return SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<AppLocaleOption>(
+                          segments: <ButtonSegment<AppLocaleOption>>[
+                            ButtonSegment<AppLocaleOption>(
+                              value: AppLocaleOption.system,
+                              label: Text(l10n.settingsLanguageSystem),
+                            ),
+                            ButtonSegment<AppLocaleOption>(
+                              value: AppLocaleOption.spanish,
+                              label: Text(l10n.settingsLanguageSpanish),
+                            ),
+                            ButtonSegment<AppLocaleOption>(
+                              value: AppLocaleOption.english,
+                              label: Text(l10n.settingsLanguageEnglish),
+                            ),
+                          ],
+                          selected: <AppLocaleOption>{
+                            widget.localeController.option,
+                          },
+                          onSelectionChanged: (selection) {
+                            widget.localeController
+                                .setLocaleOption(selection.first);
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+
+          // ── 2. Perfil y seguridad articular ───────────────────────────
+          if (_showSection(SettingsSection.profile)) ...<Widget>[
+            SectionHeader(title: l10n.settingsCategoryProfile),
+            const SizedBox(height: 10),
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.monitor_weight_outlined,
+                        color: colorScheme.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              _bodyProfile.bodyWeightKg != null
+                                  ? '${_bodyProfile.bodyWeightKg!.toStringAsFixed(1)} kg'
+                                      '${_bodyProfile.heightCm != null ? ' · ${_bodyProfile.heightCm!.toStringAsFixed(0)} cm' : ''}'
+                                  : l10n.settingsBodyWeightLabel,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            if (_bodyProfile.bmi != null) ...<Widget>[
+                              const SizedBox(height: 4),
+                              StatusPill(
+                                label: l10n.settingsBmiLabel(
+                                  _bodyProfile.bmi!.toStringAsFixed(1),
+                                ),
+                                color: _bodyProfile.isHighBmi
+                                    ? colors.readinessYellow
+                                    : colors.readinessGreen,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      OutlinedButton(
+                        onPressed: _editBodyProfileDialog,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 36),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        child: Text(l10n.commonEdit),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 20),
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.health_and_safety_outlined,
+                        color: _bodyProfile.shouldProtectJoints
+                            ? colors.readinessGreen
+                            : colorScheme.onSurfaceVariant,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.settingsJointSafeTitle,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              _bodyProfile.isHighBmi
+                                  ? l10n.settingsJointSafeAutoNote
+                                  : l10n.settingsJointSafeSubtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: _bodyProfile.isHighBmi
+                                    ? colors.readinessYellow
+                                    : colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: _bodyProfile.preferJointSafeExercises,
+                        onChanged: _toggleJointSafeMode,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+
+          // ── 3. Entrenamiento y mesociclos ─────────────────────────────
+          if (_showSection(SettingsSection.training)) ...<Widget>[
+            SectionHeader(title: l10n.settingsCategoryTraining),
+            const SizedBox(height: 10),
+            SectionCard(
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.trending_up_rounded,
+                    color: colorScheme.primary,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          l10n.settingsMobilityReminderTitle,
+                          l10n.settingsLoadIncrementsTitle,
                           style: theme.textTheme.titleSmall,
                         ),
+                        const SizedBox(height: 2),
                         Text(
-                          _mobilityReminder.enabled
-                              ? l10n.settingsMobilityReminderActive(
-                                  _mobilityReminder.formattedTime,
-                                )
-                              : l10n.settingsMobilityReminderInactive(
-                                  _mobilityReminder.formattedTime,
-                                ),
+                          l10n.settingsLoadIncrementsSubtitle,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -765,178 +808,363 @@ class _SettingsPageState extends State<SettingsPage> {
                       ],
                     ),
                   ),
-                ),
-                Switch(
-                  value: _mobilityReminder.enabled,
-                  onChanged: _toggleMobilityReminder,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          SectionHeader(title: l10n.mesocycleSectionTitle),
-          const SizedBox(height: 10),
-          MesocycleCard(
-            mesocycle: _mesocycle,
-            onCreateOrEdit: _editMesocycle,
-            onAdvanceWeek: _advanceMesocycleWeek,
-            onTogglePause: _toggleMesocyclePause,
-            onRestart: _restartMesocycle,
-          ),
-          const SizedBox(height: 20),
-          SectionHeader(title: l10n.settingsEcosystemSection),
-          const SizedBox(height: 10),
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.health_and_safety_outlined,
-                      color: colorScheme.primary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            l10n.settingsHealthConnectTitle,
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          Text(
-                            _healthConnectEnabled
-                                ? l10n.settingsHealthConnectOn
-                                : l10n.settingsHealthConnectOff,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Switch(
-                      value: _healthConnectEnabled,
-                      onChanged: _toggleHealthConnect,
-                    ),
-                  ],
-                ),
-                const Divider(height: 24),
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.local_fire_department_outlined,
-                      color: colorScheme.secondary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            'Macrolab',
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          Text(
-                            l10n.settingsMacrolabDesc,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _exportTodayJsonForMacrolab,
-                    icon: const Icon(Icons.data_object_rounded, size: 18),
-                    label: Text(l10n.settingsMacrolabExportBtn),
-                  ),
-                ),
-                const Divider(height: 24),
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.restaurant_menu_outlined,
-                      color: colorScheme.secondary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            'ChefLab',
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          Text(
-                            l10n.settingsChefLabDesc,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _launchChefLabPreview,
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: Text(l10n.settingsChefLabBtn),
-                  ),
-                ),
-              ],
+            const SizedBox(height: 12),
+            MesocycleCard(
+              mesocycle: _mesocycle,
+              onCreateOrEdit: _editMesocycle,
+              onAdvanceWeek: _advanceMesocycleWeek,
+              onTogglePause: _toggleMesocyclePause,
+              onRestart: _restartMesocycle,
             ),
-          ),
-          const SizedBox(height: 20),
-          SectionHeader(title: l10n.settingsStorageSection),
-          const SizedBox(height: 10),
-          SectionCard(
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  Icons.storage_rounded,
-                  color: colorScheme.primary,
-                  size: 20,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(height: 12),
+            SectionCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.self_improvement_rounded,
+                    color: colors.mobilityAccent,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: InkWell(
+                      onTap: _pickMobilityReminderTime,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            l10n.settingsMobilityReminderTitle,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          Text(
+                            _mobilityReminder.enabled
+                                ? l10n.settingsMobilityReminderActive(
+                                    _mobilityReminder.formattedTime,
+                                  )
+                                : l10n.settingsMobilityReminderInactive(
+                                    _mobilityReminder.formattedTime,
+                                  ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Switch(
+                    value: _mobilityReminder.enabled,
+                    onChanged: _toggleMobilityReminder,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+
+          // ── 4. Integraciones y Wearables ──────────────────────────────
+          if (_showSection(SettingsSection.integrations)) ...<Widget>[
+            SectionHeader(title: l10n.settingsCategoryIntegrations),
+            const SizedBox(height: 10),
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
                     children: <Widget>[
-                      Text(
-                        l10n.settingsStorageTitle,
-                        style: theme.textTheme.titleSmall,
+                      Icon(
+                        Icons.health_and_safety_outlined,
+                        color: colorScheme.primary,
+                        size: 20,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.settingsStorageSubtitle(
-                          DatabaseTables.databaseName,
-                          DatabaseTables.databaseVersion,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.settingsHealthConnectTitle,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              _healthConnectEnabled
+                                  ? l10n.settingsHealthConnectOn
+                                  : l10n.settingsHealthConnectOff,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                      ),
+                      Switch(
+                        value: _healthConnectEnabled,
+                        onChanged: _toggleHealthConnect,
+                      ),
+                    ],
+                  ),
+                  if (_lastSyncedBiometrics != null) ...<Widget>[
+                    const SizedBox(height: 8),
+                    StatusPill(
+                      label: l10n.healthConnectSyncedBadge,
+                      color: colors.readinessGreen,
+                      icon: Icons.check_circle_outline_rounded,
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed:
+                          _syncingHealthConnect ? null : _syncHealthConnectNow,
+                      icon: const Icon(Icons.sync_rounded, size: 18),
+                      label: Text(
+                        _syncingHealthConnect
+                            ? l10n.settingsHealthConnectSyncing
+                            : l10n.settingsHealthConnectSyncBtn,
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 24),
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.local_fire_department_outlined,
+                        color: colorScheme.secondary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'Macrolab',
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              l10n.settingsMacrolabDesc,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _exportTodayJsonForMacrolab,
+                      icon: const Icon(Icons.data_object_rounded, size: 18),
+                      label: Text(l10n.settingsMacrolabExportBtn),
+                    ),
+                  ),
+                  const Divider(height: 24),
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.restaurant_menu_outlined,
+                        color: colorScheme.secondary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'ChefLab',
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              l10n.settingsChefLabDesc,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _launchChefLabPreview,
+                      icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                      label: Text(l10n.settingsChefLabBtn),
+                    ),
+                  ),
+                  const Divider(height: 24),
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.watch_rounded,
+                        color: colorScheme.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.settingsWearOsTitle,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              l10n.settingsWearOsDesc,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _checkWearOsConnection,
+                      icon: const Icon(Icons.bluetooth_connected_rounded, size: 18),
+                      label: Text(l10n.settingsWearOsCheckBtn),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(height: 14),
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.key_outlined,
+                        color: colorScheme.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.settingsGeminiKeyTitle,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ),
+                      if (!_loadingKey)
+                        StatusPill(
+                          label: _hasSavedKey
+                              ? l10n.settingsGeminiKeyConfigured
+                              : l10n.settingsGeminiKeyOfflineMode,
+                          color: _hasSavedKey
+                              ? colors.readinessGreen
+                              : colorScheme.secondary,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.settingsGeminiKeyDesc,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _apiKeyController,
+                    obscureText: _obscureKey,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      labelText: l10n.settingsGeminiKeyLabel,
+                      hintText: 'AIza...',
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                      suffixIcon: IconButton(
+                        tooltip: _obscureKey
+                            ? l10n.settingsGeminiShowKey
+                            : l10n.settingsGeminiHideKey,
+                        onPressed: () {
+                          setState(() => _obscureKey = !_obscureKey);
+                        },
+                        icon: Icon(
+                          _obscureKey
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: _saveApiKey,
+                          icon: const Icon(Icons.save_outlined, size: 18),
+                          label: Text(l10n.settingsGeminiSaveKey),
+                        ),
+                      ),
+                      if (_hasSavedKey) ...<Widget>[
+                        const SizedBox(width: 10),
+                        OutlinedButton(
+                          onPressed: _clearApiKey,
+                          child: Text(l10n.commonDelete),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            SectionCard(
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.storage_rounded,
+                    color: colorScheme.primary,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.settingsStorageTitle,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.settingsStorageSubtitle(
+                            DatabaseTables.databaseName,
+                            DatabaseTables.databaseVersion,
+                          ),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
+        ),
       ),
     );
   }

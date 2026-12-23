@@ -1,40 +1,54 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/app_database.dart';
 import '../database/database_tables.dart';
 
-/// Controlador ligero de tema con persistencia local en SQLite.
+/// Controlador reactivo de tema con valor predeterminado `ThemeMode.system`
+/// y persistencia local en `shared_preferences` (con lectura de respaldo en SQLite).
 class ThemeController extends ChangeNotifier {
   ThemeController({
     this._database,
-    ThemeMode initialMode = ThemeMode.dark,
+    ThemeMode initialMode = ThemeMode.system,
+    this._useInMemoryStore = false,
   }) : _themeMode = initialMode;
 
+  static const String _themePrefKey = 'formlab_theme_mode';
+
   final AppDatabase? _database;
+  final bool _useInMemoryStore;
   ThemeMode _themeMode;
 
   ThemeMode get themeMode => _themeMode;
 
-  /// Carga el tema guardado en `user_preferences` si existe.
+  /// Carga el tema guardado en `shared_preferences` (o migrado desde SQLite).
   Future<void> loadSavedTheme() async {
-    final db = _database;
-    if (db == null) {
+    if (_useInMemoryStore) {
       return;
     }
     try {
-      final stored = await db.getPreference(PreferenceKeys.themeMode);
-      final parsed = _parseThemeMode(stored);
+      final prefs = await SharedPreferences.getInstance();
+      final stored = prefs.getString(_themePrefKey);
+      var parsed = _parseThemeMode(stored);
+
+      if (parsed == null && _database != null) {
+        final legacy = await _database.getPreference(PreferenceKeys.themeMode);
+        parsed = _parseThemeMode(legacy);
+        if (parsed != null) {
+          await prefs.setString(_themePrefKey, parsed.name);
+        }
+      }
+
       if (parsed != null && parsed != _themeMode) {
         _themeMode = parsed;
         notifyListeners();
       }
     } catch (_) {
-      // Si el almacenamiento aún no está disponible (p. ej. entorno de pruebas),
-      // mantiene el tema por defecto sin interrumpir el arranque.
+      // Mantiene `ThemeMode.system` si el almacenamiento no está disponible.
     }
   }
 
-  /// Actualiza el modo de tema y lo persiste localmente.
+  /// Actualiza el modo de tema al instante y lo persiste en `shared_preferences`.
   Future<void> setThemeMode(ThemeMode mode) async {
     if (mode == _themeMode) {
       return;
@@ -42,14 +56,22 @@ class ThemeController extends ChangeNotifier {
     _themeMode = mode;
     notifyListeners();
 
-    final db = _database;
-    if (db == null) {
+    if (_useInMemoryStore) {
       return;
     }
     try {
-      await db.setPreference(PreferenceKeys.themeMode, mode.name);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_themePrefKey, mode.name);
     } catch (_) {
-      // Ignorado de forma segura en entornos sin plugin nativo SQLite.
+      // Ignorado de forma segura en entornos de prueba.
+    }
+    final db = _database;
+    if (db != null) {
+      try {
+        await db.setPreference(PreferenceKeys.themeMode, mode.name);
+      } catch (_) {
+        // Respaldo opcional.
+      }
     }
   }
 

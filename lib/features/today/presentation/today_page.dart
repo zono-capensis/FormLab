@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/models/daily_checkin.dart';
 import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
+import '../../../core/ecosystem/health_connect_readiness_service.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
@@ -30,6 +31,7 @@ class TodayPage extends StatefulWidget {
     this.routineRepository,
     this.mobilityRepository,
     this.ecosystemService,
+    this.healthConnectService,
     this.calculator = const ReadinessCalculatorService(),
   });
 
@@ -37,6 +39,7 @@ class TodayPage extends StatefulWidget {
   final RoutineRepository? routineRepository;
   final MobilityRepository? mobilityRepository;
   final EcosystemSyncService? ecosystemService;
+  final HealthConnectReadinessService? healthConnectService;
   final ReadinessCalculatorService calculator;
 
   @override
@@ -48,8 +51,10 @@ class _TodayPageState extends State<TodayPage> {
   late final RoutineRepository _routineRepository;
   late final MobilityRepository _mobilityRepository;
   late final EcosystemSyncService _ecosystemService;
+  late final HealthConnectReadinessService _healthConnectService;
 
   DailyCheckin? _todayCheckin;
+  HealthConnectBiometrics? _healthBiometrics;
   Routine? _primaryRoutine;
   List<MobilityRoutine> _mobilityRoutines = initialMobilitySeed;
   int _todayBurnedCalories = 0;
@@ -61,6 +66,8 @@ class _TodayPageState extends State<TodayPage> {
     _routineRepository = widget.routineRepository ?? RoutineRepository();
     _mobilityRepository = widget.mobilityRepository ?? MobilityRepository();
     _ecosystemService = widget.ecosystemService ?? EcosystemSyncService();
+    _healthConnectService =
+        widget.healthConnectService ?? HealthConnectReadinessService();
     _loadDashboard();
   }
 
@@ -70,6 +77,7 @@ class _TodayPageState extends State<TodayPage> {
       _routineRepository.getRoutines(),
       _mobilityRepository.getRoutines(),
       _ecosystemService.buildDailyExport(),
+      _ecosystemService.isHealthConnectEnabled(),
     ]);
     if (!mounted) {
       return;
@@ -77,9 +85,24 @@ class _TodayPageState extends State<TodayPage> {
     final routines = results[1]! as List<Routine>;
     final mobility = results[2]! as List<MobilityRoutine>;
     final todayExport = results[3]! as MacrolabDailyExport;
+    final healthConnectEnabled = results[4]! as bool;
+
+    HealthConnectBiometrics? syncedBiometrics;
+    if (healthConnectEnabled || widget.healthConnectService != null) {
+      final hcResult = await _healthConnectService.fetchLatestBiometrics(
+        requestPermissions: false,
+      );
+      if (hcResult.isSynced) {
+        syncedBiometrics = hcResult.biometrics;
+      }
+    }
+    if (!mounted) {
+      return;
+    }
 
     setState(() {
       _todayCheckin = results[0] as DailyCheckin?;
+      _healthBiometrics = syncedBiometrics;
       _primaryRoutine = routines.isNotEmpty ? routines.first : null;
       if (mobility.isNotEmpty) {
         _mobilityRoutines = mobility;
@@ -92,6 +115,7 @@ class _TodayPageState extends State<TodayPage> {
     final result = await CheckinModalSheet.show(
       context,
       initialCheckin: _todayCheckin,
+      healthBiometrics: _healthBiometrics,
     );
     if (result == null || !mounted) {
       return;
@@ -225,6 +249,7 @@ class _TodayPageState extends State<TodayPage> {
         const SizedBox(height: 16),
         MorningCheckinCard(
           checkin: _todayCheckin,
+          healthBiometrics: _healthBiometrics,
           onStartCheckin: _openCheckinSheet,
         ),
         const SizedBox(height: 20),
