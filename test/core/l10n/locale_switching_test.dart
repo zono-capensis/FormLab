@@ -25,7 +25,7 @@ void main() {
     expect(reloaded.locale, const Locale('en'));
   });
 
-  testWidgets('FormLabApp switches live between Spanish and English from Settings', (
+  testWidgets('FormLabApp switches live between Spanish and English from Settings tab', (
     tester,
   ) async {
     final localeController = LocaleController(
@@ -35,48 +35,59 @@ void main() {
 
     await tester.pumpWidget(
       FormLabApp(
-        themeController: ThemeController(),
+        themeController: ThemeController(useInMemoryStore: true),
         localeController: localeController,
       ),
     );
     await tester.pumpAndSettle();
 
-    // Starts in Spanish.
+    // Starts in Spanish with 5 tabs.
     expect(find.text('Hoy'), findsWidgets);
     expect(find.text('Entreno'), findsOneWidget);
     expect(find.text('Movilidad'), findsOneWidget);
     expect(find.text('Progreso'), findsOneWidget);
+    expect(find.text('Ajustes'), findsOneWidget);
 
-    // Open Settings and switch language to English.
-    await tester.tap(find.byTooltip('Ajustes'));
+    // Switch to Settings bottom tab and choose English.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Ajustes'),
+      ),
+    );
     await tester.pumpAndSettle();
+
+    final settingsScrollable = find
+        .descendant(
+          of: find.byType(IndexedStack),
+          matching: find.byType(Scrollable),
+        )
+        .last;
 
     await tester.scrollUntilVisible(
       find.text('English'),
       150,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: settingsScrollable,
     );
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
 
-    // Settings updates immediately to English.
-    expect(find.text('Settings'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Language'),
-      -150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Language'), findsOneWidget);
+    // Settings tab and navigation labels update immediately to English.
+    expect(find.text('Settings'), findsWidgets);
     expect(find.text('App language'), findsOneWidget);
-
-    // Return to main shell and verify all 4 tabs updated to English.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-
-    expect(find.text('Today'), findsWidgets);
+    expect(find.text('Today'), findsOneWidget);
     expect(find.text('Workout'), findsOneWidget);
     expect(find.text('Mobility'), findsOneWidget);
     expect(find.text('Progress'), findsOneWidget);
+
+    // Switch back to Today tab and verify localized content.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Today'),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Readiness Traffic Light'), findsOneWidget);
   });
 }

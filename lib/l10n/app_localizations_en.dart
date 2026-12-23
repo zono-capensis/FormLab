@@ -2052,4 +2052,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsWearOsDisconnectedMsg =>
       'No Wear OS watch paired right now. Data Layer bridge (com.zonocapensis.formlab/wear_sync) is ready.';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get settingsGeminiTestBtn => 'Test';
+
+  @override
+  String get settingsGeminiTestingBtn => 'Testing...';
+
+  @override
+  String settingsGeminiTestSuccess(String model) {
+    return 'Connected to Gemini successfully · Model: $model';
+  }
+
+  @override
+  String get settingsGeminiTestMissingKey =>
+      'Enter a Gemini API Key first to test the connection.';
+
+  @override
+  String settingsGeminiTestErrorHttp(int code, String reason) {
+    return 'HTTP $code: $reason';
+  }
+
+  @override
+  String settingsGeminiTestErrorNetwork(String reason) {
+    return 'Connection failed: $reason';
+  }
 }

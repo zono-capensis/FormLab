@@ -2061,4 +2061,32 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsWearOsDisconnectedMsg =>
       'No hay un reloj Wear OS conectado ahora. El puente Data Layer (com.zonocapensis.formlab/wear_sync) está listo.';
+
+  @override
+  String get navSettings => 'Ajustes';
+
+  @override
+  String get settingsGeminiTestBtn => 'Prueba';
+
+  @override
+  String get settingsGeminiTestingBtn => 'Probando...';
+
+  @override
+  String settingsGeminiTestSuccess(String model) {
+    return 'Conexión exitosa con Gemini · Modelo: $model';
+  }
+
+  @override
+  String get settingsGeminiTestMissingKey =>
+      'Ingresa una API Key de Gemini primero para probar la conexión.';
+
+  @override
+  String settingsGeminiTestErrorHttp(int code, String reason) {
+    return 'Error HTTP $code: $reason';
+  }
+
+  @override
+  String settingsGeminiTestErrorNetwork(String reason) {
+    return 'Error de conexión: $reason';
+  }
 }

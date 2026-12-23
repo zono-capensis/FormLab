@@ -180,5 +180,133 @@ void main() {
       expect(advice.statusNote, contains('API Key inválida'));
       expect(advice.message, contains('Press de pecho en máquina convergente'));
     });
+
+    test('builds unencoded generateContent URI without duplicating models/ and trims API key', () async {
+      Uri? requestedUri;
+      String? receivedKey;
+      final mockClient = MockClient((request) async {
+        requestedUri = request.url;
+        receivedKey = request.headers['x-goog-api-key'];
+        return http.Response(
+          jsonEncode(<String, Object?>{
+            'candidates': <Object>[
+              <String, Object?>{
+                'content': <String, Object?>{
+                  'parts': <Object>[
+                    <String, String>{'text': 'OK'},
+                  ],
+                },
+              },
+            ],
+          }),
+          200,
+        );
+      });
+
+      final coach = GeminiCoachService(
+        settingsRepository: AiSettingsRepository(useInMemoryStore: true),
+        httpClient: mockClient,
+        modelName: '  models/gemini-2.5-flash  ',
+      );
+
+      final result = await coach.testConnection(
+        apiKeyOverride: '  trimmed-key-123  ',
+      );
+
+      expect(result.success, isTrue);
+      expect(result.modelUsed, 'gemini-2.5-flash');
+      expect(result.replyPreview, 'OK');
+      expect(receivedKey, 'trimmed-key-123');
+      expect(
+        requestedUri.toString(),
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      );
+      expect(requestedUri.toString(), isNot(contains('%3A')));
+      expect(requestedUri.toString(), isNot(contains('models/models/')));
+    });
+
+    test('recovers automatically from HTTP 404 by falling back to active Flash model', () async {
+      final requestedPaths = <String>[];
+      final mockClient = MockClient((request) async {
+        requestedPaths.add(request.url.path);
+        if (request.url.path.contains('gemini-2.5-flash:generateContent')) {
+          return http.Response(
+            jsonEncode(<String, Object?>{
+              'error': <String, Object?>{
+                'code': 404,
+                'message': 'models/gemini-2.5-flash is not found',
+              },
+            }),
+            404,
+          );
+        }
+        return http.Response(
+          jsonEncode(<String, Object?>{
+            'candidates': <Object>[
+              <String, Object?>{
+                'content': <String, Object?>{
+                  'parts': <Object>[
+                    <String, String>{'text': 'OK'},
+                  ],
+                },
+              },
+            ],
+          }),
+          200,
+        );
+      });
+
+      final coach = GeminiCoachService(
+        settingsRepository: AiSettingsRepository(inMemoryApiKey: 'test-key'),
+        httpClient: mockClient,
+      );
+
+      final result = await coach.testConnection();
+      expect(result.success, isTrue);
+      expect(result.modelUsed, 'gemini-flash-latest');
+      expect(requestedPaths.length, 2);
+    });
+
+    test('distinguishes HTTP 400/401/403, 404 and 429 error diagnostics clearly', () async {
+      Future<GeminiConnectionTestResult> runWithStatus(
+        int code,
+        String apiMessage,
+      ) {
+        final mockClient = MockClient((request) async {
+          if (request.method == 'GET') {
+            return http.Response('{"models":[]}', 200);
+          }
+          return http.Response(
+            jsonEncode(<String, Object?>{
+              'error': <String, Object?>{'code': code, 'message': apiMessage},
+            }),
+            code,
+          );
+        });
+        final coach = GeminiCoachService(
+          settingsRepository: AiSettingsRepository(inMemoryApiKey: 'test-key'),
+          httpClient: mockClient,
+        );
+        return coach.testConnection();
+      }
+
+      final r400 = await runWithStatus(400, 'API key not valid.');
+      expect(r400.success, isFalse);
+      expect(r400.statusCode, 400);
+      expect(r400.errorReason, contains('API Key inválida'));
+      expect(r400.errorReason, contains('API key not valid.'));
+
+      final r404 = await runWithStatus(404, 'Model not found');
+      expect(r404.success, isFalse);
+      expect(r404.statusCode, 404);
+      expect(r404.errorReason, contains('no encontrado'));
+      expect(r404.errorReason, contains('Model not found'));
+
+      final r429 = await runWithStatus(429, 'Quota exceeded');
+      expect(r429.success, isFalse);
+      expect(r429.statusCode, 429);
+      expect(r429.errorReason, contains('cuota'));
+      expect(r429.errorReason, contains('Quota exceeded'));
+    });
   });
 }

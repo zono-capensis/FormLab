@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:formlab/core/ai/ai_settings_repository.dart';
 import 'package:formlab/core/ai/gemini_coach_service.dart';
@@ -12,6 +14,8 @@ import 'package:formlab/features/workout/domain/routine.dart';
 import 'package:formlab/features/workout/domain/workout_session.dart';
 import 'package:formlab/features/workout/presentation/active_workout_screen.dart';
 import 'package:formlab/l10n/app_localizations.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -157,5 +161,81 @@ void main() {
 
     expect(await aiSettings.getGeminiApiKey(), isNull);
     expect(find.text('Modo offline'), findsOneWidget);
+  });
+
+  testWidgets('SettingsPage Test button verifies Gemini API connection and reports status', (
+    tester,
+  ) async {
+    final aiSettings = AiSettingsRepository(useInMemoryStore: true);
+    var shouldSucceed = true;
+    final mockClient = MockClient((request) async {
+      if (shouldSucceed) {
+        return http.Response(
+          jsonEncode(<String, Object?>{
+            'candidates': <Object>[
+              <String, Object?>{
+                'content': <String, Object?>{
+                  'parts': <Object>[
+                    <String, String>{'text': 'OK'},
+                  ],
+                },
+              },
+            ],
+          }),
+          200,
+        );
+      }
+      return http.Response(
+        jsonEncode(<String, Object?>{
+          'error': <String, Object?>{
+            'code': 403,
+            'message': 'API key invalid',
+          },
+        }),
+        403,
+      );
+    });
+
+    final coach = GeminiCoachService(
+      settingsRepository: aiSettings,
+      httpClient: mockClient,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: SettingsPage(
+          themeController: ThemeController(useInMemoryStore: true),
+          aiSettingsRepository: aiSettings,
+          coachService: coach,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Prueba'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(find.byType(TextField), '  AIzaTestKey  ');
+    await tester.tap(find.text('Prueba'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Conexión exitosa con Gemini · Modelo: gemini-2.5-flash'),
+      findsOneWidget,
+    );
+
+    // Simulate HTTP 403 error on next test press.
+    shouldSucceed = false;
+    await tester.tap(find.text('Prueba'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Error HTTP 403'), findsOneWidget);
+    expect(find.textContaining('API key invalid'), findsOneWidget);
   });
 }

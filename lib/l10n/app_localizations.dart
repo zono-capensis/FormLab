@@ -3669,6 +3669,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No Wear OS watch paired right now. Data Layer bridge (com.zonocapensis.formlab/wear_sync) is ready.'**
   String get settingsWearOsDisconnectedMsg;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @settingsGeminiTestBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get settingsGeminiTestBtn;
+
+  /// No description provided for @settingsGeminiTestingBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing...'**
+  String get settingsGeminiTestingBtn;
+
+  /// No description provided for @settingsGeminiTestSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to Gemini successfully · Model: {model}'**
+  String settingsGeminiTestSuccess(String model);
+
+  /// No description provided for @settingsGeminiTestMissingKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Gemini API Key first to test the connection.'**
+  String get settingsGeminiTestMissingKey;
+
+  /// No description provided for @settingsGeminiTestErrorHttp.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP {code}: {reason}'**
+  String settingsGeminiTestErrorHttp(int code, String reason);
+
+  /// No description provided for @settingsGeminiTestErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed: {reason}'**
+  String settingsGeminiTestErrorNetwork(String reason);
 }
 
 class _AppLocalizationsDelegate

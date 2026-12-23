@@ -24,6 +24,25 @@ class CoachAdvice {
   final List<String> suggestedSwaps;
 }
 
+/// Resultado de la prueba directa de conectividad con Gemini desde Ajustes.
+class GeminiConnectionTestResult {
+  const GeminiConnectionTestResult({
+    required this.success,
+    required this.modelUsed,
+    this.statusCode,
+    this.replyPreview,
+    this.errorReason,
+    this.missingKey = false,
+  });
+
+  final bool success;
+  final String modelUsed;
+  final int? statusCode;
+  final String? replyPreview;
+  final String? errorReason;
+  final bool missingKey;
+}
+
 /// Cliente REST ligero para Gemini (BYOK) con fallback garantizado al motor offline.
 class GeminiCoachService {
   GeminiCoachService({
@@ -39,11 +58,84 @@ class GeminiCoachService {
 
   static const String defaultModel = 'gemini-2.5-flash';
 
+  static const List<String> _fallbackModels = <String>[
+    'gemini-flash-latest',
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash',
+  ];
+
   final AiSettingsRepository _settingsRepository;
   final http.Client _httpClient;
   final ExerciseAdaptationService _adaptationService;
   final String modelName;
   final Duration timeout;
+
+  String? _resolvedModel;
+
+  /// Normaliza el identificador del modelo eliminando espacios y un prefijo
+  /// duplicado `models/` para evitar rutas mal formadas (`/models/models/...`).
+  static String normalizeModelName(String raw) {
+    var cleaned = raw.trim();
+    while (cleaned.startsWith('models/')) {
+      cleaned = cleaned.substring('models/'.length).trim();
+    }
+    return cleaned.isEmpty ? defaultModel : cleaned;
+  }
+
+  /// Construye la URI exacta de `generateContent` sin codificar `:` como `%3A`.
+  ///
+  /// Nota: `Uri.https(host, '/v1beta/models/$model:generateContent')` codifica
+  /// `:` a `%3A` en Dart, provocando `HTTP 404` en la API REST de Gemini.
+  static Uri buildGenerateContentUri(String model) {
+    final normalized = normalizeModelName(model);
+    return Uri.parse(
+      'https://generativelanguage.googleapis.com/v1beta/models/'
+      '$normalized:generateContent',
+    );
+  }
+
+  /// Prueba la API Key enviando un prompt mínimo (`"Responde solo: OK"`).
+  Future<GeminiConnectionTestResult> testConnection({
+    String? apiKeyOverride,
+  }) async {
+    final rawKey = (apiKeyOverride != null && apiKeyOverride.trim().isNotEmpty)
+        ? apiKeyOverride.trim()
+        : (await _settingsRepository.getGeminiApiKey())?.trim();
+
+    final primaryModel = normalizeModelName(_resolvedModel ?? modelName);
+
+    if (rawKey == null || rawKey.isEmpty) {
+      return GeminiConnectionTestResult(
+        success: false,
+        modelUsed: primaryModel,
+        missingKey: true,
+      );
+    }
+
+    final attempt = await _sendWith404Recovery(
+      apiKey: rawKey,
+      prompt: 'Responde solo: OK',
+      maxOutputTokens: 24,
+      temperature: 0.0,
+    );
+
+    if (attempt.succeeded) {
+      return GeminiConnectionTestResult(
+        success: true,
+        modelUsed: attempt.modelUsed,
+        statusCode: 200,
+        replyPreview: attempt.text,
+      );
+    }
+
+    return GeminiConnectionTestResult(
+      success: false,
+      modelUsed: attempt.modelUsed,
+      statusCode: attempt.statusCode,
+      errorReason: attempt.detailedReason,
+    );
+  }
 
   /// Sugiere una modificación breve y accionable para la sesión o rutina del día.
   Future<CoachAdvice> askSessionAdjustment({
@@ -52,7 +144,7 @@ class GeminiCoachService {
     required List<Exercise> currentExercises,
     required List<Exercise> catalog,
   }) async {
-    final apiKey = await _settingsRepository.getGeminiApiKey();
+    final apiKey = (await _settingsRepository.getGeminiApiKey())?.trim();
     final offlineFallback = _buildOfflineSessionAdjustment(
       userQuestion: userQuestion,
       sessionTitle: sessionTitle,
@@ -60,7 +152,7 @@ class GeminiCoachService {
       catalog: catalog,
     );
 
-    if (apiKey == null) {
+    if (apiKey == null || apiKey.isEmpty) {
       return CoachAdvice(
         message: offlineFallback.message,
         fromAi: false,
@@ -105,7 +197,7 @@ Indica qué ajustar hoy (series, descansos o reemplazos seguros) manteniendo el 
     required SwapReason reason,
     String? userFeelings,
   }) async {
-    final apiKey = await _settingsRepository.getGeminiApiKey();
+    final apiKey = (await _settingsRepository.getGeminiApiKey())?.trim();
     final offlineMessage = _buildOfflineSwapExplanation(
       original: original,
       replacement: replacement,
@@ -117,7 +209,7 @@ Indica qué ajustar hoy (series, descansos o reemplazos seguros) manteniendo el 
       sourceLabel: 'Motor Offline',
     );
 
-    if (apiKey == null) {
+    if (apiKey == null || apiKey.isEmpty) {
       return CoachAdvice(
         message: offlineMessage,
         fromAi: false,
@@ -147,10 +239,112 @@ $feelingsLine
     required String prompt,
     required CoachAdvice offlineFallback,
   }) async {
-    final uri = Uri.https(
-      'generativelanguage.googleapis.com',
-      '/v1beta/models/$modelName:generateContent',
+    final attempt = await _sendWith404Recovery(
+      apiKey: apiKey.trim(),
+      prompt: prompt,
+      maxOutputTokens: 320,
+      temperature: 0.4,
     );
+
+    if (attempt.succeeded && attempt.text != null && attempt.text!.isNotEmpty) {
+      return CoachAdvice(
+        message: attempt.text!,
+        fromAi: true,
+        sourceLabel: 'Gemini IA',
+        suggestedSwaps: offlineFallback.suggestedSwaps,
+      );
+    }
+
+    return CoachAdvice(
+      message: offlineFallback.message,
+      fromAi: false,
+      sourceLabel: 'Motor Offline',
+      statusNote: '${attempt.coachStatusNote} · respaldo offline activo.',
+      suggestedSwaps: offlineFallback.suggestedSwaps,
+    );
+  }
+
+  Future<_GeminiRequestOutcome> _sendWith404Recovery({
+    required String apiKey,
+    required String prompt,
+    required int maxOutputTokens,
+    required double temperature,
+  }) async {
+    final cleanKey = apiKey.trim();
+    final primary = normalizeModelName(_resolvedModel ?? modelName);
+
+    final firstOutcome = await _postGenerateContent(
+      model: primary,
+      apiKey: cleanKey,
+      prompt: prompt,
+      maxOutputTokens: maxOutputTokens,
+      temperature: temperature,
+    );
+
+    if (firstOutcome.succeeded || firstOutcome.statusCode != 404) {
+      if (firstOutcome.succeeded) {
+        _resolvedModel = primary;
+      }
+      return firstOutcome;
+    }
+
+    // Si el modelo configurado devolvió HTTP 404, intenta modelos Flash activos
+    // y, como último recurso, consulta GET /v1beta/models para descubrir uno vigente.
+    final tried = <String>{primary};
+    var lastOutcome = firstOutcome;
+
+    for (final candidate in _fallbackModels) {
+      final normalized = normalizeModelName(candidate);
+      if (!tried.add(normalized)) {
+        continue;
+      }
+      final outcome = await _postGenerateContent(
+        model: normalized,
+        apiKey: cleanKey,
+        prompt: prompt,
+        maxOutputTokens: maxOutputTokens,
+        temperature: temperature,
+      );
+      if (outcome.succeeded) {
+        _resolvedModel = normalized;
+        return outcome;
+      }
+      lastOutcome = outcome;
+      if (outcome.statusCode != 404) {
+        return outcome;
+      }
+    }
+
+    final discovered = await _discoverAvailableFlashModel(
+      apiKey: cleanKey,
+      exclude: tried,
+    );
+    if (discovered != null) {
+      final outcome = await _postGenerateContent(
+        model: discovered,
+        apiKey: cleanKey,
+        prompt: prompt,
+        maxOutputTokens: maxOutputTokens,
+        temperature: temperature,
+      );
+      if (outcome.succeeded) {
+        _resolvedModel = discovered;
+      }
+      return outcome;
+    }
+
+    return lastOutcome;
+  }
+
+  Future<_GeminiRequestOutcome> _postGenerateContent({
+    required String model,
+    required String apiKey,
+    required String prompt,
+    required int maxOutputTokens,
+    required double temperature,
+  }) async {
+    final cleanModel = normalizeModelName(model);
+    final uri = buildGenerateContentUri(cleanModel);
 
     try {
       final response = await _httpClient
@@ -158,7 +352,7 @@ $feelingsLine
             uri,
             headers: <String, String>{
               'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey,
+              'x-goog-api-key': apiKey.trim(),
             },
             body: jsonEncode(<String, Object?>{
               'contents': <Object>[
@@ -170,8 +364,8 @@ $feelingsLine
                 },
               ],
               'generationConfig': <String, Object?>{
-                'temperature': 0.4,
-                'maxOutputTokens': 320,
+                'temperature': temperature,
+                'maxOutputTokens': maxOutputTokens,
               },
             }),
           )
@@ -180,42 +374,169 @@ $feelingsLine
       if (response.statusCode == 200) {
         final text = _extractResponseText(response.body);
         if (text != null && text.isNotEmpty) {
-          return CoachAdvice(
-            message: text,
-            fromAi: true,
-            sourceLabel: 'Gemini IA',
-            suggestedSwaps: offlineFallback.suggestedSwaps,
+          return _GeminiRequestOutcome(
+            succeeded: true,
+            modelUsed: cleanModel,
+            statusCode: 200,
+            text: text,
+            detailedReason: 'OK',
+            coachStatusNote: 'OK',
           );
         }
+        return _GeminiRequestOutcome(
+          succeeded: false,
+          modelUsed: cleanModel,
+          statusCode: 200,
+          detailedReason: 'Respuesta vacía del modelo $cleanModel.',
+          coachStatusNote: 'Respuesta vacía de Gemini',
+        );
       }
 
-      final errorNote = response.statusCode == 401 || response.statusCode == 403
-          ? 'API Key inválida o sin permisos · respaldo offline activo.'
-          : 'Gemini no disponible (HTTP ${response.statusCode}) · respaldo offline activo.';
-
-      return CoachAdvice(
-        message: offlineFallback.message,
-        fromAi: false,
-        sourceLabel: 'Motor Offline',
-        statusNote: errorNote,
-        suggestedSwaps: offlineFallback.suggestedSwaps,
+      final apiErrorMessage = _extractApiErrorMessage(response.body);
+      final formatted = _formatHttpError(
+        statusCode: response.statusCode,
+        model: cleanModel,
+        apiMessage: apiErrorMessage,
+      );
+      return _GeminiRequestOutcome(
+        succeeded: false,
+        modelUsed: cleanModel,
+        statusCode: response.statusCode,
+        detailedReason: formatted.detailed,
+        coachStatusNote: formatted.short,
       );
     } on TimeoutException {
-      return CoachAdvice(
-        message: offlineFallback.message,
-        fromAi: false,
-        sourceLabel: 'Motor Offline',
-        statusNote: 'Tiempo de espera agotado · respaldo offline activo.',
-        suggestedSwaps: offlineFallback.suggestedSwaps,
+      return _GeminiRequestOutcome(
+        succeeded: false,
+        modelUsed: cleanModel,
+        detailedReason: 'Tiempo de espera agotado (${timeout.inSeconds}s).',
+        coachStatusNote: 'Tiempo de espera agotado',
       );
+    } catch (error) {
+      return _GeminiRequestOutcome(
+        succeeded: false,
+        modelUsed: cleanModel,
+        detailedReason: 'Sin conexión a internet ($error).',
+        coachStatusNote: 'Sin conexión a internet',
+      );
+    }
+  }
+
+  Future<String?> _discoverAvailableFlashModel({
+    required String apiKey,
+    required Set<String> exclude,
+  }) async {
+    try {
+      final uri = Uri.parse(
+        'https://generativelanguage.googleapis.com/v1beta/models',
+      );
+      final response = await _httpClient
+          .get(
+            uri,
+            headers: <String, String>{
+              'x-goog-api-key': apiKey.trim(),
+            },
+          )
+          .timeout(timeout);
+      if (response.statusCode != 200) {
+        return null;
+      }
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+      final models = decoded['models'];
+      if (models is! List<dynamic>) {
+        return null;
+      }
+
+      String? firstAnyGemini;
+      for (final item in models) {
+        if (item is! Map<String, dynamic>) {
+          continue;
+        }
+        final rawName = item['name'];
+        final methods = item['supportedGenerationMethods'];
+        if (rawName is! String || methods is! List<dynamic>) {
+          continue;
+        }
+        if (!methods.contains('generateContent')) {
+          continue;
+        }
+        final normalized = normalizeModelName(rawName);
+        if (exclude.contains(normalized)) {
+          continue;
+        }
+        final lower = normalized.toLowerCase();
+        if (lower.contains('gemini') &&
+            lower.contains('flash') &&
+            !lower.contains('tts') &&
+            !lower.contains('image')) {
+          return normalized;
+        }
+        if (firstAnyGemini == null &&
+            lower.contains('gemini') &&
+            !lower.contains('embedding')) {
+          firstAnyGemini = normalized;
+        }
+      }
+      return firstAnyGemini;
     } catch (_) {
-      return CoachAdvice(
-        message: offlineFallback.message,
-        fromAi: false,
-        sourceLabel: 'Motor Offline',
-        statusNote: 'Sin conexión a internet · respaldo offline activo.',
-        suggestedSwaps: offlineFallback.suggestedSwaps,
-      );
+      return null;
+    }
+  }
+
+  ({String short, String detailed}) _formatHttpError({
+    required int statusCode,
+    required String model,
+    String? apiMessage,
+  }) {
+    final suffix =
+        apiMessage != null && apiMessage.isNotEmpty ? ' ($apiMessage)' : '';
+    return switch (statusCode) {
+      400 || 401 || 403 => (
+        short: 'API Key inválida o sin permisos (HTTP $statusCode)',
+        detailed: 'API Key inválida o sin permisos$suffix',
+      ),
+      404 => (
+        short: 'Modelo o endpoint no encontrado (HTTP 404 · $model)',
+        detailed: 'Modelo "$model" o endpoint no encontrado$suffix',
+      ),
+      429 => (
+        short: 'Límite de cuota alcanzado en Gemini (HTTP 429)',
+        detailed: 'Límite de cuota o tasa alcanzado$suffix',
+      ),
+      _ => (
+        short: 'Gemini no disponible (HTTP $statusCode)',
+        detailed: apiMessage != null && apiMessage.isNotEmpty
+            ? apiMessage
+            : 'Error inesperado del servidor Gemini.',
+      ),
+    };
+  }
+
+  String? _extractApiErrorMessage(String rawBody) {
+    try {
+      final decoded = jsonDecode(rawBody);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+      final error = decoded['error'];
+      if (error is Map<String, dynamic>) {
+        final msg = error['message'];
+        if (msg is String && msg.trim().isNotEmpty) {
+          return msg.trim();
+        }
+        final status = error['status'];
+        if (status is String && status.trim().isNotEmpty) {
+          return status.trim();
+        }
+      } else if (error is String && error.trim().isNotEmpty) {
+        return error.trim();
+      }
+      return null;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -381,4 +702,22 @@ $feelingsLine
         '${replacement.name} está etiquetado como "${JointFriendlyTags.labelFor(reason.jointTag!)}" mientras conserva trabajo útil sobre ${replacement.primaryMuscle.label}. Consejo: $cue',
     };
   }
+}
+
+class _GeminiRequestOutcome {
+  const _GeminiRequestOutcome({
+    required this.succeeded,
+    required this.modelUsed,
+    required this.detailedReason,
+    required this.coachStatusNote,
+    this.statusCode,
+    this.text,
+  });
+
+  final bool succeeded;
+  final String modelUsed;
+  final int? statusCode;
+  final String? text;
+  final String detailedReason;
+  final String coachStatusNote;
 }

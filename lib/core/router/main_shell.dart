@@ -6,36 +6,38 @@ import '../../features/settings/presentation/settings_page.dart';
 import '../../features/today/presentation/today_page.dart';
 import '../../features/workout/presentation/workout_page.dart';
 import '../l10n/l10n_extensions.dart';
-import 'app_routes.dart';
+import '../l10n/locale_controller.dart';
+import '../theme/theme_controller.dart';
 
-/// Contenedor principal con AppBar, IndexedStack y NavigationBar de 4 pestañas.
+/// Contenedor principal con AppBar, Drawer, IndexedStack y NavigationBar de 5 pestañas:
+/// Hoy, Entreno, Movilidad, Progreso y Ajustes.
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  MainShell({
+    super.key,
+    ThemeController? themeController,
+    LocaleController? localeController,
+  }) : themeController = themeController ?? ThemeController(),
+       localeController = localeController ?? LocaleController();
+
+  final ThemeController themeController;
+  final LocaleController localeController;
 
   @override
   State<MainShell> createState() => _MainShellState();
 }
 
 class _MainShellState extends State<MainShell> {
+  static const int _settingsTabIndex = 4;
+
   int _selectedIndex = 0;
-
-  static const List<Widget> _pages = <Widget>[
-    TodayPage(),
-    WorkoutPage(),
-    MobilityPage(),
-    ProgressPage(),
-  ];
-
-  void _openSettings([SettingsSection section = SettingsSection.all]) {
-    Navigator.of(context).pushNamed(
-      AppRoutes.settings,
-      arguments: section,
-    );
-  }
+  SettingsSection _settingsSection = SettingsSection.all;
 
   void _openSettingsFromDrawer(SettingsSection section) {
     Navigator.of(context).pop();
-    _openSettings(section);
+    setState(() {
+      _settingsSection = section;
+      _selectedIndex = _settingsTabIndex;
+    });
   }
 
   @override
@@ -63,6 +65,11 @@ class _MainShellState extends State<MainShell> {
         label: l10n.navProgress,
         icon: Icons.insights_outlined,
         selectedIcon: Icons.insights_rounded,
+      ),
+      _ShellDestination(
+        label: l10n.navSettings,
+        icon: Icons.settings_outlined,
+        selectedIcon: Icons.settings_rounded,
       ),
     ];
 
@@ -172,18 +179,21 @@ class _MainShellState extends State<MainShell> {
             Text(currentDestination.label),
           ],
         ),
-        actions: <Widget>[
-          IconButton(
-            tooltip: l10n.settingsTitle,
-            onPressed: _openSettings,
-            icon: const Icon(Icons.settings_outlined),
-          ),
-          const SizedBox(width: 4),
-        ],
       ),
       body: IndexedStack(
         index: _selectedIndex,
-        children: _pages,
+        children: <Widget>[
+          const TodayPage(),
+          const WorkoutPage(),
+          const MobilityPage(),
+          const ProgressPage(),
+          SettingsPage(
+            themeController: widget.themeController,
+            localeController: widget.localeController,
+            initialSection: _settingsSection,
+            embedded: true,
+          ),
+        ],
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(

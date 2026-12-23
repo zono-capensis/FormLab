@@ -92,7 +92,10 @@ abstract final class AppRoutes {
       default:
         return MaterialPageRoute<void>(
           settings: routeSettings,
-          builder: (_) => const MainShell(),
+          builder: (_) => MainShell(
+            themeController: themeController,
+            localeController: localeController,
+          ),
         );
     }
   }

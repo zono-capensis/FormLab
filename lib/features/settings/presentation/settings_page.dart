@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ai/ai_settings_repository.dart';
+import '../../../core/ai/gemini_coach_service.dart';
 import '../../../core/database/database_tables.dart';
 import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
@@ -36,7 +37,9 @@ class SettingsPage extends StatefulWidget {
     required this.themeController,
     LocaleController? localeController,
     this.initialSection = SettingsSection.all,
+    this.embedded = false,
     this.aiSettingsRepository,
+    this.coachService,
     this.mobilityRepository,
     this.ecosystemService,
     this.healthConnectService,
@@ -48,7 +51,9 @@ class SettingsPage extends StatefulWidget {
   final ThemeController themeController;
   final LocaleController localeController;
   final SettingsSection initialSection;
+  final bool embedded;
   final AiSettingsRepository? aiSettingsRepository;
+  final GeminiCoachService? coachService;
   final MobilityRepository? mobilityRepository;
   final EcosystemSyncService? ecosystemService;
   final HealthConnectReadinessService? healthConnectService;
@@ -62,6 +67,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   late final AiSettingsRepository _aiSettingsRepository;
+  late final GeminiCoachService _coachService;
   late final MobilityRepository _mobilityRepository;
   late final EcosystemSyncService _ecosystemService;
   late final HealthConnectReadinessService _healthConnectService;
@@ -74,6 +80,8 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _obscureKey = true;
   bool _hasSavedKey = false;
   bool _loadingKey = true;
+  bool _testingApiKey = false;
+  GeminiConnectionTestResult? _geminiTestResult;
   bool _healthConnectEnabled = false;
   bool _syncingHealthConnect = false;
   HealthConnectBiometrics? _lastSyncedBiometrics;
@@ -91,6 +99,9 @@ class _SettingsPageState extends State<SettingsPage> {
     _selectedSection = widget.initialSection;
     _aiSettingsRepository =
         widget.aiSettingsRepository ?? AiSettingsRepository();
+    _coachService =
+        widget.coachService ??
+        GeminiCoachService(settingsRepository: _aiSettingsRepository);
     _mobilityRepository = widget.mobilityRepository ?? MobilityRepository();
     _ecosystemService = widget.ecosystemService ?? EcosystemSyncService();
     _healthConnectService =
@@ -100,6 +111,17 @@ class _SettingsPageState extends State<SettingsPage> {
         widget.userProfileRepository ?? UserProfileRepository();
     _mesocycleRepository = widget.mesocycleRepository ?? MesocycleRepository();
     _loadSettings();
+  }
+
+  @override
+  void didUpdateWidget(covariant SettingsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialSection != widget.initialSection &&
+        _selectedSection != widget.initialSection) {
+      setState(() {
+        _selectedSection = widget.initialSection;
+      });
+    }
   }
 
   @override
@@ -474,7 +496,10 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!mounted) {
       return;
     }
-    setState(() => _hasSavedKey = true);
+    setState(() {
+      _hasSavedKey = true;
+      _geminiTestResult = null;
+    });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -485,6 +510,26 @@ class _SettingsPageState extends State<SettingsPage> {
       );
   }
 
+  Future<void> _testGeminiApiKey() async {
+    if (_testingApiKey) {
+      return;
+    }
+    setState(() {
+      _testingApiKey = true;
+      _geminiTestResult = null;
+    });
+    final result = await _coachService.testConnection(
+      apiKeyOverride: _apiKeyController.text.trim(),
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _testingApiKey = false;
+      _geminiTestResult = result;
+    });
+  }
+
   Future<void> _clearApiKey() async {
     final l10n = context.l10n;
     await _aiSettingsRepository.clearGeminiApiKey();
@@ -492,7 +537,10 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!mounted) {
       return;
     }
-    setState(() => _hasSavedKey = false);
+    setState(() {
+      _hasSavedKey = false;
+      _geminiTestResult = null;
+    });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -521,11 +569,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsTitle),
-      ),
-      body: SingleChildScrollView(
+    final bodyContent = SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1116,15 +1160,44 @@ class _SettingsPageState extends State<SettingsPage> {
                           label: Text(l10n.settingsGeminiSaveKey),
                         ),
                       ),
-                      if (_hasSavedKey) ...<Widget>[
-                        const SizedBox(width: 10),
-                        OutlinedButton(
-                          onPressed: _clearApiKey,
-                          child: Text(l10n.commonDelete),
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        onPressed: _testingApiKey ? null : _testGeminiApiKey,
+                        icon: _testingApiKey
+                            ? const SizedBox(
+                                width: 15,
+                                height: 15,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.bolt_rounded, size: 18),
+                        label: Text(
+                          _testingApiKey
+                              ? l10n.settingsGeminiTestingBtn
+                              : l10n.settingsGeminiTestBtn,
                         ),
-                      ],
+                      ),
                     ],
                   ),
+                  if (_hasSavedKey) ...<Widget>[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _clearApiKey,
+                        icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                        label: Text(l10n.commonDelete),
+                      ),
+                    ),
+                  ],
+                  if (_geminiTestResult != null) ...<Widget>[
+                    const SizedBox(height: 12),
+                    _GeminiTestResultBanner(
+                      result: _geminiTestResult!,
+                      colors: colors,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1165,6 +1238,83 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ],
         ),
+      );
+
+    if (widget.embedded) {
+      return bodyContent;
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.settingsTitle),
+      ),
+      body: bodyContent,
+    );
+  }
+}
+
+class _GeminiTestResultBanner extends StatelessWidget {
+  const _GeminiTestResultBanner({
+    required this.result,
+    required this.colors,
+  });
+
+  final GeminiConnectionTestResult result;
+  final FormLabColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final isSuccess = result.success;
+    final accent = isSuccess ? colors.readinessGreen : colors.readinessRed;
+
+    final String message;
+    if (isSuccess) {
+      final base = l10n.settingsGeminiTestSuccess(result.modelUsed);
+      final reply = result.replyPreview?.trim();
+      message = (reply != null && reply.isNotEmpty) ? '$base ($reply)' : base;
+    } else if (result.missingKey) {
+      message = l10n.settingsGeminiTestMissingKey;
+    } else if (result.statusCode != null) {
+      message = l10n.settingsGeminiTestErrorHttp(
+        result.statusCode!,
+        result.errorReason ?? '',
+      );
+    } else {
+      message = l10n.settingsGeminiTestErrorNetwork(result.errorReason ?? '');
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accent.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(
+            isSuccess
+                ? Icons.check_circle_outline_rounded
+                : Icons.error_outline_rounded,
+            color: accent,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

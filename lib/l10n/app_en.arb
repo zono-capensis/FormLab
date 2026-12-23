@@ -1059,5 +1059,28 @@
   "settingsWearOsDesc": "Standalone watch module (wear_os/) using WearSyncPayload JSON over Wear Data Layer API.",
   "settingsWearOsCheckBtn": "Check watch connection",
   "settingsWearOsConnectedMsg": "Wear OS watch connected and ready to receive active workouts.",
-  "settingsWearOsDisconnectedMsg": "No Wear OS watch paired right now. Data Layer bridge (com.zonocapensis.formlab/wear_sync) is ready."
+  "settingsWearOsDisconnectedMsg": "No Wear OS watch paired right now. Data Layer bridge (com.zonocapensis.formlab/wear_sync) is ready.",
+  "navSettings": "Settings",
+  "settingsGeminiTestBtn": "Test",
+  "settingsGeminiTestingBtn": "Testing...",
+  "settingsGeminiTestSuccess": "Connected to Gemini successfully · Model: {model}",
+  "@settingsGeminiTestSuccess": {
+    "placeholders": {
+      "model": { "type": "String" }
+    }
+  },
+  "settingsGeminiTestMissingKey": "Enter a Gemini API Key first to test the connection.",
+  "settingsGeminiTestErrorHttp": "HTTP {code}: {reason}",
+  "@settingsGeminiTestErrorHttp": {
+    "placeholders": {
+      "code": { "type": "int" },
+      "reason": { "type": "String" }
+    }
+  },
+  "settingsGeminiTestErrorNetwork": "Connection failed: {reason}",
+  "@settingsGeminiTestErrorNetwork": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  }
 }

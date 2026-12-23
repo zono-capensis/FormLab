@@ -594,5 +594,12 @@
   "settingsWearOsDesc": "Módulo ligero de reloj (wear_os/) con contrato WearSyncPayload JSON vía Wear Data Layer API.",
   "settingsWearOsCheckBtn": "Comprobar conexión del reloj",
   "settingsWearOsConnectedMsg": "Reloj Wear OS conectado y listo para recibir sesiones activas.",
-  "settingsWearOsDisconnectedMsg": "No hay un reloj Wear OS conectado ahora. El puente Data Layer (com.zonocapensis.formlab/wear_sync) está listo."
+  "settingsWearOsDisconnectedMsg": "No hay un reloj Wear OS conectado ahora. El puente Data Layer (com.zonocapensis.formlab/wear_sync) está listo.",
+  "navSettings": "Ajustes",
+  "settingsGeminiTestBtn": "Prueba",
+  "settingsGeminiTestingBtn": "Probando...",
+  "settingsGeminiTestSuccess": "Conexión exitosa con Gemini · Modelo: {model}",
+  "settingsGeminiTestMissingKey": "Ingresa una API Key de Gemini primero para probar la conexión.",
+  "settingsGeminiTestErrorHttp": "Error HTTP {code}: {reason}",
+  "settingsGeminiTestErrorNetwork": "Error de conexión: {reason}"
 }
