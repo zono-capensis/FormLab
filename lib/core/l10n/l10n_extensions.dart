@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/mobility/domain/mobility_routine.dart';
+import '../../features/progress/domain/muscle_recovery_service.dart';
 import '../../features/progress/domain/progress_analytics.dart';
 import '../../features/workout/domain/cardio_session.dart';
 import '../../features/workout/domain/exercise.dart';
@@ -198,6 +199,34 @@ extension WorkoutSetTypeL10n on WorkoutSetType {
       WorkoutSetType.dropset => l10n.setTypeDropset,
       WorkoutSetType.failure => l10n.setTypeFailure,
       WorkoutSetType.myorep => l10n.setTypeMyorep,
+    };
+  }
+}
+
+extension BodyMuscleZoneL10n on BodyMuscleZone {
+  String localizedLabel(AppLocalizations l10n) {
+    return switch (this) {
+      BodyMuscleZone.chest => l10n.bodyZoneChest,
+      BodyMuscleZone.back => l10n.bodyZoneBack,
+      BodyMuscleZone.shoulders => l10n.bodyZoneShoulders,
+      BodyMuscleZone.biceps => l10n.bodyZoneBiceps,
+      BodyMuscleZone.triceps => l10n.bodyZoneTriceps,
+      BodyMuscleZone.forearms => l10n.bodyZoneForearms,
+      BodyMuscleZone.core => l10n.bodyZoneCore,
+      BodyMuscleZone.quads => l10n.bodyZoneQuads,
+      BodyMuscleZone.hamstrings => l10n.bodyZoneHamstrings,
+      BodyMuscleZone.glutes => l10n.bodyZoneGlutes,
+      BodyMuscleZone.calves => l10n.bodyZoneCalves,
+    };
+  }
+}
+
+extension MuscleRecoveryStatusL10n on MuscleRecoveryStatus {
+  String localizedLabel(AppLocalizations l10n) {
+    return switch (this) {
+      MuscleRecoveryStatus.fresh => l10n.bodyMapStatusFresh,
+      MuscleRecoveryStatus.recovering => l10n.bodyMapStatusRecovering,
+      MuscleRecoveryStatus.fatigued => l10n.bodyMapStatusFatigued,
     };
   }
 }

@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/profile/user_body_profile.dart';
+import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../workout/data/exercise_seed.dart';
 import '../../workout/domain/exercise.dart';
 import '../data/progress_repository.dart';
+import '../domain/muscle_recovery_service.dart';
 import '../domain/progress_analytics.dart';
+import 'widgets/body_recovery_map_widget.dart';
 import 'widgets/exercise_progression_chart.dart';
 import 'widgets/muscle_distribution_card.dart';
 import 'widgets/sleep_performance_card.dart';
@@ -17,10 +21,14 @@ class ProgressPage extends StatefulWidget {
   const ProgressPage({
     super.key,
     this.repository,
+    this.userProfileRepository,
+    this.recoveryService = const MuscleRecoveryService(),
     this.now,
   });
 
   final ProgressRepository? repository;
+  final UserProfileRepository? userProfileRepository;
+  final MuscleRecoveryService recoveryService;
   final DateTime? now;
 
   @override
@@ -29,6 +37,7 @@ class ProgressPage extends StatefulWidget {
 
 class _ProgressPageState extends State<ProgressPage> {
   late final ProgressRepository _repository;
+  late final UserProfileRepository _userProfileRepository;
 
   ProgressTimeRange _selectedRange = ProgressTimeRange.days30;
   ProgressDataset _dataset = const ProgressDataset(
@@ -38,6 +47,7 @@ class _ProgressPageState extends State<ProgressPage> {
     mobilityLogs: <Never>[],
     catalog: initialExerciseSeed,
   );
+  UserBodyProfile _userProfile = const UserBodyProfile();
   Exercise? _selectedExercise;
   bool _isLoading = true;
 
@@ -45,11 +55,14 @@ class _ProgressPageState extends State<ProgressPage> {
   void initState() {
     super.initState();
     _repository = widget.repository ?? ProgressRepository();
+    _userProfileRepository =
+        widget.userProfileRepository ?? UserProfileRepository();
     _loadData();
   }
 
   Future<void> _loadData() async {
     final dataset = await _repository.loadDataset();
+    final profile = await _userProfileRepository.getProfile();
     if (!mounted) {
       return;
     }
@@ -66,6 +79,7 @@ class _ProgressPageState extends State<ProgressPage> {
 
     setState(() {
       _dataset = dataset;
+      _userProfile = profile;
       _selectedExercise ??= _pickInitialExercise(
         dataset.catalog,
         snapshot.exerciseHistoryCounts,
@@ -116,6 +130,13 @@ class _ProgressPageState extends State<ProgressPage> {
       exercise: activeExercise,
       workoutSessions: _dataset.workoutSessions,
       range: _selectedRange,
+      now: widget.now,
+    );
+
+    final recoveryReport = widget.recoveryService.calculate(
+      workoutSessions: _dataset.workoutSessions,
+      catalog: _dataset.catalog,
+      recentCheckins: _dataset.checkins,
       now: widget.now,
     );
 
@@ -235,6 +256,11 @@ class _ProgressPageState extends State<ProgressPage> {
             WeeklyVolumeChartCard(
               points: snapshot.weeklyVolume,
               rangeLabel: rangeLabel,
+            ),
+            const SizedBox(height: 16),
+            BodyRecoveryMapWidget(
+              report: recoveryReport,
+              lowImpactMode: _userProfile.shouldProtectJoints,
             ),
             const SizedBox(height: 16),
             MuscleDistributionCard(

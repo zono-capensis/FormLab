@@ -1750,4 +1750,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mesocycleNotesLabel => 'Notes (optional)';
+
+  @override
+  String get bodyMapTitle => 'Muscle Recovery Map';
+
+  @override
+  String get bodyMapSubtitle =>
+      'Tap any muscle to inspect recovery, 7-day sets and matching exercises.';
+
+  @override
+  String get bodyMapFrontView => 'Front';
+
+  @override
+  String get bodyMapBackView => 'Back';
+
+  @override
+  String get bodyMapStatusFresh => 'Fresh';
+
+  @override
+  String get bodyMapStatusRecovering => 'Recovering';
+
+  @override
+  String get bodyMapStatusFatigued => 'Fatigued';
+
+  @override
+  String bodyMapRecoveryPercent(int percent) {
+    return '$percent% recovered';
+  }
+
+  @override
+  String bodyMapLastTrained(String when) {
+    return 'Last trained: $when';
+  }
+
+  @override
+  String get bodyMapNeverTrained => 'Not trained in recent sessions';
+
+  @override
+  String bodyMapHoursAgo(int hours) {
+    return '${hours}h ago';
+  }
+
+  @override
+  String bodyMapDaysAgo(int days) {
+    return '${days}d ago';
+  }
+
+  @override
+  String bodyMapWeeklySets(int sets) {
+    return '$sets effective sets (last 7d)';
+  }
+
+  @override
+  String get bodyMapSoreTag => 'Reported sore in morning check-in';
+
+  @override
+  String bodyMapViewExercisesBtn(String muscle) {
+    return 'Explore $muscle exercises';
+  }
+
+  @override
+  String get bodyMapLowImpactApplied =>
+      'Low-impact filter applied automatically';
+
+  @override
+  String get bodyZoneChest => 'Chest';
+
+  @override
+  String get bodyZoneBack => 'Back';
+
+  @override
+  String get bodyZoneShoulders => 'Shoulders';
+
+  @override
+  String get bodyZoneBiceps => 'Biceps';
+
+  @override
+  String get bodyZoneTriceps => 'Triceps';
+
+  @override
+  String get bodyZoneForearms => 'Forearms';
+
+  @override
+  String get bodyZoneCore => 'Core';
+
+  @override
+  String get bodyZoneQuads => 'Quads';
+
+  @override
+  String get bodyZoneHamstrings => 'Hamstrings';
+
+  @override
+  String get bodyZoneGlutes => 'Glutes';
+
+  @override
+  String get bodyZoneCalves => 'Calves';
+
+  @override
+  String todayBodyMapSummary(int fresh, int recovering, int fatigued) {
+    return 'Recovery map: $fresh fresh · $recovering recovering · $fatigued fatigued';
+  }
+
+  @override
+  String get visualGuidePhaseStart => 'Phase 1 · Start';
+
+  @override
+  String get visualGuidePhaseExecution => 'Phase 2 · Execution';
+
+  @override
+  String get visualGuidePause => 'Pause';
+
+  @override
+  String get visualGuideResume => 'Resume';
+
+  @override
+  String visualGuideSpeed(String speed) {
+    return 'Speed $speed';
+  }
+
+  @override
+  String get visualGuideOfflineLabel => 'Offline vector guide';
 }

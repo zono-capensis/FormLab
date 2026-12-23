@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/exercise.dart';
 import 'exercise_card.dart';
+import 'exercise_visual_guide_widget.dart';
 
 /// Panel deslizable de postura, técnica y metadatos del ejercicio.
 class ExerciseDetailSheet extends StatelessWidget {
@@ -185,7 +186,7 @@ class ExerciseDetailSheet extends StatelessWidget {
                   controller: scrollController,
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                   children: <Widget>[
-                    _VisualTechniqueStage(exercise: exercise),
+                    ExerciseVisualGuideWidget(exercise: exercise),
                     const SizedBox(height: 14),
                     Text(
                       exercise.localizedDescription(
@@ -329,167 +330,6 @@ class ExerciseDetailSheet extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// Zona visual superior preparada para GIF/WebP con fallback técnico limpio.
-class _VisualTechniqueStage extends StatelessWidget {
-  const _VisualTechniqueStage({required this.exercise});
-
-  final Exercise exercise;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final colors = theme.extension<FormLabColors>()!;
-
-    final mediaAsset = exercise.mediaAsset;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            colorScheme.surfaceContainer,
-            colorScheme.surfaceContainerHigh,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: colors.cardBorder),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: mediaAsset != null && mediaAsset.isNotEmpty
-          ? Image.asset(
-              mediaAsset,
-              height: 196,
-              width: double.infinity,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) =>
-                  _VisualStagePlaceholder(exercise: exercise),
-            )
-          : _VisualStagePlaceholder(exercise: exercise),
-    );
-  }
-}
-
-class _VisualStagePlaceholder extends StatelessWidget {
-  const _VisualStagePlaceholder({required this.exercise});
-
-  final Exercise exercise;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              StatusPill(
-                label: l10n.detailVisualBadge,
-                color: colorScheme.primary,
-                icon: Icons.animation_rounded,
-              ),
-              const Spacer(),
-              Text(
-                exercise.movementPattern.localizedLabel(l10n),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Center(
-            child: Container(
-              width: 68,
-              height: 68,
-              decoration: BoxDecoration(
-                color: colorScheme.primary.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: colorScheme.primary.withValues(alpha: 0.35),
-                ),
-              ),
-              child: Icon(
-                ExerciseVisualHelpers.iconForEquipment(exercise.equipment),
-                size: 32,
-                color: colorScheme.primary,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              _MuscleIndicatorChip(
-                prefix: l10n.detailPrimaryMusclePrefix,
-                label: exercise.primaryMuscle.localizedLabel(l10n),
-                highlighted: true,
-              ),
-              for (final muscle in exercise.secondaryMuscles)
-                _MuscleIndicatorChip(
-                  prefix: 'Secundario',
-                  label: muscle,
-                  highlighted: false,
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MuscleIndicatorChip extends StatelessWidget {
-  const _MuscleIndicatorChip({
-    required this.prefix,
-    required this.label,
-    required this.highlighted,
-  });
-
-  final String prefix;
-  final String label;
-  final bool highlighted;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: highlighted
-            ? colorScheme.primaryContainer
-            : colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: highlighted
-              ? colorScheme.primary.withValues(alpha: 0.45)
-              : colorScheme.outlineVariant,
-        ),
-      ),
-      child: Text(
-        highlighted ? '$prefix: $label' : label,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: highlighted
-              ? colorScheme.onPrimaryContainer
-              : colorScheme.onSurfaceVariant,
-          fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
-        ),
-      ),
     );
   }
 }

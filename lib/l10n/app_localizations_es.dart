@@ -1759,4 +1759,124 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mesocycleNotesLabel => 'Notas (opcional)';
+
+  @override
+  String get bodyMapTitle => 'Mapa de recuperación muscular';
+
+  @override
+  String get bodyMapSubtitle =>
+      'Toca cualquier músculo para ver recuperación, series (7 días) y ejercicios recomendados.';
+
+  @override
+  String get bodyMapFrontView => 'Frente';
+
+  @override
+  String get bodyMapBackView => 'Espalda';
+
+  @override
+  String get bodyMapStatusFresh => 'Fresco';
+
+  @override
+  String get bodyMapStatusRecovering => 'En recuperación';
+
+  @override
+  String get bodyMapStatusFatigued => 'Fatigado';
+
+  @override
+  String bodyMapRecoveryPercent(int percent) {
+    return '$percent% recuperado';
+  }
+
+  @override
+  String bodyMapLastTrained(String when) {
+    return 'Última vez: $when';
+  }
+
+  @override
+  String get bodyMapNeverTrained => 'Sin entrenar recientemente';
+
+  @override
+  String bodyMapHoursAgo(int hours) {
+    return 'Hace $hours h';
+  }
+
+  @override
+  String bodyMapDaysAgo(int days) {
+    return 'Hace $days d';
+  }
+
+  @override
+  String bodyMapWeeklySets(int sets) {
+    return '$sets series efectivas (últimos 7d)';
+  }
+
+  @override
+  String get bodyMapSoreTag => 'Marcado con dolor en check-in matutino';
+
+  @override
+  String bodyMapViewExercisesBtn(String muscle) {
+    return 'Ver ejercicios de $muscle';
+  }
+
+  @override
+  String get bodyMapLowImpactApplied =>
+      'Filtro de bajo impacto aplicado automáticamente';
+
+  @override
+  String get bodyZoneChest => 'Pecho';
+
+  @override
+  String get bodyZoneBack => 'Espalda';
+
+  @override
+  String get bodyZoneShoulders => 'Hombros';
+
+  @override
+  String get bodyZoneBiceps => 'Bíceps';
+
+  @override
+  String get bodyZoneTriceps => 'Tríceps';
+
+  @override
+  String get bodyZoneForearms => 'Antebrazos';
+
+  @override
+  String get bodyZoneCore => 'Core';
+
+  @override
+  String get bodyZoneQuads => 'Cuádriceps';
+
+  @override
+  String get bodyZoneHamstrings => 'Isquiotibiales';
+
+  @override
+  String get bodyZoneGlutes => 'Glúteos';
+
+  @override
+  String get bodyZoneCalves => 'Gemelos';
+
+  @override
+  String todayBodyMapSummary(int fresh, int recovering, int fatigued) {
+    return 'Mapa muscular: $fresh frescos · $recovering recuperando · $fatigued fatigados';
+  }
+
+  @override
+  String get visualGuidePhaseStart => 'Fase 1 · Inicio';
+
+  @override
+  String get visualGuidePhaseExecution => 'Fase 2 · Ejecución';
+
+  @override
+  String get visualGuidePause => 'Pausar';
+
+  @override
+  String get visualGuideResume => 'Reanudar';
+
+  @override
+  String visualGuideSpeed(String speed) {
+    return 'Velocidad $speed';
+  }
+
+  @override
+  String get visualGuideOfflineLabel => 'Guía vectorial offline';
 }

@@ -904,5 +904,81 @@
   "mesocycleDefaultName": "Hypertrophy Block",
   "mesocycleWeeksLabel": "Block length (weeks)",
   "mesocycleIncludeDeloadLabel": "Include deload in final week",
-  "mesocycleNotesLabel": "Notes (optional)"
+  "mesocycleNotesLabel": "Notes (optional)",
+  "bodyMapTitle": "Muscle Recovery Map",
+  "bodyMapSubtitle": "Tap any muscle to inspect recovery, 7-day sets and matching exercises.",
+  "bodyMapFrontView": "Front",
+  "bodyMapBackView": "Back",
+  "bodyMapStatusFresh": "Fresh",
+  "bodyMapStatusRecovering": "Recovering",
+  "bodyMapStatusFatigued": "Fatigued",
+  "bodyMapRecoveryPercent": "{percent}% recovered",
+  "@bodyMapRecoveryPercent": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "bodyMapLastTrained": "Last trained: {when}",
+  "@bodyMapLastTrained": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "bodyMapNeverTrained": "Not trained in recent sessions",
+  "bodyMapHoursAgo": "{hours}h ago",
+  "@bodyMapHoursAgo": {
+    "placeholders": {
+      "hours": { "type": "int" }
+    }
+  },
+  "bodyMapDaysAgo": "{days}d ago",
+  "@bodyMapDaysAgo": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "bodyMapWeeklySets": "{sets} effective sets (last 7d)",
+  "@bodyMapWeeklySets": {
+    "placeholders": {
+      "sets": { "type": "int" }
+    }
+  },
+  "bodyMapSoreTag": "Reported sore in morning check-in",
+  "bodyMapViewExercisesBtn": "Explore {muscle} exercises",
+  "@bodyMapViewExercisesBtn": {
+    "placeholders": {
+      "muscle": { "type": "String" }
+    }
+  },
+  "bodyMapLowImpactApplied": "Low-impact filter applied automatically",
+  "bodyZoneChest": "Chest",
+  "bodyZoneBack": "Back",
+  "bodyZoneShoulders": "Shoulders",
+  "bodyZoneBiceps": "Biceps",
+  "bodyZoneTriceps": "Triceps",
+  "bodyZoneForearms": "Forearms",
+  "bodyZoneCore": "Core",
+  "bodyZoneQuads": "Quads",
+  "bodyZoneHamstrings": "Hamstrings",
+  "bodyZoneGlutes": "Glutes",
+  "bodyZoneCalves": "Calves",
+  "todayBodyMapSummary": "Recovery map: {fresh} fresh · {recovering} recovering · {fatigued} fatigued",
+  "@todayBodyMapSummary": {
+    "placeholders": {
+      "fresh": { "type": "int" },
+      "recovering": { "type": "int" },
+      "fatigued": { "type": "int" }
+    }
+  },
+  "visualGuidePhaseStart": "Phase 1 · Start",
+  "visualGuidePhaseExecution": "Phase 2 · Execution",
+  "visualGuidePause": "Pause",
+  "visualGuideResume": "Resume",
+  "visualGuideSpeed": "Speed {speed}",
+  "@visualGuideSpeed": {
+    "placeholders": {
+      "speed": { "type": "String" }
+    }
+  },
+  "visualGuideOfflineLabel": "Offline vector guide"
 }

@@ -3153,6 +3153,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notes (optional)'**
   String get mesocycleNotesLabel;
+
+  /// No description provided for @bodyMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle Recovery Map'**
+  String get bodyMapTitle;
+
+  /// No description provided for @bodyMapSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any muscle to inspect recovery, 7-day sets and matching exercises.'**
+  String get bodyMapSubtitle;
+
+  /// No description provided for @bodyMapFrontView.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get bodyMapFrontView;
+
+  /// No description provided for @bodyMapBackView.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get bodyMapBackView;
+
+  /// No description provided for @bodyMapStatusFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh'**
+  String get bodyMapStatusFresh;
+
+  /// No description provided for @bodyMapStatusRecovering.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovering'**
+  String get bodyMapStatusRecovering;
+
+  /// No description provided for @bodyMapStatusFatigued.
+  ///
+  /// In en, this message translates to:
+  /// **'Fatigued'**
+  String get bodyMapStatusFatigued;
+
+  /// No description provided for @bodyMapRecoveryPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% recovered'**
+  String bodyMapRecoveryPercent(int percent);
+
+  /// No description provided for @bodyMapLastTrained.
+  ///
+  /// In en, this message translates to:
+  /// **'Last trained: {when}'**
+  String bodyMapLastTrained(String when);
+
+  /// No description provided for @bodyMapNeverTrained.
+  ///
+  /// In en, this message translates to:
+  /// **'Not trained in recent sessions'**
+  String get bodyMapNeverTrained;
+
+  /// No description provided for @bodyMapHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h ago'**
+  String bodyMapHoursAgo(int hours);
+
+  /// No description provided for @bodyMapDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d ago'**
+  String bodyMapDaysAgo(int days);
+
+  /// No description provided for @bodyMapWeeklySets.
+  ///
+  /// In en, this message translates to:
+  /// **'{sets} effective sets (last 7d)'**
+  String bodyMapWeeklySets(int sets);
+
+  /// No description provided for @bodyMapSoreTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported sore in morning check-in'**
+  String get bodyMapSoreTag;
+
+  /// No description provided for @bodyMapViewExercisesBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore {muscle} exercises'**
+  String bodyMapViewExercisesBtn(String muscle);
+
+  /// No description provided for @bodyMapLowImpactApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-impact filter applied automatically'**
+  String get bodyMapLowImpactApplied;
+
+  /// No description provided for @bodyZoneChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get bodyZoneChest;
+
+  /// No description provided for @bodyZoneBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get bodyZoneBack;
+
+  /// No description provided for @bodyZoneShoulders.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulders'**
+  String get bodyZoneShoulders;
+
+  /// No description provided for @bodyZoneBiceps.
+  ///
+  /// In en, this message translates to:
+  /// **'Biceps'**
+  String get bodyZoneBiceps;
+
+  /// No description provided for @bodyZoneTriceps.
+  ///
+  /// In en, this message translates to:
+  /// **'Triceps'**
+  String get bodyZoneTriceps;
+
+  /// No description provided for @bodyZoneForearms.
+  ///
+  /// In en, this message translates to:
+  /// **'Forearms'**
+  String get bodyZoneForearms;
+
+  /// No description provided for @bodyZoneCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get bodyZoneCore;
+
+  /// No description provided for @bodyZoneQuads.
+  ///
+  /// In en, this message translates to:
+  /// **'Quads'**
+  String get bodyZoneQuads;
+
+  /// No description provided for @bodyZoneHamstrings.
+  ///
+  /// In en, this message translates to:
+  /// **'Hamstrings'**
+  String get bodyZoneHamstrings;
+
+  /// No description provided for @bodyZoneGlutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Glutes'**
+  String get bodyZoneGlutes;
+
+  /// No description provided for @bodyZoneCalves.
+  ///
+  /// In en, this message translates to:
+  /// **'Calves'**
+  String get bodyZoneCalves;
+
+  /// No description provided for @todayBodyMapSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery map: {fresh} fresh · {recovering} recovering · {fatigued} fatigued'**
+  String todayBodyMapSummary(int fresh, int recovering, int fatigued);
+
+  /// No description provided for @visualGuidePhaseStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase 1 · Start'**
+  String get visualGuidePhaseStart;
+
+  /// No description provided for @visualGuidePhaseExecution.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase 2 · Execution'**
+  String get visualGuidePhaseExecution;
+
+  /// No description provided for @visualGuidePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get visualGuidePause;
+
+  /// No description provided for @visualGuideResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get visualGuideResume;
+
+  /// No description provided for @visualGuideSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed {speed}'**
+  String visualGuideSpeed(String speed);
+
+  /// No description provided for @visualGuideOfflineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline vector guide'**
+  String get visualGuideOfflineLabel;
 }
 
 class _AppLocalizationsDelegate

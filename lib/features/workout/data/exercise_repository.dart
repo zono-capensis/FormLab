@@ -12,12 +12,13 @@ class ExerciseRepository {
   final AppDatabase _database;
   final List<Exercise>? _fallbackExercises;
 
-  /// Carga los ejercicios desde SQLite aplicando filtros de músculo, equipo, entorno y búsqueda.
+  /// Carga los ejercicios desde SQLite aplicando filtros de músculo, equipo, entorno, impacto y búsqueda.
   Future<List<Exercise>> getExercises({
     String query = '',
     MuscleGroup? primaryMuscle,
     EquipmentType? equipment,
     ExerciseEnvironment? environment,
+    bool lowImpactOnly = false,
   }) async {
     List<Exercise> items;
     if (_fallbackExercises != null) {
@@ -56,6 +57,12 @@ class ExerciseRepository {
           return true;
         }).toList(growable: false);
       }
+    }
+
+    if (lowImpactOnly) {
+      items = items
+          .where((e) => e.impactLevel == ImpactLevel.low && !e.hasHighKneeLoad)
+          .toList(growable: false);
     }
 
     final normalizedQuery = _normalizeText(query.trim());

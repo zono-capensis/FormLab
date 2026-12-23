@@ -15,12 +15,14 @@ class ExerciseCatalogPage extends StatefulWidget {
     this.initialMuscle,
     this.initialEquipment,
     this.initialEnvironment,
+    this.initialLowImpactOnly = false,
   });
 
   final ExerciseRepository? repository;
   final MuscleGroup? initialMuscle;
   final EquipmentType? initialEquipment;
   final ExerciseEnvironment? initialEnvironment;
+  final bool initialLowImpactOnly;
 
   @override
   State<ExerciseCatalogPage> createState() => _ExerciseCatalogPageState();
@@ -33,6 +35,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
   MuscleGroup? _selectedMuscle;
   EquipmentType? _selectedEquipment;
   ExerciseEnvironment? _selectedEnvironment;
+  bool _lowImpactOnly = false;
   List<Exercise> _exercises = const <Exercise>[];
   bool _isLoading = true;
 
@@ -43,6 +46,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
     _selectedMuscle = widget.initialMuscle;
     _selectedEquipment = widget.initialEquipment;
     _selectedEnvironment = widget.initialEnvironment;
+    _lowImpactOnly = widget.initialLowImpactOnly;
     _loadExercises();
   }
 
@@ -56,7 +60,8 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
       _searchController.text.trim().isNotEmpty ||
       _selectedMuscle != null ||
       _selectedEquipment != null ||
-      _selectedEnvironment != null;
+      _selectedEnvironment != null ||
+      _lowImpactOnly;
 
   Future<void> _loadExercises() async {
     final results = await _repository.getExercises(
@@ -64,6 +69,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
       primaryMuscle: _selectedMuscle,
       equipment: _selectedEquipment,
       environment: _selectedEnvironment,
+      lowImpactOnly: _lowImpactOnly,
     );
     if (!mounted) {
       return;
@@ -80,6 +86,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
       _selectedMuscle = null;
       _selectedEquipment = null;
       _selectedEnvironment = null;
+      _lowImpactOnly = false;
     });
     _loadExercises();
   }
@@ -226,6 +233,15 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
                     _loadExercises();
                   },
                 ),
+              FilterChip(
+                avatar: const Icon(Icons.health_and_safety_outlined, size: 15),
+                label: Text(l10n.impactLow),
+                selected: _lowImpactOnly,
+                onSelected: (selected) {
+                  setState(() => _lowImpactOnly = selected);
+                  _loadExercises();
+                },
+              ),
             ],
           ),
           if (_hasActiveFilters)
