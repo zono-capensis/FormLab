@@ -980,5 +980,54 @@
       "speed": { "type": "String" }
     }
   },
-  "visualGuideOfflineLabel": "Offline vector guide"
+  "visualGuideOfflineLabel": "Offline vector guide",
+  "workoutScanPhotoTitle": "Scan routine / machines (Photo)",
+  "workoutScanPhotoSub": "Offline OCR for park signs & gym boards",
+  "scannerTitle": "Photo Routine Scanner",
+  "scannerStep1Badge": "STEP 1 · CAPTURE OR PASTE",
+  "scannerStep2Badge": "STEP 2 · REVIEW DETECTED ITEMS",
+  "scannerIntroTitle": "Turn any park sign or printed routine into a workout",
+  "scannerIntroDesc": "Snap a photo of outdoor park stations, gym machines, or a written routine. Offline OCR maps items directly to your FormLab catalog.",
+  "scannerCameraBtn": "Take photo",
+  "scannerGalleryBtn": "Choose from gallery",
+  "scannerPasteBtn": "Paste or type text manually",
+  "scannerPasteHint": "Example: ELLIPTICAL, WALK, LEGS, ARMS, ROWER, PULL-UP BARS",
+  "scannerAnalyzeTextBtn": "Analyze text",
+  "scannerProcessing": "Reading text offline...",
+  "scannerPermissionError": "Camera or gallery access was denied. You can retry or paste the sign text manually below.",
+  "scannerNoTextError": "No readable text was detected in the photo. Try a clearer shot or paste the text manually.",
+  "scannerNoMatchesError": "Text was read, but no matching machines or exercises were recognized. Try editing or pasting clearer names.",
+  "scannerDetectedEnv": "Detected: {env}",
+  "@scannerDetectedEnv": {
+    "placeholders": {
+      "env": { "type": "String" }
+    }
+  },
+  "scannerCardioSectionTitle": "Cardio equipment detected",
+  "scannerCardioSectionDesc": "Separated into your Cardio module:",
+  "scannerLogCardioBtn": "Log cardio",
+  "scannerExercisesSectionTitle": "Detected exercises ({count})",
+  "@scannerExercisesSectionTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "scannerDetectedTag": "Detected: \"{raw}\"",
+  "@scannerDetectedTag": {
+    "placeholders": {
+      "raw": { "type": "String" }
+    }
+  },
+  "scannerJointSafeAdjusted": "Adjusted for low impact",
+  "scannerSwapExerciseBtn": "Change",
+  "scannerDefaultWeightLabel": "Start weight",
+  "scannerCreateRoutineBtn": "Create routine",
+  "scannerRoutineCreatedMsg": "Scanned routine saved and ready to train!",
+  "scannerRetryBtn": "Scan another photo",
+  "scannerDefaultRoutineName": "{env} · Scanned Routine",
+  "@scannerDefaultRoutineName": {
+    "placeholders": {
+      "env": { "type": "String" }
+    }
+  }
 }

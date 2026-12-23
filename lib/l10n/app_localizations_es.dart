@@ -1879,4 +1879,106 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get visualGuideOfflineLabel => 'Guía vectorial offline';
+
+  @override
+  String get workoutScanPhotoTitle => 'Escanear rutina / máquinas (Foto)';
+
+  @override
+  String get workoutScanPhotoSub => 'OCR offline para parques y rutinas';
+
+  @override
+  String get scannerTitle => 'Escáner de rutinas por foto';
+
+  @override
+  String get scannerStep1Badge => 'PASO 1 · FOTO O TEXTO';
+
+  @override
+  String get scannerStep2Badge => 'PASO 2 · REVISAR DETECTADOS';
+
+  @override
+  String get scannerIntroTitle =>
+      'Convierte carteles de parque o rutinas en un plan listo';
+
+  @override
+  String get scannerIntroDesc =>
+      'Toma una foto de un cartel biosaludable, máquinas de gimnasio o rutina impresa. El OCR offline mapea todo a tu catálogo FormLab.';
+
+  @override
+  String get scannerCameraBtn => 'Tomar foto';
+
+  @override
+  String get scannerGalleryBtn => 'Elegir de galería';
+
+  @override
+  String get scannerPasteBtn => 'Pegar o escribir texto manualmente';
+
+  @override
+  String get scannerPasteHint =>
+      'Ejemplo: ELÍPTICA, MARCHA, PIERNAS, BRAZOS, POTRO, BARRAS';
+
+  @override
+  String get scannerAnalyzeTextBtn => 'Analizar texto';
+
+  @override
+  String get scannerProcessing => 'Extrayendo texto offline...';
+
+  @override
+  String get scannerPermissionError =>
+      'Se denegó el permiso de cámara o galería. Puedes reintentar o pegar el texto manualmente abajo.';
+
+  @override
+  String get scannerNoTextError =>
+      'No se detectó texto legible en la foto. Intenta con mejor luz o pega el texto manualmente.';
+
+  @override
+  String get scannerNoMatchesError =>
+      'Se leyó texto, pero no se reconocieron máquinas ni ejercicios. Edita o pega nombres más claros.';
+
+  @override
+  String scannerDetectedEnv(String env) {
+    return 'Entorno: $env';
+  }
+
+  @override
+  String get scannerCardioSectionTitle => 'Equipos de cardio detectados';
+
+  @override
+  String get scannerCardioSectionDesc => 'Separados para tu módulo de Cardio:';
+
+  @override
+  String get scannerLogCardioBtn => 'Registrar cardio';
+
+  @override
+  String scannerExercisesSectionTitle(int count) {
+    return 'Ejercicios detectados ($count)';
+  }
+
+  @override
+  String scannerDetectedTag(String raw) {
+    return 'Detectado: \"$raw\"';
+  }
+
+  @override
+  String get scannerJointSafeAdjusted => 'Adaptado a bajo impacto';
+
+  @override
+  String get scannerSwapExerciseBtn => 'Cambiar';
+
+  @override
+  String get scannerDefaultWeightLabel => 'Peso inicial';
+
+  @override
+  String get scannerCreateRoutineBtn => 'Crear rutina';
+
+  @override
+  String get scannerRoutineCreatedMsg =>
+      '¡Rutina escaneada guardada y lista para entrenar!';
+
+  @override
+  String get scannerRetryBtn => 'Escanear otra foto';
+
+  @override
+  String scannerDefaultRoutineName(String env) {
+    return '$env · Rutina escaneada';
+  }
 }

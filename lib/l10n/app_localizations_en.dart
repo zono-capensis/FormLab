@@ -1870,4 +1870,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visualGuideOfflineLabel => 'Offline vector guide';
+
+  @override
+  String get workoutScanPhotoTitle => 'Scan routine / machines (Photo)';
+
+  @override
+  String get workoutScanPhotoSub => 'Offline OCR for park signs & gym boards';
+
+  @override
+  String get scannerTitle => 'Photo Routine Scanner';
+
+  @override
+  String get scannerStep1Badge => 'STEP 1 · CAPTURE OR PASTE';
+
+  @override
+  String get scannerStep2Badge => 'STEP 2 · REVIEW DETECTED ITEMS';
+
+  @override
+  String get scannerIntroTitle =>
+      'Turn any park sign or printed routine into a workout';
+
+  @override
+  String get scannerIntroDesc =>
+      'Snap a photo of outdoor park stations, gym machines, or a written routine. Offline OCR maps items directly to your FormLab catalog.';
+
+  @override
+  String get scannerCameraBtn => 'Take photo';
+
+  @override
+  String get scannerGalleryBtn => 'Choose from gallery';
+
+  @override
+  String get scannerPasteBtn => 'Paste or type text manually';
+
+  @override
+  String get scannerPasteHint =>
+      'Example: ELLIPTICAL, WALK, LEGS, ARMS, ROWER, PULL-UP BARS';
+
+  @override
+  String get scannerAnalyzeTextBtn => 'Analyze text';
+
+  @override
+  String get scannerProcessing => 'Reading text offline...';
+
+  @override
+  String get scannerPermissionError =>
+      'Camera or gallery access was denied. You can retry or paste the sign text manually below.';
+
+  @override
+  String get scannerNoTextError =>
+      'No readable text was detected in the photo. Try a clearer shot or paste the text manually.';
+
+  @override
+  String get scannerNoMatchesError =>
+      'Text was read, but no matching machines or exercises were recognized. Try editing or pasting clearer names.';
+
+  @override
+  String scannerDetectedEnv(String env) {
+    return 'Detected: $env';
+  }
+
+  @override
+  String get scannerCardioSectionTitle => 'Cardio equipment detected';
+
+  @override
+  String get scannerCardioSectionDesc => 'Separated into your Cardio module:';
+
+  @override
+  String get scannerLogCardioBtn => 'Log cardio';
+
+  @override
+  String scannerExercisesSectionTitle(int count) {
+    return 'Detected exercises ($count)';
+  }
+
+  @override
+  String scannerDetectedTag(String raw) {
+    return 'Detected: \"$raw\"';
+  }
+
+  @override
+  String get scannerJointSafeAdjusted => 'Adjusted for low impact';
+
+  @override
+  String get scannerSwapExerciseBtn => 'Change';
+
+  @override
+  String get scannerDefaultWeightLabel => 'Start weight';
+
+  @override
+  String get scannerCreateRoutineBtn => 'Create routine';
+
+  @override
+  String get scannerRoutineCreatedMsg =>
+      'Scanned routine saved and ready to train!';
+
+  @override
+  String get scannerRetryBtn => 'Scan another photo';
+
+  @override
+  String scannerDefaultRoutineName(String env) {
+    return '$env · Scanned Routine';
+  }
 }

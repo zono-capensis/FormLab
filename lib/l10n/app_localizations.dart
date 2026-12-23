@@ -3357,6 +3357,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline vector guide'**
   String get visualGuideOfflineLabel;
+
+  /// No description provided for @workoutScanPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan routine / machines (Photo)'**
+  String get workoutScanPhotoTitle;
+
+  /// No description provided for @workoutScanPhotoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline OCR for park signs & gym boards'**
+  String get workoutScanPhotoSub;
+
+  /// No description provided for @scannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo Routine Scanner'**
+  String get scannerTitle;
+
+  /// No description provided for @scannerStep1Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 1 · CAPTURE OR PASTE'**
+  String get scannerStep1Badge;
+
+  /// No description provided for @scannerStep2Badge.
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 2 · REVIEW DETECTED ITEMS'**
+  String get scannerStep2Badge;
+
+  /// No description provided for @scannerIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn any park sign or printed routine into a workout'**
+  String get scannerIntroTitle;
+
+  /// No description provided for @scannerIntroDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap a photo of outdoor park stations, gym machines, or a written routine. Offline OCR maps items directly to your FormLab catalog.'**
+  String get scannerIntroDesc;
+
+  /// No description provided for @scannerCameraBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get scannerCameraBtn;
+
+  /// No description provided for @scannerGalleryBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get scannerGalleryBtn;
+
+  /// No description provided for @scannerPasteBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste or type text manually'**
+  String get scannerPasteBtn;
+
+  /// No description provided for @scannerPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: ELLIPTICAL, WALK, LEGS, ARMS, ROWER, PULL-UP BARS'**
+  String get scannerPasteHint;
+
+  /// No description provided for @scannerAnalyzeTextBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze text'**
+  String get scannerAnalyzeTextBtn;
+
+  /// No description provided for @scannerProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading text offline...'**
+  String get scannerProcessing;
+
+  /// No description provided for @scannerPermissionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera or gallery access was denied. You can retry or paste the sign text manually below.'**
+  String get scannerPermissionError;
+
+  /// No description provided for @scannerNoTextError.
+  ///
+  /// In en, this message translates to:
+  /// **'No readable text was detected in the photo. Try a clearer shot or paste the text manually.'**
+  String get scannerNoTextError;
+
+  /// No description provided for @scannerNoMatchesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Text was read, but no matching machines or exercises were recognized. Try editing or pasting clearer names.'**
+  String get scannerNoMatchesError;
+
+  /// No description provided for @scannerDetectedEnv.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected: {env}'**
+  String scannerDetectedEnv(String env);
+
+  /// No description provided for @scannerCardioSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio equipment detected'**
+  String get scannerCardioSectionTitle;
+
+  /// No description provided for @scannerCardioSectionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Separated into your Cardio module:'**
+  String get scannerCardioSectionDesc;
+
+  /// No description provided for @scannerLogCardioBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log cardio'**
+  String get scannerLogCardioBtn;
+
+  /// No description provided for @scannerExercisesSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected exercises ({count})'**
+  String scannerExercisesSectionTitle(int count);
+
+  /// No description provided for @scannerDetectedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected: \"{raw}\"'**
+  String scannerDetectedTag(String raw);
+
+  /// No description provided for @scannerJointSafeAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted for low impact'**
+  String get scannerJointSafeAdjusted;
+
+  /// No description provided for @scannerSwapExerciseBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get scannerSwapExerciseBtn;
+
+  /// No description provided for @scannerDefaultWeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start weight'**
+  String get scannerDefaultWeightLabel;
+
+  /// No description provided for @scannerCreateRoutineBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Create routine'**
+  String get scannerCreateRoutineBtn;
+
+  /// No description provided for @scannerRoutineCreatedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned routine saved and ready to train!'**
+  String get scannerRoutineCreatedMsg;
+
+  /// No description provided for @scannerRetryBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan another photo'**
+  String get scannerRetryBtn;
+
+  /// No description provided for @scannerDefaultRoutineName.
+  ///
+  /// In en, this message translates to:
+  /// **'{env} · Scanned Routine'**
+  String scannerDefaultRoutineName(String env);
 }
 
 class _AppLocalizationsDelegate

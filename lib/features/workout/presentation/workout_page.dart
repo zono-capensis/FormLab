@@ -17,6 +17,7 @@ import '../domain/routine.dart';
 import '../domain/workout_session.dart';
 import 'active_workout_screen.dart';
 import 'cardio_page.dart';
+import 'photo_scanner_screen.dart';
 import 'routine_builder_page.dart';
 import 'routine_detail_page.dart';
 import 'routine_generator_page.dart';
@@ -158,6 +159,21 @@ class _WorkoutPageState extends State<WorkoutPage> {
         builder: (_) => RoutineGeneratorPage(
           exerciseRepository: _exerciseRepository,
           routineRepository: _routineRepository,
+        ),
+      ),
+    );
+    if (created == true) {
+      await _loadData();
+    }
+  }
+
+  Future<void> _openPhotoScanner() async {
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => PhotoScannerScreen(
+          exerciseRepository: _exerciseRepository,
+          routineRepository: _routineRepository,
+          cardioRepository: _cardioRepository,
         ),
       ),
     );
@@ -352,6 +368,15 @@ class _WorkoutPageState extends State<WorkoutPage> {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: _openPhotoScanner,
+            icon: const Icon(Icons.document_scanner_outlined, size: 19),
+            label: Text(l10n.workoutScanPhotoTitle),
+          ),
         ),
         const SizedBox(height: 20),
         SectionHeader(
