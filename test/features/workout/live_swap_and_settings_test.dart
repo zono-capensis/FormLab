@@ -185,13 +185,13 @@ void main() {
           jsonEncode(<String, Object?>{
             'models': <Object>[
               <String, Object?>{
-                'name': 'models/gemini-3-flash',
-                'displayName': 'Gemini 3 Flash',
+                'name': 'models/gemini-3.5-flash-lite',
+                'displayName': 'Gemini 3.5 Flash Lite',
                 'supportedGenerationMethods': <String>['generateContent'],
               },
               <String, Object?>{
-                'name': 'models/gemini-3-flash-lite',
-                'displayName': 'Gemini 3 Flash Lite',
+                'name': 'models/gemini-3-flash',
+                'displayName': 'Gemini 3 Flash',
                 'supportedGenerationMethods': <String>['generateContent'],
               },
             ],
@@ -205,6 +205,7 @@ void main() {
             <String, Object?>{
               'content': <String, Object?>{
                 'parts': <Object>[
+                  <String, Object?>{'thought': true, 'text': 'checking...'},
                   <String, String>{'text': 'OK'},
                 ],
               },
@@ -218,6 +219,7 @@ void main() {
     final coach = GeminiCoachService(
       settingsRepository: aiSettings,
       httpClient: mockClient,
+      retryBackoff: Duration.zero,
     );
 
     await tester.pumpWidget(
@@ -245,12 +247,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Conexión exitosa con Gemini · Modelo: gemini-3-flash'),
+      find.textContaining('Conexión exitosa con Gemini · Modelo: gemini-3.5-flash-lite'),
       findsOneWidget,
     );
-    expect(await aiSettings.getSelectedGeminiModel(), 'gemini-3-flash');
+    expect(await aiSettings.getSelectedGeminiModel(), 'gemini-3.5-flash-lite');
 
-    // Open dynamic model dropdown and select gemini-3-flash-lite.
+    // Open dynamic model dropdown and select gemini-3-flash.
     await tester.scrollUntilVisible(
       find.byType(DropdownButton<String>),
       200,
@@ -258,9 +260,9 @@ void main() {
     );
     await tester.tap(find.byType(DropdownButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Gemini 3 Flash Lite (gemini-3-flash-lite)').last);
+    await tester.tap(find.text('Gemini 3 Flash (gemini-3-flash)').last);
     await tester.pumpAndSettle();
-    expect(await aiSettings.getSelectedGeminiModel(), 'gemini-3-flash-lite');
+    expect(await aiSettings.getSelectedGeminiModel(), 'gemini-3-flash');
 
     // Simulate HTTP 403 error on next test press.
     shouldSucceed = false;

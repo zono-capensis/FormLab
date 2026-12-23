@@ -38,8 +38,13 @@ Map<String, Object?> _sampleListModelsPayload() => <String, Object?>{
       'supportedGenerationMethods': <String>['generateContent'],
     },
     <String, Object?>{
-      'name': 'models/gemini-3-flash',
-      'displayName': 'Gemini 3 Flash',
+      'name': 'models/gemini-3-flash-preview',
+      'displayName': 'Gemini 3 Flash Preview',
+      'supportedGenerationMethods': <String>['generateContent'],
+    },
+    <String, Object?>{
+      'name': 'models/gemini-3.5-flash-lite',
+      'displayName': 'Gemini 3.5 Flash Lite',
       'supportedGenerationMethods': <String>['generateContent'],
     },
   ],
@@ -142,12 +147,52 @@ void main() {
   });
 
   group('GeminiCoachService', () {
-    test('uses 25s chat timeout and 20s test timeout by default', () {
+    test('uses 25s chat timeout, 20s test timeout and sufficient maxOutputTokens', () {
       final coach = GeminiCoachService(
         settingsRepository: AiSettingsRepository(useInMemoryStore: true),
       );
       expect(coach.timeout, const Duration(seconds: 25));
       expect(coach.testTimeout, const Duration(seconds: 20));
+      expect(GeminiCoachService.testMaxOutputTokens, greaterThanOrEqualTo(256));
+      expect(GeminiCoachService.chatMaxOutputTokens, greaterThanOrEqualTo(512));
+    });
+
+    test('extractVisibleText skips thought:true parts and joins all visible parts', () {
+      final raw = jsonEncode(<String, Object?>{
+        'candidates': <Object>[
+          <String, Object?>{
+            'content': <String, Object?>{
+              'parts': <Object>[
+                <String, Object?>{
+                  'thought': true,
+                  'text': 'Internal reasoning chain that should not be shown.',
+                },
+                <String, Object?>{'text': 'O'},
+                <String, Object?>{'text': 'K'},
+              ],
+            },
+          },
+        ],
+      });
+
+      expect(GeminiCoachService.extractVisibleText(raw), 'OK');
+
+      final thoughtOnly = jsonEncode(<String, Object?>{
+        'candidates': <Object>[
+          <String, Object?>{
+            'finishReason': 'MAX_TOKENS',
+            'content': <String, Object?>{
+              'parts': <Object>[
+                <String, Object?>{
+                  'thought': true,
+                  'text': 'Only thinking tokens were emitted.',
+                },
+              ],
+            },
+          },
+        ],
+      });
+      expect(GeminiCoachService.extractVisibleText(thoughtOnly), isNull);
     });
 
     test('falls back cleanly to offline engine when no API key is configured', () async {
@@ -171,7 +216,7 @@ void main() {
       expect(advice.suggestedSwaps, isNotEmpty);
     });
 
-    test('listAvailableModels filters generateContent text models and prioritizes flash', () async {
+    test('listAvailableModels prioritizes ChefLab model (gemini-3.5-flash-lite) and filters non-text models', () async {
       Uri? listUri;
       final mockClient = MockClient((request) async {
         listUri = request.url;
@@ -193,21 +238,34 @@ void main() {
         'https://generativelanguage.googleapis.com/v1beta/models?key=test-key-xyz',
       );
       final ids = discovery.models.map((m) => m.id).toList();
-      expect(ids, <String>['gemini-3-flash', 'gemini-3-flash-lite', 'gemini-3-pro']);
+      expect(
+        ids,
+        <String>[
+          'gemini-3.5-flash-lite',
+          'gemini-3-flash-lite',
+          'gemini-3-flash-preview',
+          'gemini-3-pro',
+        ],
+      );
       expect(ids, isNot(contains('text-embedding-004')));
       expect(ids, isNot(contains('imagen-3.0-generate-002')));
       expect(ids, isNot(contains('gemini-3-flash-tts')));
     });
 
-    test('discovers models dynamically and calls unencoded generateContent URI', () async {
+    test('discovers models dynamically, sends generous maxOutputTokens and calls unencoded URI', () async {
       Uri? generateUri;
       String? receivedKeyHeader;
+      int? sentMaxOutputTokens;
       final mockClient = MockClient((request) async {
         receivedKeyHeader = request.headers['x-goog-api-key'];
         if (request.method == 'GET') {
           return http.Response(jsonEncode(_sampleListModelsPayload()), 200);
         }
         generateUri = request.url;
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        sentMaxOutputTokens =
+            (body['generationConfig'] as Map<String, dynamic>)['maxOutputTokens']
+                as int?;
         return http.Response(
           jsonEncode(
             _okContentPayload(
@@ -234,25 +292,31 @@ void main() {
       );
 
       expect(receivedKeyHeader, 'placeholder-test-key');
+      expect(sentMaxOutputTokens, GeminiCoachService.chatMaxOutputTokens);
       expect(advice.fromAi, isTrue);
       expect(advice.sourceLabel, 'Gemini IA');
-      expect(advice.modelUsed, 'gemini-3-flash');
+      expect(advice.modelUsed, 'gemini-3.5-flash-lite');
       expect(advice.message, contains('remo con pecho apoyado'));
       expect(
         generateUri.toString(),
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash:generateContent',
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
       );
       expect(generateUri.toString(), isNot(contains('%3A')));
     });
 
-    test('retries next discovered model on HTTP 503, HTTP 429 and TimeoutException', () async {
+    test('retries next discovered model on HTTP 503, thought-only empty 200 and TimeoutException', () async {
       final attemptedModels = <String>[];
+      int? testMaxTokensSent;
       final mockClient = MockClient((request) async {
         if (request.method == 'GET') {
           return http.Response(jsonEncode(_sampleListModelsPayload()), 200);
         }
         attemptedModels.add(request.url.path);
-        if (request.url.path.contains('gemini-3-flash:generateContent')) {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        testMaxTokensSent =
+            (body['generationConfig'] as Map<String, dynamic>)['maxOutputTokens']
+                as int?;
+        if (request.url.path.contains('gemini-3.5-flash-lite:generateContent')) {
           return http.Response(
             jsonEncode(<String, Object?>{
               'error': <String, Object?>{
@@ -266,20 +330,57 @@ void main() {
         if (request.url.path.contains('gemini-3-flash-lite:generateContent')) {
           throw TimeoutException('Simulated timeout');
         }
-        return http.Response(jsonEncode(_okContentPayload('OK')), 200);
+        if (request.url.path.contains('gemini-3-flash-preview:generateContent')) {
+          // Thought-only response with no visible text part -> retries next model.
+          return http.Response(
+            jsonEncode(<String, Object?>{
+              'candidates': <Object>[
+                <String, Object?>{
+                  'finishReason': 'MAX_TOKENS',
+                  'content': <String, Object?>{
+                    'parts': <Object>[
+                      <String, Object?>{
+                        'thought': true,
+                        'text': 'thinking...',
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+            200,
+          );
+        }
+        return http.Response(
+          jsonEncode(<String, Object?>{
+            'candidates': <Object>[
+              <String, Object?>{
+                'content': <String, Object?>{
+                  'parts': <Object>[
+                    <String, Object?>{'thought': true, 'text': 'planning...'},
+                    <String, Object?>{'text': 'OK'},
+                  ],
+                },
+              },
+            ],
+          }),
+          200,
+        );
       });
 
       final coach = GeminiCoachService(
         settingsRepository: AiSettingsRepository(inMemoryApiKey: 'test-key'),
         httpClient: mockClient,
+        retryBackoff: Duration.zero,
       );
 
       final result = await coach.testConnection();
+      expect(testMaxTokensSent, GeminiCoachService.testMaxOutputTokens);
       expect(result.success, isTrue);
       expect(result.modelUsed, 'gemini-3-pro');
       expect(result.replyPreview, 'OK');
-      expect(result.availableModels, hasLength(3));
-      expect(attemptedModels, hasLength(3));
+      expect(result.availableModels, hasLength(4));
+      expect(attemptedModels, hasLength(4));
     });
 
     test('stops immediately on HTTP 401/403 and falls back offline in Coach', () async {
@@ -300,6 +401,7 @@ void main() {
           inMemoryApiKey: 'invalid-test-key',
         ),
         httpClient: mockClient,
+        retryBackoff: Duration.zero,
       );
 
       final advice = await coach.explainExerciseSwap(
@@ -324,8 +426,8 @@ void main() {
               jsonEncode(<String, Object?>{
                 'models': <Object>[
                   <String, Object?>{
-                    'name': 'models/gemini-3-flash',
-                    'displayName': 'Gemini 3 Flash',
+                    'name': 'models/gemini-3.5-flash-lite',
+                    'displayName': 'Gemini 3.5 Flash Lite',
                     'supportedGenerationMethods': <String>['generateContent'],
                   },
                 ],
@@ -343,6 +445,7 @@ void main() {
         final coach = GeminiCoachService(
           settingsRepository: AiSettingsRepository(inMemoryApiKey: 'test-key'),
           httpClient: mockClient,
+          retryBackoff: Duration.zero,
         );
         return coach.testConnection();
       }

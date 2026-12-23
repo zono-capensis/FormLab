@@ -14,7 +14,7 @@ class GeminiModelInfo {
     required this.displayName,
   });
 
-  /// Identificador sin el prefijo `models/` (ej. `gemini-flash-latest`).
+  /// Identificador sin el prefijo `models/` (ej. `gemini-3.5-flash-lite`).
   final String id;
   final String displayName;
 
@@ -78,9 +78,15 @@ class GeminiConnectionTestResult {
   final bool missingKey;
 }
 
-/// Cliente REST ligero para Gemini (BYOK) con descubrimiento dinámico de modelos
-/// (`listModels`), timeouts configurables (`25s` chat / `20s` prueba) y fallback
-/// automático ante `HTTP 503`, `HTTP 429`, `HTTP 404` o `TimeoutException`.
+/// Cliente REST ligero para Gemini (BYOK) alineado con el ecosistema ChefLab:
+/// - Modelo preferido por defecto: `gemini-3.5-flash-lite` (cuando está disponible
+///   en `listModels` o como respaldo si no hay listado previo).
+/// - `maxOutputTokens` amplio (`512` en Prueba, `1024` en chat) para que los
+///   modelos con razonamiento interno (`thinking`) no agoten tokens antes de emitir texto.
+/// - Parser de `candidates[0].content.parts` que recorre todas las partes y omite
+///   explícitamente las marcadas con `thought: true`.
+/// - Timeouts de `25s` (chat) / `20s` (prueba) y reintento/fallback automático ante
+///   `HTTP 503`, `HTTP 429`, `HTTP 404`, `TimeoutException` o respuesta vacía.
 class GeminiCoachService {
   GeminiCoachService({
     AiSettingsRepository? settingsRepository,
@@ -89,6 +95,7 @@ class GeminiCoachService {
     this.modelName,
     this.timeout = defaultChatTimeout,
     this.testTimeout = defaultTestTimeout,
+    this.retryBackoff = const Duration(seconds: 1),
   }) : _settingsRepository = settingsRepository ?? AiSettingsRepository(),
        _httpClient = httpClient ?? http.Client(),
        _adaptationService =
@@ -97,19 +104,24 @@ class GeminiCoachService {
   static const Duration defaultChatTimeout = Duration(seconds: 25);
   static const Duration defaultTestTimeout = Duration(seconds: 20);
 
-  /// Alias dinámico de respaldo únicamente si el usuario no pasó por `listModels`
-  /// o el endpoint de listado no devolvió candidatos.
-  static const String fallbackDynamicAlias = 'gemini-flash-latest';
+  /// Modelo ligero y estable usado por ChefLab (`backend/ai_parser.py`).
+  static const String chefLabDefaultModel = 'gemini-3.5-flash-lite';
+
+  /// Tokens de salida generosos para evitar que modelos `thinking` (3.x/preview)
+  /// consuman todo el presupuesto en razonamiento interno y devuelvan texto vacío.
+  static const int testMaxOutputTokens = 512;
+  static const int chatMaxOutputTokens = 1024;
 
   final AiSettingsRepository _settingsRepository;
   final http.Client _httpClient;
   final ExerciseAdaptationService _adaptationService;
 
   /// Modelo explícito opcional (si es `null`, se usa el modelo guardado por el
-  /// usuario o el primer modelo `flash` descubierto dinámicamente).
+  /// usuario o el mejor modelo `flash` descubierto dinámicamente).
   final String? modelName;
   final Duration timeout;
   final Duration testTimeout;
+  final Duration retryBackoff;
 
   String? _cachedApiKey;
   List<GeminiModelInfo> _cachedModels = const <GeminiModelInfo>[];
@@ -141,8 +153,8 @@ class GeminiCoachService {
     );
   }
 
-  /// Selecciona automáticamente el primer modelo disponible de la familia `flash`
-  /// (o el primero compatible si ninguno pertenece a la familia `flash`).
+  /// Selecciona automáticamente el modelo preferido: primero `gemini-3.5-flash-lite`
+  /// si existe en la lista (alineado con ChefLab), luego el primer `flash` disponible.
   static GeminiModelInfo? pickPreferredFlashModel(
     List<GeminiModelInfo> models,
   ) {
@@ -150,11 +162,62 @@ class GeminiCoachService {
       return null;
     }
     for (final model in models) {
+      if (model.id.toLowerCase() == chefLabDefaultModel) {
+        return model;
+      }
+    }
+    for (final model in models) {
       if (model.isFlash) {
         return model;
       }
     }
     return models.first;
+  }
+
+  /// Extrae todo el texto visible de `candidates[0].content.parts`,
+  /// recorriendo todas las partes y omitiendo las de razonamiento (`thought: true`).
+  static String? extractVisibleText(String rawBody) {
+    try {
+      final decoded = jsonDecode(rawBody);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+      final candidates = decoded['candidates'];
+      if (candidates is! List<dynamic> || candidates.isEmpty) {
+        return null;
+      }
+      final first = candidates.first;
+      if (first is! Map<String, dynamic>) {
+        return null;
+      }
+      final content = first['content'];
+      if (content is! Map<String, dynamic>) {
+        return null;
+      }
+      final parts = content['parts'];
+      if (parts is! List<dynamic> || parts.isEmpty) {
+        return null;
+      }
+      final buffer = StringBuffer();
+      for (final part in parts) {
+        if (part is! Map<String, dynamic>) {
+          continue;
+        }
+        // Omitir bloques de pensamiento interno (`thought: true`) emitidos por
+        // modelos thinking (Gemini 2.5 / 3.x / preview).
+        if (part['thought'] == true) {
+          continue;
+        }
+        final text = part['text'];
+        if (text is String && text.isNotEmpty) {
+          buffer.write(text);
+        }
+      }
+      final result = buffer.toString().trim();
+      return result.isEmpty ? null : result;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Descubre dinámicamente los modelos compatibles con `generateContent`
@@ -235,9 +298,11 @@ class GeminiCoachService {
 
   /// Prueba la API Key desde Ajustes:
   /// 1. Verifica la llave listando dinámicamente los modelos compatibles (`listModels`).
-  /// 2. Usa el modelo elegido por el usuario (o auto-selecciona el primero `flash`).
-  /// 3. Envía `"Responde solo: OK"` con timeout de `20s`, reintentando con el
-  ///    siguiente modelo compatible si ocurre `503`, `429`, `404` o `TimeoutException`.
+  /// 2. Usa el modelo elegido por el usuario (o prioriza `gemini-3.5-flash-lite` /
+  ///    el primer `flash` disponible).
+  /// 3. Envía `"Responde solo: OK"` con `maxOutputTokens: 512` y timeout de `20s`,
+  ///    reintentando con el siguiente modelo compatible si ocurre `503`, `429`, `404`,
+  ///    `TimeoutException` o respuesta vacía.
   Future<GeminiConnectionTestResult> testConnection({
     String? apiKeyOverride,
     String? preferredModel,
@@ -279,7 +344,7 @@ class GeminiCoachService {
       apiKey: rawKey,
       candidates: candidates,
       prompt: 'Responde solo: OK',
-      maxOutputTokens: 24,
+      maxOutputTokens: testMaxOutputTokens,
       temperature: 0.0,
       requestTimeout: testTimeout,
     );
@@ -442,8 +507,8 @@ $feelingsLine
       apiKey: cleanKey,
       candidates: candidates,
       prompt: prompt,
-      maxOutputTokens: 320,
-      temperature: 0.4,
+      maxOutputTokens: chatMaxOutputTokens,
+      temperature: 0.3,
       requestTimeout: timeout,
     );
 
@@ -487,15 +552,16 @@ $feelingsLine
         preferredModel != null ? normalizeModelName(preferredModel) : null;
     final discoveredIds = discovered.map((m) => m.id).toSet();
 
-    // Si hay lista dinámica y el modelo preferido existe en ella (o si aún no
-    // hubo lista dinámica), colócalo primero.
+    // Si el usuario eligió un modelo explícito presente en la lista descubierta,
+    // se intenta primero.
     if (normalizedPreferred != null &&
         normalizedPreferred.isNotEmpty &&
         (discoveredIds.isEmpty || discoveredIds.contains(normalizedPreferred))) {
       addCandidate(normalizedPreferred);
     }
 
-    // Prioriza el primer modelo `flash` descubierto dinámicamente y luego el resto.
+    // Prioriza el modelo ligero de ChefLab (`gemini-3.5-flash-lite`) y luego
+    // los demás modelos `flash` y compatibles descubiertos dinámicamente.
     final preferredFlash = pickPreferredFlashModel(discovered);
     addCandidate(preferredFlash?.id);
 
@@ -505,7 +571,7 @@ $feelingsLine
 
     if (ordered.isEmpty) {
       addCandidate(normalizedPreferred);
-      addCandidate(fallbackDynamicAlias);
+      addCandidate(chefLabDefaultModel);
     }
 
     return ordered;
@@ -521,8 +587,9 @@ $feelingsLine
   }) async {
     _GeminiRequestOutcome? lastOutcome;
 
-    for (final candidate in candidates) {
-      final outcome = await _postGenerateContent(
+    for (var i = 0; i < candidates.length; i++) {
+      final candidate = candidates[i];
+      var outcome = await _postGenerateContent(
         model: candidate,
         apiKey: apiKey,
         prompt: prompt,
@@ -530,6 +597,23 @@ $feelingsLine
         temperature: temperature,
         requestTimeout: requestTimeout,
       );
+
+      // Si es el único modelo disponible y respondió 503/429 transitorio,
+      // aplica un reintento breve con backoff (patrón ChefLab).
+      if (!outcome.succeeded &&
+          candidates.length == 1 &&
+          (outcome.statusCode == 503 || outcome.statusCode == 429) &&
+          retryBackoff > Duration.zero) {
+        await Future<void>.delayed(retryBackoff);
+        outcome = await _postGenerateContent(
+          model: candidate,
+          apiKey: apiKey,
+          prompt: prompt,
+          maxOutputTokens: maxOutputTokens,
+          temperature: temperature,
+          requestTimeout: requestTimeout,
+        );
+      }
 
       if (outcome.succeeded) {
         return outcome;
@@ -545,9 +629,10 @@ $feelingsLine
       }
 
       // Reintenta automáticamente con el siguiente modelo compatible si el
-      // actual devolvió 503 (alta demanda), 429 (cuota), 404 o timeout.
+      // actual devolvió 503 (alta demanda), 429 (cuota), 404, timeout o 200 vacío.
       final shouldRetryNextModel =
           outcome.isTimeout ||
+          outcome.isEmptyResponse ||
           outcome.statusCode == 503 ||
           outcome.statusCode == 429 ||
           outcome.statusCode == 404;
@@ -603,7 +688,7 @@ $feelingsLine
           .timeout(requestTimeout);
 
       if (response.statusCode == 200) {
-        final text = _extractResponseText(response.body);
+        final text = extractVisibleText(response.body);
         if (text != null && text.isNotEmpty) {
           return _GeminiRequestOutcome(
             succeeded: true,
@@ -614,12 +699,17 @@ $feelingsLine
             coachStatusNote: 'OK',
           );
         }
+        final finishReason = _extractFinishReason(response.body);
+        final detailSuffix =
+            finishReason != null ? ' (finishReason: $finishReason)' : '';
         return _GeminiRequestOutcome(
           succeeded: false,
           modelUsed: cleanModel,
           statusCode: 200,
-          detailedReason: 'Respuesta vacía del modelo $cleanModel.',
-          coachStatusNote: 'Respuesta vacía de Gemini',
+          isEmptyResponse: true,
+          detailedReason:
+              'Respuesta sin texto visible del modelo $cleanModel$detailSuffix.',
+          coachStatusNote: 'Respuesta vacía de Gemini ($cleanModel)',
         );
       }
 
@@ -725,22 +815,26 @@ $feelingsLine
     }
   }
 
-  /// Prioriza modelos de la familia `flash` (estables/latest primero, luego lite,
-  /// luego pro) para auto-seleccionar un modelo rápido y vigente.
+  /// Prioriza el modelo probado en ChefLab (`gemini-3.5-flash-lite`), seguido de
+  /// variantes `flash-lite` / `flash` estables y dejando modelos `preview`/`exp`
+  /// después por ser más propensos a `503` y consumo excesivo de tokens thinking.
   int _modelPriority(GeminiModelInfo model) {
     final lower = model.id.toLowerCase();
+    if (lower == chefLabDefaultModel) {
+      return 10000;
+    }
     var score = 0;
     if (lower.contains('flash')) {
       score += 1000;
     }
     if (lower.contains('flash-lite') || lower.contains('lite')) {
-      score -= 100; // Prefer standard flash first, then flash-lite as fast fallback.
+      score += 150;
     }
     if (lower.contains('latest')) {
       score += 60;
     }
     if (lower.contains('preview') || lower.contains('exp')) {
-      score -= 40;
+      score -= 120;
     }
 
     final versionMatch = RegExp(r'gemini-(\d+)(?:\.(\d+))?').firstMatch(lower);
@@ -750,6 +844,26 @@ $feelingsLine
       score += major * 20 + minor * 2;
     }
     return score;
+  }
+
+  String? _extractFinishReason(String rawBody) {
+    try {
+      final decoded = jsonDecode(rawBody);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+      final candidates = decoded['candidates'];
+      if (candidates is! List<dynamic> || candidates.isEmpty) {
+        return null;
+      }
+      final first = candidates.first;
+      if (first is Map<String, dynamic> && first['finishReason'] is String) {
+        return first['finishReason'] as String;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
   }
 
   ({String short, String detailed}) _formatHttpError({
@@ -805,40 +919,6 @@ $feelingsLine
         return error.trim();
       }
       return null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  String? _extractResponseText(String rawBody) {
-    try {
-      final decoded = jsonDecode(rawBody);
-      if (decoded is! Map<String, dynamic>) {
-        return null;
-      }
-      final candidates = decoded['candidates'];
-      if (candidates is! List<dynamic> || candidates.isEmpty) {
-        return null;
-      }
-      final first = candidates.first;
-      if (first is! Map<String, dynamic>) {
-        return null;
-      }
-      final content = first['content'];
-      if (content is! Map<String, dynamic>) {
-        return null;
-      }
-      final parts = content['parts'];
-      if (parts is! List<dynamic> || parts.isEmpty) {
-        return null;
-      }
-      final buffer = StringBuffer();
-      for (final part in parts) {
-        if (part is Map<String, dynamic> && part['text'] is String) {
-          buffer.write(part['text'] as String);
-        }
-      }
-      return buffer.toString().trim();
     } catch (_) {
       return null;
     }
@@ -983,6 +1063,7 @@ class _GeminiRequestOutcome {
     this.statusCode,
     this.text,
     this.isTimeout = false,
+    this.isEmptyResponse = false,
   });
 
   final bool succeeded;
@@ -990,6 +1071,7 @@ class _GeminiRequestOutcome {
   final int? statusCode;
   final String? text;
   final bool isTimeout;
+  final bool isEmptyResponse;
   final String detailedReason;
   final String coachStatusNote;
 }
