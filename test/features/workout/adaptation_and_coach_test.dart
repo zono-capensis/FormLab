@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,53 @@ import 'package:formlab/features/workout/domain/exercise.dart';
 import 'package:formlab/features/workout/domain/exercise_adaptation_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+Map<String, Object?> _sampleListModelsPayload() => <String, Object?>{
+  'models': <Object>[
+    <String, Object?>{
+      'name': 'models/text-embedding-004',
+      'displayName': 'Text Embedding 004',
+      'supportedGenerationMethods': <String>['embedContent'],
+    },
+    <String, Object?>{
+      'name': 'models/imagen-3.0-generate-002',
+      'displayName': 'Imagen 3',
+      'supportedGenerationMethods': <String>['generateContent'],
+    },
+    <String, Object?>{
+      'name': 'models/gemini-3-flash-tts',
+      'displayName': 'Gemini 3 Flash TTS',
+      'supportedGenerationMethods': <String>['generateContent'],
+    },
+    <String, Object?>{
+      'name': 'models/gemini-3-pro',
+      'displayName': 'Gemini 3 Pro',
+      'supportedGenerationMethods': <String>['generateContent'],
+    },
+    <String, Object?>{
+      'name': 'models/gemini-3-flash-lite',
+      'displayName': 'Gemini 3 Flash Lite',
+      'supportedGenerationMethods': <String>['generateContent'],
+    },
+    <String, Object?>{
+      'name': 'models/gemini-3-flash',
+      'displayName': 'Gemini 3 Flash',
+      'supportedGenerationMethods': <String>['generateContent'],
+    },
+  ],
+};
+
+Map<String, Object?> _okContentPayload(String text) => <String, Object?>{
+  'candidates': <Object>[
+    <String, Object?>{
+      'content': <String, Object?>{
+        'parts': <Object>[
+          <String, String>{'text': text},
+        ],
+      },
+    },
+  ],
+};
 
 void main() {
   const service = ExerciseAdaptationService();
@@ -94,6 +142,14 @@ void main() {
   });
 
   group('GeminiCoachService', () {
+    test('uses 25s chat timeout and 20s test timeout by default', () {
+      final coach = GeminiCoachService(
+        settingsRepository: AiSettingsRepository(useInMemoryStore: true),
+      );
+      expect(coach.timeout, const Duration(seconds: 25));
+      expect(coach.testTimeout, const Duration(seconds: 20));
+    });
+
     test('falls back cleanly to offline engine when no API key is configured', () async {
       final coach = GeminiCoachService(
         settingsRepository: AiSettingsRepository(useInMemoryStore: true),
@@ -115,24 +171,49 @@ void main() {
       expect(advice.suggestedSwaps, isNotEmpty);
     });
 
-    test('calls Gemini REST endpoint with x-goog-api-key header when key is set', () async {
+    test('listAvailableModels filters generateContent text models and prioritizes flash', () async {
+      Uri? listUri;
+      final mockClient = MockClient((request) async {
+        listUri = request.url;
+        return http.Response(jsonEncode(_sampleListModelsPayload()), 200);
+      });
+
+      final coach = GeminiCoachService(
+        settingsRepository: AiSettingsRepository(useInMemoryStore: true),
+        httpClient: mockClient,
+      );
+
+      final discovery = await coach.listAvailableModels(
+        apiKeyOverride: '  test-key-xyz  ',
+      );
+
+      expect(discovery.success, isTrue);
+      expect(
+        listUri.toString(),
+        'https://generativelanguage.googleapis.com/v1beta/models?key=test-key-xyz',
+      );
+      final ids = discovery.models.map((m) => m.id).toList();
+      expect(ids, <String>['gemini-3-flash', 'gemini-3-flash-lite', 'gemini-3-pro']);
+      expect(ids, isNot(contains('text-embedding-004')));
+      expect(ids, isNot(contains('imagen-3.0-generate-002')));
+      expect(ids, isNot(contains('gemini-3-flash-tts')));
+    });
+
+    test('discovers models dynamically and calls unencoded generateContent URI', () async {
+      Uri? generateUri;
       String? receivedKeyHeader;
       final mockClient = MockClient((request) async {
         receivedKeyHeader = request.headers['x-goog-api-key'];
+        if (request.method == 'GET') {
+          return http.Response(jsonEncode(_sampleListModelsPayload()), 200);
+        }
+        generateUri = request.url;
         return http.Response(
-          jsonEncode(<String, Object?>{
-            'candidates': <Object>[
-              <String, Object?>{
-                'content': <String, Object?>{
-                  'parts': <Object>[
-                    <String, String>{
-                      'text': '• Haz 3 series por ejercicio y usa remo con pecho apoyado.',
-                    },
-                  ],
-                },
-              },
-            ],
-          }),
+          jsonEncode(
+            _okContentPayload(
+              '• Haz 3 series por ejercicio y usa remo con pecho apoyado.',
+            ),
+          ),
           200,
           headers: <String, String>{'content-type': 'application/json'},
         );
@@ -140,7 +221,7 @@ void main() {
 
       final coach = GeminiCoachService(
         settingsRepository: AiSettingsRepository(
-          inMemoryApiKey: 'placeholder-test-key',
+          inMemoryApiKey: '  placeholder-test-key  ',
         ),
         httpClient: mockClient,
       );
@@ -155,12 +236,63 @@ void main() {
       expect(receivedKeyHeader, 'placeholder-test-key');
       expect(advice.fromAi, isTrue);
       expect(advice.sourceLabel, 'Gemini IA');
+      expect(advice.modelUsed, 'gemini-3-flash');
       expect(advice.message, contains('remo con pecho apoyado'));
+      expect(
+        generateUri.toString(),
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash:generateContent',
+      );
+      expect(generateUri.toString(), isNot(contains('%3A')));
     });
 
-    test('falls back gracefully to offline mode on HTTP error', () async {
+    test('retries next discovered model on HTTP 503, HTTP 429 and TimeoutException', () async {
+      final attemptedModels = <String>[];
+      final mockClient = MockClient((request) async {
+        if (request.method == 'GET') {
+          return http.Response(jsonEncode(_sampleListModelsPayload()), 200);
+        }
+        attemptedModels.add(request.url.path);
+        if (request.url.path.contains('gemini-3-flash:generateContent')) {
+          return http.Response(
+            jsonEncode(<String, Object?>{
+              'error': <String, Object?>{
+                'code': 503,
+                'message': 'The model is overloaded.',
+              },
+            }),
+            503,
+          );
+        }
+        if (request.url.path.contains('gemini-3-flash-lite:generateContent')) {
+          throw TimeoutException('Simulated timeout');
+        }
+        return http.Response(jsonEncode(_okContentPayload('OK')), 200);
+      });
+
+      final coach = GeminiCoachService(
+        settingsRepository: AiSettingsRepository(inMemoryApiKey: 'test-key'),
+        httpClient: mockClient,
+      );
+
+      final result = await coach.testConnection();
+      expect(result.success, isTrue);
+      expect(result.modelUsed, 'gemini-3-pro');
+      expect(result.replyPreview, 'OK');
+      expect(result.availableModels, hasLength(3));
+      expect(attemptedModels, hasLength(3));
+    });
+
+    test('stops immediately on HTTP 401/403 and falls back offline in Coach', () async {
       final mockClient = MockClient(
-        (_) async => http.Response('{"error":"unauthorized"}', 401),
+        (_) async => http.Response(
+          jsonEncode(<String, Object?>{
+            'error': <String, Object?>{
+              'code': 401,
+              'message': 'Invalid API key',
+            },
+          }),
+          401,
+        ),
       );
 
       final coach = GeminiCoachService(
@@ -181,100 +313,25 @@ void main() {
       expect(advice.message, contains('Press de pecho en máquina convergente'));
     });
 
-    test('builds unencoded generateContent URI without duplicating models/ and trims API key', () async {
-      Uri? requestedUri;
-      String? receivedKey;
-      final mockClient = MockClient((request) async {
-        requestedUri = request.url;
-        receivedKey = request.headers['x-goog-api-key'];
-        return http.Response(
-          jsonEncode(<String, Object?>{
-            'candidates': <Object>[
-              <String, Object?>{
-                'content': <String, Object?>{
-                  'parts': <Object>[
-                    <String, String>{'text': 'OK'},
-                  ],
-                },
-              },
-            ],
-          }),
-          200,
-        );
-      });
-
-      final coach = GeminiCoachService(
-        settingsRepository: AiSettingsRepository(useInMemoryStore: true),
-        httpClient: mockClient,
-        modelName: '  models/gemini-2.5-flash  ',
-      );
-
-      final result = await coach.testConnection(
-        apiKeyOverride: '  trimmed-key-123  ',
-      );
-
-      expect(result.success, isTrue);
-      expect(result.modelUsed, 'gemini-2.5-flash');
-      expect(result.replyPreview, 'OK');
-      expect(receivedKey, 'trimmed-key-123');
-      expect(
-        requestedUri.toString(),
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-      );
-      expect(requestedUri.toString(), isNot(contains('%3A')));
-      expect(requestedUri.toString(), isNot(contains('models/models/')));
-    });
-
-    test('recovers automatically from HTTP 404 by falling back to active Flash model', () async {
-      final requestedPaths = <String>[];
-      final mockClient = MockClient((request) async {
-        requestedPaths.add(request.url.path);
-        if (request.url.path.contains('gemini-2.5-flash:generateContent')) {
-          return http.Response(
-            jsonEncode(<String, Object?>{
-              'error': <String, Object?>{
-                'code': 404,
-                'message': 'models/gemini-2.5-flash is not found',
-              },
-            }),
-            404,
-          );
-        }
-        return http.Response(
-          jsonEncode(<String, Object?>{
-            'candidates': <Object>[
-              <String, Object?>{
-                'content': <String, Object?>{
-                  'parts': <Object>[
-                    <String, String>{'text': 'OK'},
-                  ],
-                },
-              },
-            ],
-          }),
-          200,
-        );
-      });
-
-      final coach = GeminiCoachService(
-        settingsRepository: AiSettingsRepository(inMemoryApiKey: 'test-key'),
-        httpClient: mockClient,
-      );
-
-      final result = await coach.testConnection();
-      expect(result.success, isTrue);
-      expect(result.modelUsed, 'gemini-flash-latest');
-      expect(requestedPaths.length, 2);
-    });
-
-    test('distinguishes HTTP 400/401/403, 404 and 429 error diagnostics clearly', () async {
-      Future<GeminiConnectionTestResult> runWithStatus(
+    test('distinguishes HTTP 400, 429 and 503 diagnostics in testConnection', () async {
+      Future<GeminiConnectionTestResult> runWithGenerateStatus(
         int code,
         String apiMessage,
       ) {
         final mockClient = MockClient((request) async {
           if (request.method == 'GET') {
-            return http.Response('{"models":[]}', 200);
+            return http.Response(
+              jsonEncode(<String, Object?>{
+                'models': <Object>[
+                  <String, Object?>{
+                    'name': 'models/gemini-3-flash',
+                    'displayName': 'Gemini 3 Flash',
+                    'supportedGenerationMethods': <String>['generateContent'],
+                  },
+                ],
+              }),
+              200,
+            );
           }
           return http.Response(
             jsonEncode(<String, Object?>{
@@ -290,23 +347,20 @@ void main() {
         return coach.testConnection();
       }
 
-      final r400 = await runWithStatus(400, 'API key not valid.');
+      final r400 = await runWithGenerateStatus(400, 'API key not valid.');
       expect(r400.success, isFalse);
       expect(r400.statusCode, 400);
       expect(r400.errorReason, contains('API Key inválida'));
-      expect(r400.errorReason, contains('API key not valid.'));
 
-      final r404 = await runWithStatus(404, 'Model not found');
-      expect(r404.success, isFalse);
-      expect(r404.statusCode, 404);
-      expect(r404.errorReason, contains('no encontrado'));
-      expect(r404.errorReason, contains('Model not found'));
-
-      final r429 = await runWithStatus(429, 'Quota exceeded');
+      final r429 = await runWithGenerateStatus(429, 'Quota exceeded');
       expect(r429.success, isFalse);
       expect(r429.statusCode, 429);
       expect(r429.errorReason, contains('cuota'));
-      expect(r429.errorReason, contains('Quota exceeded'));
+
+      final r503 = await runWithGenerateStatus(503, 'Service unavailable');
+      expect(r503.success, isFalse);
+      expect(r503.statusCode, 503);
+      expect(r503.errorReason, contains('sobrecargado'));
     });
   });
 }

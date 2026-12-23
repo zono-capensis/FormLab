@@ -7,12 +7,42 @@ import '../../features/workout/domain/exercise.dart';
 import '../../features/workout/domain/exercise_adaptation_service.dart';
 import 'ai_settings_repository.dart';
 
+/// Descriptor de un modelo descubierto dinámicamente desde Gemini `listModels`.
+class GeminiModelInfo {
+  const GeminiModelInfo({
+    required this.id,
+    required this.displayName,
+  });
+
+  /// Identificador sin el prefijo `models/` (ej. `gemini-flash-latest`).
+  final String id;
+  final String displayName;
+
+  bool get isFlash => id.toLowerCase().contains('flash');
+}
+
+/// Resultado del descubrimiento dinámico de modelos compatibles con `generateContent`.
+class GeminiModelDiscoveryResult {
+  const GeminiModelDiscoveryResult({
+    required this.success,
+    this.models = const <GeminiModelInfo>[],
+    this.statusCode,
+    this.errorReason,
+  });
+
+  final bool success;
+  final List<GeminiModelInfo> models;
+  final int? statusCode;
+  final String? errorReason;
+}
+
 /// Respuesta estructurada del Coach (desde Gemini IA o fallback 100% offline).
 class CoachAdvice {
   const CoachAdvice({
     required this.message,
     required this.fromAi,
     required this.sourceLabel,
+    this.modelUsed,
     this.statusNote,
     this.suggestedSwaps = const <String>[],
   });
@@ -20,15 +50,19 @@ class CoachAdvice {
   final String message;
   final bool fromAi;
   final String sourceLabel;
+
+  /// Identificador exacto del modelo Gemini que respondió (cuando `fromAi == true`).
+  final String? modelUsed;
   final String? statusNote;
   final List<String> suggestedSwaps;
 }
 
-/// Resultado de la prueba directa de conectividad con Gemini desde Ajustes.
+/// Resultado de la prueba directa de conectividad y descubrimiento desde Ajustes.
 class GeminiConnectionTestResult {
   const GeminiConnectionTestResult({
     required this.success,
     required this.modelUsed,
+    this.availableModels = const <GeminiModelInfo>[],
     this.statusCode,
     this.replyPreview,
     this.errorReason,
@@ -37,56 +71,60 @@ class GeminiConnectionTestResult {
 
   final bool success;
   final String modelUsed;
+  final List<GeminiModelInfo> availableModels;
   final int? statusCode;
   final String? replyPreview;
   final String? errorReason;
   final bool missingKey;
 }
 
-/// Cliente REST ligero para Gemini (BYOK) con fallback garantizado al motor offline.
+/// Cliente REST ligero para Gemini (BYOK) con descubrimiento dinámico de modelos
+/// (`listModels`), timeouts configurables (`25s` chat / `20s` prueba) y fallback
+/// automático ante `HTTP 503`, `HTTP 429`, `HTTP 404` o `TimeoutException`.
 class GeminiCoachService {
   GeminiCoachService({
     AiSettingsRepository? settingsRepository,
     http.Client? httpClient,
     ExerciseAdaptationService? adaptationService,
-    this.modelName = defaultModel,
-    this.timeout = const Duration(seconds: 12),
+    this.modelName,
+    this.timeout = defaultChatTimeout,
+    this.testTimeout = defaultTestTimeout,
   }) : _settingsRepository = settingsRepository ?? AiSettingsRepository(),
        _httpClient = httpClient ?? http.Client(),
        _adaptationService =
            adaptationService ?? const ExerciseAdaptationService();
 
-  static const String defaultModel = 'gemini-2.5-flash';
+  static const Duration defaultChatTimeout = Duration(seconds: 25);
+  static const Duration defaultTestTimeout = Duration(seconds: 20);
 
-  static const List<String> _fallbackModels = <String>[
-    'gemini-flash-latest',
-    'gemini-2.5-flash',
-    'gemini-2.5-flash-lite',
-    'gemini-2.0-flash',
-  ];
+  /// Alias dinámico de respaldo únicamente si el usuario no pasó por `listModels`
+  /// o el endpoint de listado no devolvió candidatos.
+  static const String fallbackDynamicAlias = 'gemini-flash-latest';
 
   final AiSettingsRepository _settingsRepository;
   final http.Client _httpClient;
   final ExerciseAdaptationService _adaptationService;
-  final String modelName;
+
+  /// Modelo explícito opcional (si es `null`, se usa el modelo guardado por el
+  /// usuario o el primer modelo `flash` descubierto dinámicamente).
+  final String? modelName;
   final Duration timeout;
+  final Duration testTimeout;
 
-  String? _resolvedModel;
+  String? _cachedApiKey;
+  List<GeminiModelInfo> _cachedModels = const <GeminiModelInfo>[];
 
-  /// Normaliza el identificador del modelo eliminando espacios y un prefijo
-  /// duplicado `models/` para evitar rutas mal formadas (`/models/models/...`).
+  /// Normaliza el identificador del modelo eliminando espacios y prefijos
+  /// duplicados `models/` para evitar rutas mal formadas (`/models/models/...`).
   static String normalizeModelName(String raw) {
     var cleaned = raw.trim();
     while (cleaned.startsWith('models/')) {
       cleaned = cleaned.substring('models/'.length).trim();
     }
-    return cleaned.isEmpty ? defaultModel : cleaned;
+    return cleaned;
   }
 
   /// Construye la URI exacta de `generateContent` sin codificar `:` como `%3A`.
-  ///
-  /// Nota: `Uri.https(host, '/v1beta/models/$model:generateContent')` codifica
-  /// `:` a `%3A` en Dart, provocando `HTTP 404` en la API REST de Gemini.
   static Uri buildGenerateContentUri(String model) {
     final normalized = normalizeModelName(model);
     return Uri.parse(
@@ -95,35 +133,162 @@ class GeminiCoachService {
     );
   }
 
-  /// Prueba la API Key enviando un prompt mínimo (`"Responde solo: OK"`).
-  Future<GeminiConnectionTestResult> testConnection({
+  /// Construye la URI de `listModels` pasando la llave recortada como parámetro `key`.
+  static Uri buildListModelsUri(String apiKey) {
+    final encodedKey = Uri.encodeQueryComponent(apiKey.trim());
+    return Uri.parse(
+      'https://generativelanguage.googleapis.com/v1beta/models?key=$encodedKey',
+    );
+  }
+
+  /// Selecciona automáticamente el primer modelo disponible de la familia `flash`
+  /// (o el primero compatible si ninguno pertenece a la familia `flash`).
+  static GeminiModelInfo? pickPreferredFlashModel(
+    List<GeminiModelInfo> models,
+  ) {
+    if (models.isEmpty) {
+      return null;
+    }
+    for (final model in models) {
+      if (model.isFlash) {
+        return model;
+      }
+    }
+    return models.first;
+  }
+
+  /// Descubre dinámicamente los modelos compatibles con `generateContent`
+  /// excluyendo modelos de embedding, imagen, video o audio puro.
+  Future<GeminiModelDiscoveryResult> listAvailableModels({
     String? apiKeyOverride,
+    Duration? requestTimeout,
   }) async {
     final rawKey = (apiKeyOverride != null && apiKeyOverride.trim().isNotEmpty)
         ? apiKeyOverride.trim()
         : (await _settingsRepository.getGeminiApiKey())?.trim();
 
-    final primaryModel = normalizeModelName(_resolvedModel ?? modelName);
+    if (rawKey == null || rawKey.isEmpty) {
+      return const GeminiModelDiscoveryResult(
+        success: false,
+        errorReason: 'Falta la API Key de Gemini.',
+      );
+    }
+
+    final effectiveTimeout = requestTimeout ?? testTimeout;
+    final uri = buildListModelsUri(rawKey);
+
+    try {
+      final response = await _httpClient
+          .get(
+            uri,
+            headers: <String, String>{
+              'x-goog-api-key': rawKey,
+            },
+          )
+          .timeout(effectiveTimeout);
+
+      if (response.statusCode != 200) {
+        final apiMessage = _extractApiErrorMessage(response.body);
+        final formatted = _formatHttpError(
+          statusCode: response.statusCode,
+          model: 'listModels',
+          apiMessage: apiMessage,
+        );
+        return GeminiModelDiscoveryResult(
+          success: false,
+          statusCode: response.statusCode,
+          errorReason: formatted.detailed,
+        );
+      }
+
+      final models = _parseCompatibleModels(response.body);
+      _cachedApiKey = rawKey;
+      _cachedModels = models;
+
+      if (models.isEmpty) {
+        return const GeminiModelDiscoveryResult(
+          success: false,
+          statusCode: 200,
+          errorReason:
+              'No se encontraron modelos de texto compatibles con generateContent para esta API Key.',
+        );
+      }
+
+      return GeminiModelDiscoveryResult(
+        success: true,
+        models: models,
+        statusCode: 200,
+      );
+    } on TimeoutException {
+      return GeminiModelDiscoveryResult(
+        success: false,
+        errorReason:
+            'Tiempo de espera agotado al listar modelos (${effectiveTimeout.inSeconds}s).',
+      );
+    } catch (error) {
+      return GeminiModelDiscoveryResult(
+        success: false,
+        errorReason: 'Sin conexión a internet ($error).',
+      );
+    }
+  }
+
+  /// Prueba la API Key desde Ajustes:
+  /// 1. Verifica la llave listando dinámicamente los modelos compatibles (`listModels`).
+  /// 2. Usa el modelo elegido por el usuario (o auto-selecciona el primero `flash`).
+  /// 3. Envía `"Responde solo: OK"` con timeout de `20s`, reintentando con el
+  ///    siguiente modelo compatible si ocurre `503`, `429`, `404` o `TimeoutException`.
+  Future<GeminiConnectionTestResult> testConnection({
+    String? apiKeyOverride,
+    String? preferredModel,
+  }) async {
+    final rawKey = (apiKeyOverride != null && apiKeyOverride.trim().isNotEmpty)
+        ? apiKeyOverride.trim()
+        : (await _settingsRepository.getGeminiApiKey())?.trim();
 
     if (rawKey == null || rawKey.isEmpty) {
-      return GeminiConnectionTestResult(
+      return const GeminiConnectionTestResult(
         success: false,
-        modelUsed: primaryModel,
+        modelUsed: '',
         missingKey: true,
       );
     }
 
-    final attempt = await _sendWith404Recovery(
+    final discovery = await listAvailableModels(
+      apiKeyOverride: rawKey,
+      requestTimeout: testTimeout,
+    );
+
+    if (!discovery.success) {
+      return GeminiConnectionTestResult(
+        success: false,
+        modelUsed: '',
+        statusCode: discovery.statusCode,
+        errorReason: discovery.errorReason,
+      );
+    }
+
+    final savedModel = await _settingsRepository.getSelectedGeminiModel();
+    final requestedPreferred = preferredModel ?? savedModel ?? modelName;
+    final candidates = _buildOrderedCandidates(
+      discovered: discovery.models,
+      preferredModel: requestedPreferred,
+    );
+
+    final attempt = await _executeWithModelFallback(
       apiKey: rawKey,
+      candidates: candidates,
       prompt: 'Responde solo: OK',
       maxOutputTokens: 24,
       temperature: 0.0,
+      requestTimeout: testTimeout,
     );
 
     if (attempt.succeeded) {
       return GeminiConnectionTestResult(
         success: true,
         modelUsed: attempt.modelUsed,
+        availableModels: discovery.models,
         statusCode: 200,
         replyPreview: attempt.text,
       );
@@ -132,6 +297,7 @@ class GeminiCoachService {
     return GeminiConnectionTestResult(
       success: false,
       modelUsed: attempt.modelUsed,
+      availableModels: discovery.models,
       statusCode: attempt.statusCode,
       errorReason: attempt.detailedReason,
     );
@@ -239,11 +405,46 @@ $feelingsLine
     required String prompt,
     required CoachAdvice offlineFallback,
   }) async {
-    final attempt = await _sendWith404Recovery(
-      apiKey: apiKey.trim(),
+    final cleanKey = apiKey.trim();
+    final savedModel = await _settingsRepository.getSelectedGeminiModel();
+    final preferred = savedModel ?? modelName;
+
+    List<GeminiModelInfo> discovered =
+        _cachedApiKey == cleanKey ? _cachedModels : const <GeminiModelInfo>[];
+
+    if (discovered.isEmpty) {
+      final discovery = await listAvailableModels(
+        apiKeyOverride: cleanKey,
+        requestTimeout: timeout,
+      );
+      if (discovery.success) {
+        discovered = discovery.models;
+      } else if (discovery.statusCode == 400 ||
+          discovery.statusCode == 401 ||
+          discovery.statusCode == 403) {
+        return CoachAdvice(
+          message: offlineFallback.message,
+          fromAi: false,
+          sourceLabel: 'Motor Offline',
+          statusNote:
+              'API Key inválida o sin permisos (HTTP ${discovery.statusCode}) · respaldo offline activo.',
+          suggestedSwaps: offlineFallback.suggestedSwaps,
+        );
+      }
+    }
+
+    final candidates = _buildOrderedCandidates(
+      discovered: discovered,
+      preferredModel: preferred,
+    );
+
+    final attempt = await _executeWithModelFallback(
+      apiKey: cleanKey,
+      candidates: candidates,
       prompt: prompt,
       maxOutputTokens: 320,
       temperature: 0.4,
+      requestTimeout: timeout,
     );
 
     if (attempt.succeeded && attempt.text != null && attempt.text!.isNotEmpty) {
@@ -251,6 +452,7 @@ $feelingsLine
         message: attempt.text!,
         fromAi: true,
         sourceLabel: 'Gemini IA',
+        modelUsed: attempt.modelUsed,
         suggestedSwaps: offlineFallback.suggestedSwaps,
       );
     }
@@ -264,76 +466,104 @@ $feelingsLine
     );
   }
 
-  Future<_GeminiRequestOutcome> _sendWith404Recovery({
+  List<String> _buildOrderedCandidates({
+    required List<GeminiModelInfo> discovered,
+    String? preferredModel,
+  }) {
+    final ordered = <String>[];
+    final seen = <String>{};
+
+    void addCandidate(String? raw) {
+      if (raw == null) {
+        return;
+      }
+      final normalized = normalizeModelName(raw);
+      if (normalized.isNotEmpty && seen.add(normalized)) {
+        ordered.add(normalized);
+      }
+    }
+
+    final normalizedPreferred =
+        preferredModel != null ? normalizeModelName(preferredModel) : null;
+    final discoveredIds = discovered.map((m) => m.id).toSet();
+
+    // Si hay lista dinámica y el modelo preferido existe en ella (o si aún no
+    // hubo lista dinámica), colócalo primero.
+    if (normalizedPreferred != null &&
+        normalizedPreferred.isNotEmpty &&
+        (discoveredIds.isEmpty || discoveredIds.contains(normalizedPreferred))) {
+      addCandidate(normalizedPreferred);
+    }
+
+    // Prioriza el primer modelo `flash` descubierto dinámicamente y luego el resto.
+    final preferredFlash = pickPreferredFlashModel(discovered);
+    addCandidate(preferredFlash?.id);
+
+    for (final model in discovered) {
+      addCandidate(model.id);
+    }
+
+    if (ordered.isEmpty) {
+      addCandidate(normalizedPreferred);
+      addCandidate(fallbackDynamicAlias);
+    }
+
+    return ordered;
+  }
+
+  Future<_GeminiRequestOutcome> _executeWithModelFallback({
     required String apiKey,
+    required List<String> candidates,
     required String prompt,
     required int maxOutputTokens,
     required double temperature,
+    required Duration requestTimeout,
   }) async {
-    final cleanKey = apiKey.trim();
-    final primary = normalizeModelName(_resolvedModel ?? modelName);
+    _GeminiRequestOutcome? lastOutcome;
 
-    final firstOutcome = await _postGenerateContent(
-      model: primary,
-      apiKey: cleanKey,
-      prompt: prompt,
-      maxOutputTokens: maxOutputTokens,
-      temperature: temperature,
-    );
-
-    if (firstOutcome.succeeded || firstOutcome.statusCode != 404) {
-      if (firstOutcome.succeeded) {
-        _resolvedModel = primary;
-      }
-      return firstOutcome;
-    }
-
-    // Si el modelo configurado devolvió HTTP 404, intenta modelos Flash activos
-    // y, como último recurso, consulta GET /v1beta/models para descubrir uno vigente.
-    final tried = <String>{primary};
-    var lastOutcome = firstOutcome;
-
-    for (final candidate in _fallbackModels) {
-      final normalized = normalizeModelName(candidate);
-      if (!tried.add(normalized)) {
-        continue;
-      }
+    for (final candidate in candidates) {
       final outcome = await _postGenerateContent(
-        model: normalized,
-        apiKey: cleanKey,
+        model: candidate,
+        apiKey: apiKey,
         prompt: prompt,
         maxOutputTokens: maxOutputTokens,
         temperature: temperature,
+        requestTimeout: requestTimeout,
       );
+
       if (outcome.succeeded) {
-        _resolvedModel = normalized;
         return outcome;
       }
+
       lastOutcome = outcome;
-      if (outcome.statusCode != 404) {
+
+      // Ante errores de llave/permisos no tiene sentido reintentar otro modelo.
+      if (outcome.statusCode == 400 ||
+          outcome.statusCode == 401 ||
+          outcome.statusCode == 403) {
+        return outcome;
+      }
+
+      // Reintenta automáticamente con el siguiente modelo compatible si el
+      // actual devolvió 503 (alta demanda), 429 (cuota), 404 o timeout.
+      final shouldRetryNextModel =
+          outcome.isTimeout ||
+          outcome.statusCode == 503 ||
+          outcome.statusCode == 429 ||
+          outcome.statusCode == 404;
+
+      if (!shouldRetryNextModel) {
         return outcome;
       }
     }
 
-    final discovered = await _discoverAvailableFlashModel(
-      apiKey: cleanKey,
-      exclude: tried,
-    );
-    if (discovered != null) {
-      final outcome = await _postGenerateContent(
-        model: discovered,
-        apiKey: cleanKey,
-        prompt: prompt,
-        maxOutputTokens: maxOutputTokens,
-        temperature: temperature,
-      );
-      if (outcome.succeeded) {
-        _resolvedModel = discovered;
-      }
-      return outcome;
-    }
-
-    return lastOutcome;
+    return lastOutcome ??
+        const _GeminiRequestOutcome(
+          succeeded: false,
+          modelUsed: '',
+          detailedReason: 'No hay modelos Gemini compatibles disponibles.',
+          coachStatusNote: 'Sin modelos Gemini compatibles',
+        );
   }
 
   Future<_GeminiRequestOutcome> _postGenerateContent({
@@ -342,6 +572,7 @@ $feelingsLine
     required String prompt,
     required int maxOutputTokens,
     required double temperature,
+    required Duration requestTimeout,
   }) async {
     final cleanModel = normalizeModelName(model);
     final uri = buildGenerateContentUri(cleanModel);
@@ -369,7 +600,7 @@ $feelingsLine
               },
             }),
           )
-          .timeout(timeout);
+          .timeout(requestTimeout);
 
       if (response.statusCode == 200) {
         final text = _extractResponseText(response.body);
@@ -409,7 +640,9 @@ $feelingsLine
       return _GeminiRequestOutcome(
         succeeded: false,
         modelUsed: cleanModel,
-        detailedReason: 'Tiempo de espera agotado (${timeout.inSeconds}s).',
+        isTimeout: true,
+        detailedReason:
+            'Tiempo de espera agotado (${requestTimeout.inSeconds}s) con $cleanModel.',
         coachStatusNote: 'Tiempo de espera agotado',
       );
     } catch (error) {
@@ -422,36 +655,35 @@ $feelingsLine
     }
   }
 
-  Future<String?> _discoverAvailableFlashModel({
-    required String apiKey,
-    required Set<String> exclude,
-  }) async {
+  List<GeminiModelInfo> _parseCompatibleModels(String rawBody) {
     try {
-      final uri = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models',
-      );
-      final response = await _httpClient
-          .get(
-            uri,
-            headers: <String, String>{
-              'x-goog-api-key': apiKey.trim(),
-            },
-          )
-          .timeout(timeout);
-      if (response.statusCode != 200) {
-        return null;
-      }
-      final decoded = jsonDecode(response.body);
+      final decoded = jsonDecode(rawBody);
       if (decoded is! Map<String, dynamic>) {
-        return null;
+        return const <GeminiModelInfo>[];
       }
-      final models = decoded['models'];
-      if (models is! List<dynamic>) {
-        return null;
+      final rawModels = decoded['models'];
+      if (rawModels is! List<dynamic>) {
+        return const <GeminiModelInfo>[];
       }
 
-      String? firstAnyGemini;
-      for (final item in models) {
+      const excludedKeywords = <String>[
+        'embedding',
+        'imagen',
+        'veo',
+        'tts',
+        'audio',
+        'image',
+        'video',
+        'aqa',
+        'lyria',
+        'robotics',
+        'computer-use',
+      ];
+
+      final parsed = <GeminiModelInfo>[];
+      final seenIds = <String>{};
+
+      for (final item in rawModels) {
         if (item is! Map<String, dynamic>) {
           continue;
         }
@@ -463,27 +695,61 @@ $feelingsLine
         if (!methods.contains('generateContent')) {
           continue;
         }
-        final normalized = normalizeModelName(rawName);
-        if (exclude.contains(normalized)) {
+
+        final id = normalizeModelName(rawName);
+        if (id.isEmpty || !seenIds.add(id)) {
           continue;
         }
-        final lower = normalized.toLowerCase();
-        if (lower.contains('gemini') &&
-            lower.contains('flash') &&
-            !lower.contains('tts') &&
-            !lower.contains('image')) {
-          return normalized;
+
+        final lower = id.toLowerCase();
+        if (!lower.contains('gemini')) {
+          continue;
         }
-        if (firstAnyGemini == null &&
-            lower.contains('gemini') &&
-            !lower.contains('embedding')) {
-          firstAnyGemini = normalized;
+        if (excludedKeywords.any(lower.contains)) {
+          continue;
         }
+
+        final rawDisplay = item['displayName'];
+        final displayName =
+            rawDisplay is String && rawDisplay.trim().isNotEmpty
+                ? rawDisplay.trim()
+                : id;
+
+        parsed.add(GeminiModelInfo(id: id, displayName: displayName));
       }
-      return firstAnyGemini;
+
+      parsed.sort((a, b) => _modelPriority(b).compareTo(_modelPriority(a)));
+      return List<GeminiModelInfo>.unmodifiable(parsed);
     } catch (_) {
-      return null;
+      return const <GeminiModelInfo>[];
     }
+  }
+
+  /// Prioriza modelos de la familia `flash` (estables/latest primero, luego lite,
+  /// luego pro) para auto-seleccionar un modelo rápido y vigente.
+  int _modelPriority(GeminiModelInfo model) {
+    final lower = model.id.toLowerCase();
+    var score = 0;
+    if (lower.contains('flash')) {
+      score += 1000;
+    }
+    if (lower.contains('flash-lite') || lower.contains('lite')) {
+      score -= 100; // Prefer standard flash first, then flash-lite as fast fallback.
+    }
+    if (lower.contains('latest')) {
+      score += 60;
+    }
+    if (lower.contains('preview') || lower.contains('exp')) {
+      score -= 40;
+    }
+
+    final versionMatch = RegExp(r'gemini-(\d+)(?:\.(\d+))?').firstMatch(lower);
+    if (versionMatch != null) {
+      final major = int.tryParse(versionMatch.group(1) ?? '') ?? 0;
+      final minor = int.tryParse(versionMatch.group(2) ?? '') ?? 0;
+      score += major * 20 + minor * 2;
+    }
+    return score;
   }
 
   ({String short, String detailed}) _formatHttpError({
@@ -505,6 +771,10 @@ $feelingsLine
       429 => (
         short: 'Límite de cuota alcanzado en Gemini (HTTP 429)',
         detailed: 'Límite de cuota o tasa alcanzado$suffix',
+      ),
+      503 => (
+        short: 'Gemini con alta demanda temporal (HTTP 503)',
+        detailed: 'Servidor temporalmente sobrecargado$suffix',
       ),
       _ => (
         short: 'Gemini no disponible (HTTP $statusCode)',
@@ -712,12 +982,14 @@ class _GeminiRequestOutcome {
     required this.coachStatusNote,
     this.statusCode,
     this.text,
+    this.isTimeout = false,
   });
 
   final bool succeeded;
   final String modelUsed;
   final int? statusCode;
   final String? text;
+  final bool isTimeout;
   final String detailedReason;
   final String coachStatusNote;
 }

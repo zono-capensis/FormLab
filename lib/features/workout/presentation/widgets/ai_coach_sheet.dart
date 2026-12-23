@@ -239,7 +239,10 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Row(
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: <Widget>[
                                   StatusPill(
                                     label: _advice!.sourceLabel,
@@ -250,6 +253,16 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
                                         ? Icons.auto_awesome_rounded
                                         : Icons.offline_bolt_outlined,
                                   ),
+                                  if (_advice!.fromAi &&
+                                      _advice!.modelUsed != null &&
+                                      _advice!.modelUsed!.isNotEmpty)
+                                    Text(
+                                      _advice!.modelUsed!,
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
                                 ],
                               ),
                               if (_advice!.statusNote != null) ...<Widget>[

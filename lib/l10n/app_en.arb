@@ -1082,5 +1082,13 @@
     "placeholders": {
       "reason": { "type": "String" }
     }
+  },
+  "settingsGeminiModelLabel": "Active Gemini model",
+  "settingsGeminiModelHint": "Tap Test to discover available models for your API key.",
+  "settingsGeminiModelSavedMsg": "Gemini model updated: {model}",
+  "@settingsGeminiModelSavedMsg": {
+    "placeholders": {
+      "model": { "type": "String" }
+    }
   }
 }

@@ -414,15 +414,42 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                                 CrossAxisAlignment.start,
                                             children: <Widget>[
                                               if (_explanation != null) ...<Widget>[
-                                                StatusPill(
-                                                  label:
-                                                      _explanation!.sourceLabel,
-                                                  color: _explanation!.fromAi
-                                                      ? colorScheme.primary
-                                                      : colorScheme.secondary,
-                                                  icon: _explanation!.fromAi
-                                                      ? Icons.auto_awesome
-                                                      : Icons.offline_bolt_outlined,
+                                                Wrap(
+                                                  spacing: 8,
+                                                  runSpacing: 4,
+                                                  crossAxisAlignment:
+                                                      WrapCrossAlignment.center,
+                                                  children: <Widget>[
+                                                    StatusPill(
+                                                      label: _explanation!
+                                                          .sourceLabel,
+                                                      color: _explanation!.fromAi
+                                                          ? colorScheme.primary
+                                                          : colorScheme
+                                                              .secondary,
+                                                      icon: _explanation!.fromAi
+                                                          ? Icons.auto_awesome
+                                                          : Icons
+                                                              .offline_bolt_outlined,
+                                                    ),
+                                                    if (_explanation!.fromAi &&
+                                                        _explanation!
+                                                                .modelUsed !=
+                                                            null &&
+                                                        _explanation!
+                                                            .modelUsed!
+                                                            .isNotEmpty)
+                                                      Text(
+                                                        _explanation!
+                                                            .modelUsed!,
+                                                        style: theme.textTheme
+                                                            .labelSmall
+                                                            ?.copyWith(
+                                                          color: colorScheme
+                                                              .onSurfaceVariant,
+                                                        ),
+                                                      ),
+                                                  ],
                                                 ),
                                                 const SizedBox(height: 6),
                                                 Text(

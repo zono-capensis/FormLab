@@ -2080,4 +2080,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsGeminiTestErrorNetwork(String reason) {
     return 'Connection failed: $reason';
   }
+
+  @override
+  String get settingsGeminiModelLabel => 'Active Gemini model';
+
+  @override
+  String get settingsGeminiModelHint =>
+      'Tap Test to discover available models for your API key.';
+
+  @override
+  String settingsGeminiModelSavedMsg(String model) {
+    return 'Gemini model updated: $model';
+  }
 }

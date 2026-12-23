@@ -82,6 +82,8 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _loadingKey = true;
   bool _testingApiKey = false;
   GeminiConnectionTestResult? _geminiTestResult;
+  String? _selectedGeminiModel;
+  List<GeminiModelInfo> _availableGeminiModels = const <GeminiModelInfo>[];
   bool _healthConnectEnabled = false;
   bool _syncingHealthConnect = false;
   HealthConnectBiometrics? _lastSyncedBiometrics;
@@ -135,6 +137,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _loadSettings() async {
     final stored = await _aiSettingsRepository.getGeminiApiKey();
+    final savedModel = await _aiSettingsRepository.getSelectedGeminiModel();
     final reminder = await _mobilityRepository.getReminderConfig();
     final healthConnect = await _ecosystemService.isHealthConnectEnabled();
     final profile = await _userProfileRepository.getProfile();
@@ -147,6 +150,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (_hasSavedKey) {
         _apiKeyController.text = stored!;
       }
+      _selectedGeminiModel = savedModel;
       _mobilityReminder = reminder;
       _healthConnectEnabled = healthConnect;
       _bodyProfile = profile;
@@ -520,19 +524,83 @@ class _SettingsPageState extends State<SettingsPage> {
     });
     final result = await _coachService.testConnection(
       apiKeyOverride: _apiKeyController.text.trim(),
+      preferredModel: _selectedGeminiModel,
     );
+    if (!mounted) {
+      return;
+    }
+
+    var nextSelectedModel = _selectedGeminiModel;
+    if (result.success && result.modelUsed.isNotEmpty) {
+      nextSelectedModel = result.modelUsed;
+      await _aiSettingsRepository.saveSelectedGeminiModel(nextSelectedModel);
+    } else if (result.availableModels.isNotEmpty) {
+      final hasCurrent =
+          nextSelectedModel != null &&
+          result.availableModels.any((m) => m.id == nextSelectedModel);
+      if (!hasCurrent) {
+        final preferred = GeminiCoachService.pickPreferredFlashModel(
+          result.availableModels,
+        );
+        if (preferred != null) {
+          nextSelectedModel = preferred.id;
+          await _aiSettingsRepository.saveSelectedGeminiModel(
+            nextSelectedModel,
+          );
+        }
+      }
+    }
+
     if (!mounted) {
       return;
     }
     setState(() {
       _testingApiKey = false;
       _geminiTestResult = result;
+      if (result.availableModels.isNotEmpty) {
+        _availableGeminiModels = result.availableModels;
+      }
+      _selectedGeminiModel = nextSelectedModel;
     });
+  }
+
+  Future<void> _onSelectGeminiModel(String? modelId) async {
+    if (modelId == null || modelId.trim().isEmpty) {
+      return;
+    }
+    final l10n = context.l10n;
+    await _aiSettingsRepository.saveSelectedGeminiModel(modelId);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _selectedGeminiModel = modelId;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.settingsGeminiModelSavedMsg(modelId)),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  List<GeminiModelInfo> get _modelDropdownItems {
+    final items = List<GeminiModelInfo>.from(_availableGeminiModels);
+    final selected = _selectedGeminiModel;
+    if (selected != null &&
+        selected.isNotEmpty &&
+        !items.any((m) => m.id == selected)) {
+      items.insert(0, GeminiModelInfo(id: selected, displayName: selected));
+    }
+    return items;
   }
 
   Future<void> _clearApiKey() async {
     final l10n = context.l10n;
     await _aiSettingsRepository.clearGeminiApiKey();
+    await _aiSettingsRepository.saveSelectedGeminiModel(null);
     _apiKeyController.clear();
     if (!mounted) {
       return;
@@ -540,6 +608,8 @@ class _SettingsPageState extends State<SettingsPage> {
     setState(() {
       _hasSavedKey = false;
       _geminiTestResult = null;
+      _selectedGeminiModel = null;
+      _availableGeminiModels = const <GeminiModelInfo>[];
     });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -1198,6 +1268,48 @@ class _SettingsPageState extends State<SettingsPage> {
                       colors: colors,
                     ),
                   ],
+                  const SizedBox(height: 12),
+                  if (_modelDropdownItems.isNotEmpty)
+                    InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l10n.settingsGeminiModelLabel,
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: _selectedGeminiModel ??
+                              _modelDropdownItems.first.id,
+                          items: _modelDropdownItems
+                              .map(
+                                (model) => DropdownMenuItem<String>(
+                                  value: model.id,
+                                  child: Text(
+                                    model.displayName == model.id
+                                        ? model.id
+                                        : '${model.displayName} (${model.id})',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ),
+                              )
+                              .toList(growable: false),
+                          onChanged: _onSelectGeminiModel,
+                        ),
+                      ),
+                    )
+                  else
+                    Text(
+                      l10n.settingsGeminiModelHint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
             ),

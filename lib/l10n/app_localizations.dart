@@ -3711,6 +3711,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection failed: {reason}'**
   String settingsGeminiTestErrorNetwork(String reason);
+
+  /// No description provided for @settingsGeminiModelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Gemini model'**
+  String get settingsGeminiModelLabel;
+
+  /// No description provided for @settingsGeminiModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Test to discover available models for your API key.'**
+  String get settingsGeminiModelHint;
+
+  /// No description provided for @settingsGeminiModelSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini model updated: {model}'**
+  String settingsGeminiModelSavedMsg(String model);
 }
 
 class _AppLocalizationsDelegate

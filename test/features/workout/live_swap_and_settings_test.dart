@@ -163,22 +163,36 @@ void main() {
     expect(find.text('Modo offline'), findsOneWidget);
   });
 
-  testWidgets('SettingsPage Test button verifies Gemini API connection and reports status', (
+  testWidgets('SettingsPage Test button discovers models, shows responding model and saves selection', (
     tester,
   ) async {
     final aiSettings = AiSettingsRepository(useInMemoryStore: true);
     var shouldSucceed = true;
     final mockClient = MockClient((request) async {
-      if (shouldSucceed) {
+      if (request.method == 'GET') {
+        if (!shouldSucceed) {
+          return http.Response(
+            jsonEncode(<String, Object?>{
+              'error': <String, Object?>{
+                'code': 403,
+                'message': 'API key invalid',
+              },
+            }),
+            403,
+          );
+        }
         return http.Response(
           jsonEncode(<String, Object?>{
-            'candidates': <Object>[
+            'models': <Object>[
               <String, Object?>{
-                'content': <String, Object?>{
-                  'parts': <Object>[
-                    <String, String>{'text': 'OK'},
-                  ],
-                },
+                'name': 'models/gemini-3-flash',
+                'displayName': 'Gemini 3 Flash',
+                'supportedGenerationMethods': <String>['generateContent'],
+              },
+              <String, Object?>{
+                'name': 'models/gemini-3-flash-lite',
+                'displayName': 'Gemini 3 Flash Lite',
+                'supportedGenerationMethods': <String>['generateContent'],
               },
             ],
           }),
@@ -187,12 +201,17 @@ void main() {
       }
       return http.Response(
         jsonEncode(<String, Object?>{
-          'error': <String, Object?>{
-            'code': 403,
-            'message': 'API key invalid',
-          },
+          'candidates': <Object>[
+            <String, Object?>{
+              'content': <String, Object?>{
+                'parts': <Object>[
+                  <String, String>{'text': 'OK'},
+                ],
+              },
+            },
+          ],
         }),
-        403,
+        200,
       );
     });
 
@@ -226,9 +245,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Conexión exitosa con Gemini · Modelo: gemini-2.5-flash'),
+      find.textContaining('Conexión exitosa con Gemini · Modelo: gemini-3-flash'),
       findsOneWidget,
     );
+    expect(await aiSettings.getSelectedGeminiModel(), 'gemini-3-flash');
+
+    // Open dynamic model dropdown and select gemini-3-flash-lite.
+    await tester.scrollUntilVisible(
+      find.byType(DropdownButton<String>),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gemini 3 Flash Lite (gemini-3-flash-lite)').last);
+    await tester.pumpAndSettle();
+    expect(await aiSettings.getSelectedGeminiModel(), 'gemini-3-flash-lite');
 
     // Simulate HTTP 403 error on next test press.
     shouldSucceed = false;

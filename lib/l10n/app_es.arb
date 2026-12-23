@@ -601,5 +601,8 @@
   "settingsGeminiTestSuccess": "Conexión exitosa con Gemini · Modelo: {model}",
   "settingsGeminiTestMissingKey": "Ingresa una API Key de Gemini primero para probar la conexión.",
   "settingsGeminiTestErrorHttp": "Error HTTP {code}: {reason}",
-  "settingsGeminiTestErrorNetwork": "Error de conexión: {reason}"
+  "settingsGeminiTestErrorNetwork": "Error de conexión: {reason}",
+  "settingsGeminiModelLabel": "Modelo de Gemini activo",
+  "settingsGeminiModelHint": "Pulsa Prueba para detectar los modelos disponibles en tu cuenta.",
+  "settingsGeminiModelSavedMsg": "Modelo de Gemini actualizado: {model}"
 }

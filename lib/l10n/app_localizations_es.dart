@@ -2089,4 +2089,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String settingsGeminiTestErrorNetwork(String reason) {
     return 'Error de conexión: $reason';
   }
+
+  @override
+  String get settingsGeminiModelLabel => 'Modelo de Gemini activo';
+
+  @override
+  String get settingsGeminiModelHint =>
+      'Pulsa Prueba para detectar los modelos disponibles en tu cuenta.';
+
+  @override
+  String settingsGeminiModelSavedMsg(String model) {
+    return 'Modelo de Gemini actualizado: $model';
+  }
 }
