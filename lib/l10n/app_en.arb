@@ -1142,5 +1142,23 @@
   },
   "profileHighBmiMuscularNote": "High BMI with lean/muscular composition detected: heavy compounds stay enabled (no forced low-impact penalty).",
   "profileLowImpactCardioHint": "Suggested low-impact cardio: elliptical, walking, bike or pool.",
-  "catalogProfileLowImpactHint": "Profile recommends low-impact exercises"
+  "catalogProfileLowImpactHint": "Profile recommends low-impact exercises",
+  "workoutDraftTitle": "You have an unfinished session",
+  "workoutDraftSubtitle": "{dayName} · {completedSets} sets logged · {exercises} exercises",
+  "@workoutDraftSubtitle": {
+    "placeholders": {
+      "dayName": { "type": "String" },
+      "completedSets": { "type": "int" },
+      "exercises": { "type": "int" }
+    }
+  },
+  "workoutDraftResumeBtn": "Resume",
+  "workoutDraftDiscardBtn": "Discard",
+  "workoutDraftLaterBtn": "Later",
+  "workoutDraftDiscardConfirm": "Discard your unfinished session \"{dayName}\"? Saved draft progress will be removed.",
+  "@workoutDraftDiscardConfirm": {
+    "placeholders": {
+      "dayName": { "type": "String" }
+    }
+  }
 }

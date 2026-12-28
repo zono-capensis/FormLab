@@ -2222,4 +2222,30 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get catalogProfileLowImpactHint =>
       'Tu perfil recomienda bajo impacto articular';
+
+  @override
+  String get workoutDraftTitle => 'Tienes una sesión sin finalizar';
+
+  @override
+  String workoutDraftSubtitle(
+    String dayName,
+    int completedSets,
+    int exercises,
+  ) {
+    return '$dayName · $completedSets series registradas · $exercises ejercicios';
+  }
+
+  @override
+  String get workoutDraftResumeBtn => 'Reanudar';
+
+  @override
+  String get workoutDraftDiscardBtn => 'Descartar';
+
+  @override
+  String get workoutDraftLaterBtn => 'Más tarde';
+
+  @override
+  String workoutDraftDiscardConfirm(String dayName) {
+    return '¿Descartar tu sesión sin finalizar \"$dayName\"? Se eliminará el progreso guardado en borrador.';
+  }
 }

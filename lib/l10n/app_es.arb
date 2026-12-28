@@ -639,5 +639,11 @@
   "profileAdaptedBanner": "Adaptado a tu perfil: {goal} · {strategy}",
   "profileHighBmiMuscularNote": "IMC alto con composición atlética/muscular detectada: compuestos pesados habilitados (sin penalización forzada de bajo impacto).",
   "profileLowImpactCardioHint": "Cardio sugerido de bajo impacto: elíptica, marcha, bicicleta o piscina.",
-  "catalogProfileLowImpactHint": "Tu perfil recomienda bajo impacto articular"
+  "catalogProfileLowImpactHint": "Tu perfil recomienda bajo impacto articular",
+  "workoutDraftTitle": "Tienes una sesión sin finalizar",
+  "workoutDraftSubtitle": "{dayName} · {completedSets} series registradas · {exercises} ejercicios",
+  "workoutDraftResumeBtn": "Reanudar",
+  "workoutDraftDiscardBtn": "Descartar",
+  "workoutDraftLaterBtn": "Más tarde",
+  "workoutDraftDiscardConfirm": "¿Descartar tu sesión sin finalizar \"{dayName}\"? Se eliminará el progreso guardado en borrador."
 }

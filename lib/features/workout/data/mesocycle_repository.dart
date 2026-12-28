@@ -1,4 +1,5 @@
 import '../../../core/database/app_database.dart';
+import '../../../core/logging/app_logger.dart';
 import '../domain/mesocycle.dart';
 
 /// Repositorio offline-first para administrar mesociclos y fases de descarga.
@@ -26,7 +27,8 @@ class MesocycleRepository {
     }
     try {
       return await _database.getActiveMesocycle();
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('MesocycleRepository.getActiveMesocycle', e, st);
       return null;
     }
   }
@@ -37,7 +39,8 @@ class MesocycleRepository {
     }
     try {
       return await _database.getMesocycles();
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('MesocycleRepository.getMesocycles', e, st);
       return const <Mesocycle>[];
     }
   }

@@ -216,10 +216,12 @@ void main() {
       expect(advice.suggestedSwaps, isNotEmpty);
     });
 
-    test('listAvailableModels prioritizes ChefLab model (gemini-3.5-flash-lite) and filters non-text models', () async {
+    test('listAvailableModels prioritizes ChefLab model (gemini-3.5-flash-lite) and sends API key only in header', () async {
       Uri? listUri;
+      String? headerKey;
       final mockClient = MockClient((request) async {
         listUri = request.url;
+        headerKey = request.headers['x-goog-api-key'];
         return http.Response(jsonEncode(_sampleListModelsPayload()), 200);
       });
 
@@ -235,8 +237,10 @@ void main() {
       expect(discovery.success, isTrue);
       expect(
         listUri.toString(),
-        'https://generativelanguage.googleapis.com/v1beta/models?key=test-key-xyz',
+        'https://generativelanguage.googleapis.com/v1beta/models',
       );
+      expect(listUri.toString(), isNot(contains('key=')));
+      expect(headerKey, 'test-key-xyz');
       final ids = discovery.models.map((m) => m.id).toList();
       expect(
         ids,

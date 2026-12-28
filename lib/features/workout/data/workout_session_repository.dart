@@ -1,19 +1,67 @@
 import '../../../core/database/app_database.dart';
+import '../../../core/logging/app_logger.dart';
+import '../domain/active_workout_draft.dart';
 import '../domain/workout_session.dart';
 
-/// Repositorio offline-first para sesiones activas y consulta de historial fantasma.
+/// Repositorio offline-first para sesiones activas, borradores persistentes
+/// y consulta de historial fantasma.
 class WorkoutSessionRepository {
   WorkoutSessionRepository({
     AppDatabase? database,
     List<WorkoutSession>? inMemorySessions,
+    ActiveWorkoutDraft? inMemoryDraft,
+    bool useInMemoryDraftStore = false,
   }) : _database = database ?? AppDatabase.instance,
        _inMemorySessions = inMemorySessions != null
            ? List<WorkoutSession>.from(inMemorySessions)
-           : null;
+           : null,
+       _useInMemoryDraftStore =
+           useInMemoryDraftStore ||
+           inMemorySessions != null ||
+           inMemoryDraft != null,
+       _inMemoryDraft = inMemoryDraft;
 
   final AppDatabase _database;
   final List<WorkoutSession>? _inMemorySessions;
+  final bool _useInMemoryDraftStore;
+  ActiveWorkoutDraft? _inMemoryDraft;
   int _nextMemoryId = 1;
+
+  Future<void> saveActiveDraft(ActiveWorkoutDraft draft) async {
+    if (_useInMemoryDraftStore) {
+      _inMemoryDraft = draft;
+      return;
+    }
+    try {
+      await _database.saveActiveWorkoutDraft(draft);
+    } catch (e, st) {
+      logAppError('WorkoutSessionRepository.saveActiveDraft', e, st);
+    }
+  }
+
+  Future<ActiveWorkoutDraft?> getActiveDraft() async {
+    if (_useInMemoryDraftStore) {
+      return _inMemoryDraft;
+    }
+    try {
+      return await _database.getActiveWorkoutDraft();
+    } catch (e, st) {
+      logAppError('WorkoutSessionRepository.getActiveDraft', e, st);
+      return null;
+    }
+  }
+
+  Future<void> clearActiveDraft() async {
+    if (_useInMemoryDraftStore) {
+      _inMemoryDraft = null;
+      return;
+    }
+    try {
+      await _database.clearActiveWorkoutDraft();
+    } catch (e, st) {
+      logAppError('WorkoutSessionRepository.clearActiveDraft', e, st);
+    }
+  }
 
   Future<int> saveSession(
     WorkoutSession session,
@@ -41,7 +89,8 @@ class WorkoutSessionRepository {
     }
     try {
       return await _database.getRecentWorkoutSessions(limit: limit);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('WorkoutSessionRepository.getRecentSessions', e, st);
       return const <WorkoutSession>[];
     }
   }
@@ -63,7 +112,12 @@ class WorkoutSessionRepository {
     }
     try {
       return await _database.getLastCompletedSetsForExercise(exerciseId);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError(
+        'WorkoutSessionRepository.getLastCompletedSetsForExercise',
+        e,
+        st,
+      );
       return const <WorkoutSet>[];
     }
   }
@@ -104,7 +158,12 @@ class WorkoutSessionRepository {
         exerciseId,
         limit: limit,
       );
-    } catch (_) {
+    } catch (e, st) {
+      logAppError(
+        'WorkoutSessionRepository.getRecentCompletedSessionsForExercise',
+        e,
+        st,
+      );
       return const <List<WorkoutSet>>[];
     }
   }

@@ -1,5 +1,7 @@
 import 'package:health/health.dart';
 
+import '../logging/app_logger.dart';
+
 /// Biométricos recientes leídos desde Android Health Connect para pre-llenar Readiness.
 class HealthConnectBiometrics {
   const HealthConnectBiometrics({
@@ -104,7 +106,8 @@ class HealthConnectReadinessService {
         requestPermissions: requestPermissions,
         now: now ?? DateTime.now(),
       );
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('HealthConnectReadinessService.fetchLatestBiometrics', e, st);
       return const HealthConnectSyncResult(
         status: HealthConnectSyncStatus.unavailable,
       );

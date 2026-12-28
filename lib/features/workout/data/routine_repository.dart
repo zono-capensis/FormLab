@@ -1,4 +1,5 @@
 import '../../../core/database/app_database.dart';
+import '../../../core/logging/app_logger.dart';
 import '../domain/exercise.dart';
 import '../domain/routine.dart';
 
@@ -22,7 +23,8 @@ class RoutineRepository {
     }
     try {
       return await _database.getRoutines();
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('RoutineRepository.getRoutines', e, st);
       return const <Routine>[];
     }
   }
@@ -38,7 +40,8 @@ class RoutineRepository {
     }
     try {
       return await _database.getRoutineById(id);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('RoutineRepository.getRoutineById', e, st);
       return null;
     }
   }

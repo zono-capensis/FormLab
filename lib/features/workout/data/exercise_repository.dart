@@ -1,4 +1,5 @@
 import '../../../core/database/app_database.dart';
+import '../../../core/logging/app_logger.dart';
 import '../domain/exercise.dart';
 import 'exercise_seed.dart';
 
@@ -41,8 +42,8 @@ class ExerciseRepository {
           equipment: equipment,
           environment: environment,
         );
-      } catch (_) {
-        // Fallback seguro para entornos donde el plugin nativo de SQLite no está disponible.
+      } catch (e, st) {
+        logAppError('ExerciseRepository.getExercises', e, st);
         items = initialExerciseSeed.where((exercise) {
           if (primaryMuscle != null &&
               exercise.primaryMuscle != primaryMuscle) {
@@ -94,7 +95,8 @@ class ExerciseRepository {
     }
     try {
       return await _database.countExercises();
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('ExerciseRepository.countExercises', e, st);
       return initialExerciseSeed.length;
     }
   }

@@ -1,4 +1,5 @@
 import '../../../core/database/app_database.dart';
+import '../../../core/logging/app_logger.dart';
 import '../domain/cardio_session.dart';
 
 /// Repositorio offline-first para sesiones de cardio y caminadora.
@@ -32,7 +33,8 @@ class CardioRepository {
     }
     try {
       return await _database.getRecentCardioSessions(limit: limit);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('CardioRepository.getRecentCardioSessions', e, st);
       return const <CardioSession>[];
     }
   }

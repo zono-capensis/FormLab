@@ -1,5 +1,6 @@
 import '../../../core/database/app_database.dart';
 import '../../../core/database/models/daily_checkin.dart';
+import '../../../core/logging/app_logger.dart';
 
 /// Repositorio offline-first para check-ins diarios de sueño y readiness.
 class DailyCheckinRepository {
@@ -25,7 +26,8 @@ class DailyCheckinRepository {
     }
     try {
       return await _database.getCheckinByDate(isoDate);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('DailyCheckinRepository.getCheckinByDate', e, st);
       return null;
     }
   }
@@ -43,7 +45,8 @@ class DailyCheckinRepository {
     }
     try {
       return await _database.getRecentCheckins(limit: limit);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('DailyCheckinRepository.getRecentCheckins', e, st);
       return const <DailyCheckin>[];
     }
   }

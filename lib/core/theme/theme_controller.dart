@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/app_database.dart';
 import '../database/database_tables.dart';
+import '../logging/app_logger.dart';
 
 /// Controlador reactivo de tema con valor predeterminado `ThemeMode.system`
 /// y persistencia local en `shared_preferences` (con lectura de respaldo en SQLite).
@@ -43,8 +44,8 @@ class ThemeController extends ChangeNotifier {
         _themeMode = parsed;
         notifyListeners();
       }
-    } catch (_) {
-      // Mantiene `ThemeMode.system` si el almacenamiento no está disponible.
+    } catch (e, st) {
+      logAppError('ThemeController.loadSavedTheme', e, st);
     }
   }
 
@@ -62,15 +63,15 @@ class ThemeController extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_themePrefKey, mode.name);
-    } catch (_) {
-      // Ignorado de forma segura en entornos de prueba.
+    } catch (e, st) {
+      logAppError('ThemeController.setThemeMode.prefs', e, st);
     }
     final db = _database;
     if (db != null) {
       try {
         await db.setPreference(PreferenceKeys.themeMode, mode.name);
-      } catch (_) {
-        // Respaldo opcional.
+      } catch (e, st) {
+        logAppError('ThemeController.setThemeMode.db', e, st);
       }
     }
   }

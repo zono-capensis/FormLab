@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../logging/app_logger.dart';
 import '../profile/user_body_profile.dart';
 
 /// Contrato JSON / Deep Link de perfil biométrico importado desde **MacroLab**.
@@ -116,7 +117,8 @@ class MacroLabProfileSyncService {
         return null;
       }
       return parseJsonMap(decoded);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('MacroLabProfileSyncService.parseJson', e, st);
       return null;
     }
   }
@@ -223,8 +225,8 @@ class MacroLabProfileSyncService {
         if (fromBase64 != null) {
           return fromBase64;
         }
-      } catch (_) {
-        // Continúa evaluando query params planos.
+      } catch (e, st) {
+        logAppError('MacroLabProfileSyncService.parseDeepLinkBase64', e, st);
       }
     }
 
@@ -317,7 +319,8 @@ class MacroLabProfileSyncService {
       return Uri.tryParse(raw.trim());
     } on MissingPluginException {
       return null;
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('MacroLabProfileSyncService.getInitialDeepLink', e, st);
       return null;
     }
   }

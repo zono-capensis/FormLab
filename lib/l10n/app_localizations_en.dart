@@ -2211,4 +2211,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get catalogProfileLowImpactHint =>
       'Profile recommends low-impact exercises';
+
+  @override
+  String get workoutDraftTitle => 'You have an unfinished session';
+
+  @override
+  String workoutDraftSubtitle(
+    String dayName,
+    int completedSets,
+    int exercises,
+  ) {
+    return '$dayName · $completedSets sets logged · $exercises exercises';
+  }
+
+  @override
+  String get workoutDraftResumeBtn => 'Resume';
+
+  @override
+  String get workoutDraftDiscardBtn => 'Discard';
+
+  @override
+  String get workoutDraftLaterBtn => 'Later';
+
+  @override
+  String workoutDraftDiscardConfirm(String dayName) {
+    return 'Discard your unfinished session \"$dayName\"? Saved draft progress will be removed.';
+  }
 }

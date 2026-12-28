@@ -15,6 +15,7 @@ import '../data/exercise_repository.dart';
 import '../data/mesocycle_repository.dart';
 import '../data/routine_repository.dart';
 import '../data/workout_session_repository.dart';
+import '../domain/active_workout_draft.dart';
 import '../domain/exercise.dart';
 import '../domain/exercise_adaptation_service.dart';
 import '../domain/mesocycle.dart';
@@ -40,6 +41,7 @@ class ActiveWorkoutScreen extends StatefulWidget {
     super.key,
     this.routine,
     this.routineDay,
+    this.initialDraft,
     this.sessionRepository,
     this.exerciseRepository,
     this.routineRepository,
@@ -54,6 +56,7 @@ class ActiveWorkoutScreen extends StatefulWidget {
 
   final Routine? routine;
   final RoutineDay? routineDay;
+  final ActiveWorkoutDraft? initialDraft;
   final WorkoutSessionRepository? sessionRepository;
   final ExerciseRepository? exerciseRepository;
   final RoutineRepository? routineRepository;
@@ -82,9 +85,11 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   late final RestTimerController _restTimer;
 
   Timer? _durationTicker;
+  Timer? _draftDebounce;
   int _elapsedSeconds = 0;
   bool _isLoadingHistory = true;
   bool _isSaving = false;
+  bool _draftCleared = false;
 
   List<Exercise> _catalog = const <Exercise>[];
   UserBodyProfile _userProfile = const UserBodyProfile();
@@ -93,11 +98,27 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   final TextEditingController _notesController = TextEditingController();
 
   String _sessionTitle(BuildContext context) {
+    final draft = widget.initialDraft;
+    if (draft != null && draft.routineDayName.trim().isNotEmpty) {
+      return draft.routineDayName;
+    }
     final day = widget.routineDay;
     if (day != null) {
       return day.dayName;
     }
     return context.l10n.workoutFreeTitle;
+  }
+
+  String get _fallbackSessionTitle {
+    final draft = widget.initialDraft;
+    if (draft != null && draft.routineDayName.trim().isNotEmpty) {
+      return draft.routineDayName;
+    }
+    final day = widget.routineDay;
+    if (day != null && day.dayName.trim().isNotEmpty) {
+      return day.dayName;
+    }
+    return 'Entreno libre';
   }
 
   int get _completedSetsCount => _entries.fold<int>(
@@ -129,23 +150,33 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     _mesocycleRepository = widget.mesocycleRepository ?? MesocycleRepository();
     _coachService = widget.coachService ?? GeminiCoachService();
     _clock = widget.clock ?? DateTime.now;
-    _startedAt = _clock();
+    _startedAt = widget.initialDraft?.startedAt ?? _clock();
+    _elapsedSeconds =
+        _clock().difference(_startedAt).inSeconds.clamp(0, 86400);
 
     _restTimer = RestTimerController(
       clock: _clock,
       onCompleted: _onRestCompleted,
     );
 
-    _initializeEntriesFromRoutine();
+    _notesController.addListener(_scheduleDraftSave);
+    if (widget.initialDraft != null) {
+      _initializeEntriesFromDraft(widget.initialDraft!);
+    } else {
+      _initializeEntriesFromRoutine();
+    }
     _loadGhostHistory();
     _startDurationTicker();
+    unawaited(_persistDraftNow());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _durationTicker?.cancel();
+    _draftDebounce?.cancel();
     _restTimer.dispose();
+    _notesController.removeListener(_scheduleDraftSave);
     _notesController.dispose();
     for (final entry in _entries) {
       entry.dispose();
@@ -158,6 +189,107 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     if (state == AppLifecycleState.resumed) {
       _syncElapsedDuration();
       _restTimer.syncWithClock();
+    } else if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      unawaited(_persistDraftNow());
+    }
+  }
+
+  void _attachRowListeners(_EditableSetRow row) {
+    row.weightController.addListener(_scheduleDraftSave);
+    row.repsController.addListener(_scheduleDraftSave);
+  }
+
+  void _scheduleDraftSave() {
+    if (_draftCleared || _isSaving) {
+      return;
+    }
+    _draftDebounce?.cancel();
+    _draftDebounce = Timer(const Duration(milliseconds: 250), () {
+      unawaited(_persistDraftNow());
+    });
+  }
+
+  ActiveWorkoutDraft _buildCurrentDraft() {
+    final title = mounted ? _sessionTitle(context) : _fallbackSessionTitle;
+    return ActiveWorkoutDraft(
+      routineId: widget.routine?.id ?? widget.initialDraft?.routineId,
+      routineDayIndex:
+          widget.routineDay?.dayIndex ?? widget.initialDraft?.routineDayIndex,
+      routineDayName: title,
+      startedAt: _startedAt,
+      updatedAt: _clock(),
+      notes: _notesController.text.trim().isEmpty
+          ? null
+          : _notesController.text.trim(),
+      entries: _entries
+          .map(
+            (entry) => DraftExerciseEntry(
+              exerciseId: entry.exerciseId,
+              displayName: entry.displayName,
+              targetRepsLabel: entry.targetRepsLabel,
+              targetRepMin: entry.targetRepMin,
+              targetRepMax: entry.targetRepMax,
+              weightIncrementKg: entry.weightIncrementKg,
+              restSeconds: entry.restSeconds,
+              supersetGroupId: entry.supersetGroupId,
+              sets: entry.sets
+                  .map(
+                    (row) => DraftSetEntry(
+                      setNumber: row.setNumber,
+                      defaultReps: row.defaultReps,
+                      weightText: row.weightController.text,
+                      repsText: row.repsController.text,
+                      setType: row.setType,
+                      rir: row.rir,
+                      isCompleted: row.isCompleted,
+                      completedAt: row.completedAt,
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
+          )
+          .toList(growable: false),
+    );
+  }
+
+  Future<void> _persistDraftNow() async {
+    if (_draftCleared || _isSaving) {
+      return;
+    }
+    await _sessionRepository.saveActiveDraft(_buildCurrentDraft());
+  }
+
+  void _initializeEntriesFromDraft(ActiveWorkoutDraft draft) {
+    _notesController.text = draft.notes ?? '';
+    for (final item in draft.entries) {
+      final sets = item.sets.map((s) {
+        final row = _EditableSetRow(
+          setNumber: s.setNumber,
+          defaultReps: s.defaultReps,
+          initialWeightText: s.weightText,
+          initialRepsText: s.repsText,
+        )
+          ..setType = s.setType
+          ..rir = s.rir
+          ..isCompleted = s.isCompleted
+          ..completedAt = s.completedAt;
+        _attachRowListeners(row);
+        return row;
+      }).toList();
+      final entry = _ActiveExerciseEntry(
+        exerciseId: item.exerciseId,
+        displayName: item.displayName,
+        exercise: null,
+        targetRepsLabel: item.targetRepsLabel,
+        targetRepMin: item.targetRepMin,
+        targetRepMax: item.targetRepMax,
+        weightIncrementKg: item.weightIncrementKg,
+        restSeconds: item.restSeconds,
+        sets: sets,
+      )..supersetGroupId = item.supersetGroupId;
+      _entries.add(entry);
     }
   }
 
@@ -202,10 +334,14 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     for (final item in day.exercises) {
       final sets = List<_EditableSetRow>.generate(
         item.targetSets.clamp(1, 10),
-        (index) => _EditableSetRow(
-          setNumber: index + 1,
-          defaultReps: _parseTargetReps(item.targetReps),
-        ),
+        (index) {
+          final row = _EditableSetRow(
+            setNumber: index + 1,
+            defaultReps: _parseTargetReps(item.targetReps),
+          );
+          _attachRowListeners(row);
+          return row;
+        },
       );
       _entries.add(
         _ActiveExerciseEntry(
@@ -255,6 +391,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       _userProfile = profile;
       _activeMesocycle = activeMesocycle;
       for (final entry in _entries) {
+        entry.exercise ??=
+            catalog.where((e) => e.id == entry.exerciseId).firstOrNull;
         final recentSessions =
             recentMap[entry.exerciseId] ?? const <List<WorkoutSet>>[];
         final latestGhost =
@@ -315,7 +453,11 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
               : 90,
       sets: List<_EditableSetRow>.generate(
         setCount,
-        (index) => _EditableSetRow(setNumber: index + 1, defaultReps: 10),
+        (index) {
+          final row = _EditableSetRow(setNumber: index + 1, defaultReps: 10);
+          _attachRowListeners(row);
+          return row;
+        },
       ),
     )
       ..applyGhostHistory(ghostSets)
@@ -332,6 +474,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     setState(() {
       _entries.add(entry);
     });
+    unawaited(_persistDraftNow());
   }
 
   Future<void> _addExerciseOnTheFly() async {
@@ -407,10 +550,14 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       restSeconds: currentEntry.restSeconds,
       sets: List<_EditableSetRow>.generate(
         currentEntry.sets.length,
-        (index) => _EditableSetRow(
-          setNumber: index + 1,
-          defaultReps: _parseTargetReps(currentEntry.targetRepsLabel),
-        ),
+        (index) {
+          final row = _EditableSetRow(
+            setNumber: index + 1,
+            defaultReps: _parseTargetReps(currentEntry.targetRepsLabel),
+          );
+          _attachRowListeners(row);
+          return row;
+        },
       ),
     )
       ..applyGhostHistory(ghostSets)
@@ -431,6 +578,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       _entries[entryIndex].dispose();
       _entries[entryIndex] = replacementEntry;
     });
+    unawaited(_persistDraftNow());
 
     final l10n = context.l10n;
     ScaffoldMessenger.of(context)
@@ -494,6 +642,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     setState(() {
       entry.supersetGroupId = next;
     });
+    unawaited(_persistDraftNow());
   }
 
   void _applyProgressionRecommendation(_ActiveExerciseEntry entry) {
@@ -601,6 +750,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                         onTap: () {
                           selectedType = type;
                           setState(() => row.setType = type);
+                          unawaited(_persistDraftNow());
                           Navigator.of(sheetContext).pop();
                         },
                       ),
@@ -620,6 +770,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                           onSelected: (_) {
                             setSheetState(() => selectedRir = null);
                             setState(() => row.rir = null);
+                            unawaited(_persistDraftNow());
                           },
                         ),
                         for (var rir = 0; rir <= 5; rir++)
@@ -629,6 +780,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                             onSelected: (_) {
                               setSheetState(() => selectedRir = rir);
                               setState(() => row.rir = rir);
+                              unawaited(_persistDraftNow());
                             },
                           ),
                       ],
@@ -665,8 +817,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
         initialRepsText: previous?.repsController.text ?? '',
         ghostSet: entry.ghostForSetNumber(entry.sets.length + 1),
       );
+      _attachRowListeners(newRow);
       entry.sets.add(newRow);
     });
+    unawaited(_persistDraftNow());
   }
 
   void _removeSet(_ActiveExerciseEntry entry, int setIndex) {
@@ -680,6 +834,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
         entry.sets[i].setNumber = i + 1;
       }
     });
+    unawaited(_persistDraftNow());
   }
 
   void _toggleSetCompleted(_ActiveExerciseEntry entry, _EditableSetRow row) {
@@ -706,11 +861,17 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
         row.completedAt = null;
       }
     });
+    unawaited(_persistDraftNow());
   }
 
   Future<void> _confirmExitIfNeeded() async {
     if (_completedSetsCount == 0) {
-      Navigator.of(context).pop(false);
+      _draftCleared = true;
+      _draftDebounce?.cancel();
+      await _sessionRepository.clearActiveDraft();
+      if (mounted) {
+        Navigator.of(context).pop(false);
+      }
       return;
     }
     final l10n = context.l10n;
@@ -734,7 +895,12 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       },
     );
     if (shouldDiscard == true && mounted) {
-      Navigator.of(context).pop(false);
+      _draftCleared = true;
+      _draftDebounce?.cancel();
+      await _sessionRepository.clearActiveDraft();
+      if (mounted) {
+        Navigator.of(context).pop(false);
+      }
     }
   }
 
@@ -800,7 +966,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     );
 
     final session = WorkoutSession(
-      routineId: widget.routine?.id,
+      routineId: widget.routine?.id ?? widget.initialDraft?.routineId,
       routineDayName: sessionTitle,
       startedAt: _startedAt,
       endedAt: endedAt,
@@ -814,6 +980,9 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     );
 
     await _sessionRepository.saveSession(session, completedSets);
+    _draftCleared = true;
+    _draftDebounce?.cancel();
+    await _sessionRepository.clearActiveDraft();
     if (!mounted) {
       return;
     }
@@ -1808,7 +1977,7 @@ class _ActiveExerciseEntry {
 
   final String exerciseId;
   final String displayName;
-  final Exercise? exercise;
+  Exercise? exercise;
   final String targetRepsLabel;
   final int targetRepMin;
   final int targetRepMax;

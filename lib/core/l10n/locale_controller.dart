@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../logging/app_logger.dart';
+
 /// Preferencia de idioma elegible por el usuario en Ajustes.
 enum AppLocaleOption {
   system('system'),
@@ -57,8 +59,8 @@ class LocaleController extends ChangeNotifier {
         _option = parsed;
         notifyListeners();
       }
-    } catch (_) {
-      // Mantiene idioma por defecto si el plugin no está disponible (ej. tests).
+    } catch (e, st) {
+      logAppError('LocaleController.loadSavedLocale', e, st);
     }
   }
 
@@ -76,8 +78,8 @@ class LocaleController extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_localePrefKey, next.storageValue);
-    } catch (_) {
-      // Respaldo seguro en entornos de prueba.
+    } catch (e, st) {
+      logAppError('LocaleController.setLocaleOption', e, st);
     }
   }
 }

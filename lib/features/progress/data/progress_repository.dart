@@ -1,5 +1,6 @@
 import '../../../core/database/app_database.dart';
 import '../../../core/database/models/daily_checkin.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../mobility/domain/mobility_routine.dart';
 import '../../workout/data/exercise_seed.dart';
 import '../../workout/domain/cardio_session.dart';
@@ -57,7 +58,8 @@ class ProgressRepository {
         mobilityLogs: results[3] as List<MobilityLog>,
         catalog: results[4] as List<Exercise>,
       );
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('ProgressRepository.loadDataset', e, st);
       return const ProgressDataset(
         workoutSessions: <WorkoutSession>[],
         cardioSessions: <CardioSession>[],

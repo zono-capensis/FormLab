@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../features/workout/domain/exercise.dart';
 import '../../features/workout/domain/exercise_adaptation_service.dart';
+import '../logging/app_logger.dart';
 import 'ai_settings_repository.dart';
 
 /// Descriptor de un modelo descubierto dinámicamente desde Gemini `listModels`.
@@ -145,11 +146,11 @@ class GeminiCoachService {
     );
   }
 
-  /// Construye la URI de `listModels` pasando la llave recortada como parámetro `key`.
-  static Uri buildListModelsUri(String apiKey) {
-    final encodedKey = Uri.encodeQueryComponent(apiKey.trim());
+  /// Construye la URI de `listModels` sin incluir la API Key en la URL
+  /// (la llave se envía estrictamente en el header HTTP `x-goog-api-key`).
+  static Uri buildListModelsUri() {
     return Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models?key=$encodedKey',
+      'https://generativelanguage.googleapis.com/v1beta/models',
     );
   }
 
@@ -215,7 +216,8 @@ class GeminiCoachService {
       }
       final result = buffer.toString().trim();
       return result.isEmpty ? null : result;
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('GeminiCoachService.extractVisibleText', e, st);
       return null;
     }
   }
@@ -238,7 +240,7 @@ class GeminiCoachService {
     }
 
     final effectiveTimeout = requestTimeout ?? testTimeout;
-    final uri = buildListModelsUri(rawKey);
+    final uri = buildListModelsUri();
 
     try {
       final response = await _httpClient
@@ -288,10 +290,11 @@ class GeminiCoachService {
         errorReason:
             'Tiempo de espera agotado al listar modelos (${effectiveTimeout.inSeconds}s).',
       );
-    } catch (error) {
+    } catch (e, st) {
+      logAppError('GeminiCoachService.listAvailableModels', e, st);
       return GeminiModelDiscoveryResult(
         success: false,
-        errorReason: 'Sin conexión a internet ($error).',
+        errorReason: 'Sin conexión a internet ($e).',
       );
     }
   }
@@ -735,11 +738,12 @@ $feelingsLine
             'Tiempo de espera agotado (${requestTimeout.inSeconds}s) con $cleanModel.',
         coachStatusNote: 'Tiempo de espera agotado',
       );
-    } catch (error) {
+    } catch (e, st) {
+      logAppError('GeminiCoachService._postGenerateContent', e, st);
       return _GeminiRequestOutcome(
         succeeded: false,
         modelUsed: cleanModel,
-        detailedReason: 'Sin conexión a internet ($error).',
+        detailedReason: 'Sin conexión a internet ($e).',
         coachStatusNote: 'Sin conexión a internet',
       );
     }
@@ -810,7 +814,8 @@ $feelingsLine
 
       parsed.sort((a, b) => _modelPriority(b).compareTo(_modelPriority(a)));
       return List<GeminiModelInfo>.unmodifiable(parsed);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('GeminiCoachService._parseCompatibleModels', e, st);
       return const <GeminiModelInfo>[];
     }
   }
@@ -861,7 +866,8 @@ $feelingsLine
         return first['finishReason'] as String;
       }
       return null;
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('GeminiCoachService._extractFinishReason', e, st);
       return null;
     }
   }
@@ -919,7 +925,8 @@ $feelingsLine
         return error.trim();
       }
       return null;
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('GeminiCoachService._extractApiErrorMessage', e, st);
       return null;
     }
   }

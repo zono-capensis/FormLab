@@ -1,5 +1,6 @@
 import '../database/app_database.dart';
 import '../database/database_tables.dart';
+import '../logging/app_logger.dart';
 import 'user_body_profile.dart';
 
 /// Repositorio local offline-first para perfil físico, composición corporal
@@ -55,7 +56,8 @@ class UserProfileRepository {
         macrolabSyncedAt: syncedAt,
         profileUpdatedAt: updatedAt,
       );
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('UserProfileRepository.getProfile', e, st);
       return const UserBodyProfile();
     }
   }
@@ -105,8 +107,8 @@ class UserProfileRepository {
         PreferenceKeys.profileUpdatedAt,
         normalized.profileUpdatedAt?.toIso8601String(),
       );
-    } catch (_) {
-      // Respaldo seguro en entornos sin SQLite nativo.
+    } catch (e, st) {
+      logAppError('UserProfileRepository.saveProfile', e, st);
     }
   }
 

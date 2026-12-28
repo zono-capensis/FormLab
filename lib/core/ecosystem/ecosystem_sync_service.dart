@@ -9,6 +9,7 @@ import '../../features/workout/domain/workout_session.dart';
 import '../database/app_database.dart';
 import '../database/database_tables.dart';
 import '../database/models/daily_checkin.dart';
+import '../logging/app_logger.dart';
 import 'health_connect_adapter.dart';
 
 /// Resumen diario estructurado listo para importar en **Macrolab**.
@@ -121,8 +122,8 @@ class EcosystemSyncService {
         cardio = results[1]! as List<CardioSession>;
         mobility = results[2]! as List<MobilityLog>;
         checkin = results[3] as DailyCheckin?;
-      } catch (_) {
-        // Mantiene listas vacías por defecto si el plugin SQLite no está disponible.
+      } catch (e, st) {
+        logAppError('EcosystemSyncService.buildDailyExport', e, st);
       }
     }
 
@@ -237,7 +238,8 @@ class EcosystemSyncService {
     var launched = false;
     try {
       launched = await _uriLauncher(uri);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('EcosystemSyncService.openChefLabPostWorkout', e, st);
       launched = false;
     }
 
@@ -265,7 +267,8 @@ class EcosystemSyncService {
         PreferenceKeys.healthConnectEnabled,
       );
       return raw == 'true';
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('EcosystemSyncService.isHealthConnectEnabled', e, st);
       return false;
     }
   }
@@ -280,8 +283,8 @@ class EcosystemSyncService {
         PreferenceKeys.healthConnectEnabled,
         enabled ? 'true' : 'false',
       );
-    } catch (_) {
-      // Respaldo seguro en entornos sin SQLite nativo.
+    } catch (e, st) {
+      logAppError('EcosystemSyncService.setHealthConnectEnabled', e, st);
     }
   }
 }

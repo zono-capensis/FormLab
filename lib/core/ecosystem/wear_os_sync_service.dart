@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../logging/app_logger.dart';
+
 /// Ejercicio compacto enviado al reloj Wear OS.
 class WearExerciseItem {
   const WearExerciseItem({
@@ -157,7 +159,8 @@ class WearOsSyncService {
       return result ?? false;
     } on MissingPluginException {
       return false;
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('WearOsSyncService.isWatchConnected', e, st);
       return false;
     }
   }
@@ -172,7 +175,8 @@ class WearOsSyncService {
       return result ?? false;
     } on MissingPluginException {
       return false;
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('WearOsSyncService.sendActiveWorkout', e, st);
       return false;
     }
   }
@@ -185,7 +189,8 @@ class WearOsSyncService {
         return WearCompletedSetEvent.fromJsonMap(decoded);
       }
       return null;
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('WearOsSyncService.parseCompletedSetEvent', e, st);
       return null;
     }
   }

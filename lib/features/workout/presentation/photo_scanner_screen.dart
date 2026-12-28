@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/profile/user_body_profile.dart';
 import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
@@ -140,7 +141,8 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
         return;
       }
       _applyScanResult(result, l10n);
-    } on PlatformException {
+    } on PlatformException catch (e, st) {
+      logAppError('PhotoScannerScreen.pickImage.PlatformException', e, st);
       if (!mounted) {
         return;
       }
@@ -149,7 +151,8 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
         _showManualPaste = true;
         _errorMessage = l10n.scannerPermissionError;
       });
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('PhotoScannerScreen.pickImage', e, st);
       if (!mounted) {
         return;
       }

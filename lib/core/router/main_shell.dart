@@ -4,6 +4,8 @@ import '../../features/mobility/presentation/mobility_page.dart';
 import '../../features/progress/presentation/progress_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/today/presentation/today_page.dart';
+import '../../features/workout/data/workout_session_repository.dart';
+import '../../features/workout/presentation/active_workout_screen.dart';
 import '../../features/workout/presentation/workout_page.dart';
 import '../ecosystem/macrolab_profile_sync_service.dart';
 import '../l10n/l10n_extensions.dart';
@@ -21,6 +23,7 @@ class MainShell extends StatefulWidget {
     LocaleController? localeController,
     this.profileSyncService,
     this.userProfileRepository,
+    this.sessionRepository,
   }) : themeController = themeController ?? ThemeController(),
        localeController = localeController ?? LocaleController();
 
@@ -28,6 +31,7 @@ class MainShell extends StatefulWidget {
   final LocaleController localeController;
   final MacroLabProfileSyncService? profileSyncService;
   final UserProfileRepository? userProfileRepository;
+  final WorkoutSessionRepository? sessionRepository;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -38,6 +42,7 @@ class _MainShellState extends State<MainShell> {
 
   late final MacroLabProfileSyncService _profileSyncService;
   late final UserProfileRepository _userProfileRepository;
+  late final WorkoutSessionRepository _sessionRepository;
   int _selectedIndex = 0;
   SettingsSection _settingsSection = SettingsSection.all;
   int _profileSyncGeneration = 0;
@@ -49,7 +54,71 @@ class _MainShellState extends State<MainShell> {
         widget.profileSyncService ?? MacroLabProfileSyncService();
     _userProfileRepository =
         widget.userProfileRepository ?? UserProfileRepository();
+    _sessionRepository = widget.sessionRepository ?? WorkoutSessionRepository();
     _initIncomingDeepLinks();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkUnfinishedWorkoutDraft();
+    });
+  }
+
+  Future<void> _checkUnfinishedWorkoutDraft() async {
+    final draft = await _sessionRepository.getActiveDraft();
+    if (draft == null || !mounted) {
+      return;
+    }
+    final l10n = context.l10n;
+    final action = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.workoutDraftTitle),
+          content: Text(
+            l10n.workoutDraftSubtitle(
+              draft.routineDayName,
+              draft.completedSetsCount,
+              draft.entries.length,
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop('later'),
+              child: Text(l10n.workoutDraftLaterBtn),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop('discard'),
+              child: Text(l10n.workoutDraftDiscardBtn),
+            ),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(dialogContext).pop('resume'),
+              icon: const Icon(Icons.play_arrow_rounded, size: 18),
+              label: Text(l10n.workoutDraftResumeBtn),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted) {
+      return;
+    }
+    if (action == 'discard') {
+      await _sessionRepository.clearActiveDraft();
+      if (mounted) {
+        setState(() => _profileSyncGeneration += 1);
+      }
+    } else if (action == 'resume') {
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => ActiveWorkoutScreen(
+            initialDraft: draft,
+            sessionRepository: _sessionRepository,
+            userProfileRepository: _userProfileRepository,
+          ),
+        ),
+      );
+      if (mounted) {
+        setState(() => _profileSyncGeneration += 1);
+      }
+    }
   }
 
   @override
@@ -258,7 +327,10 @@ class _MainShellState extends State<MainShell> {
         index: _selectedIndex,
         children: <Widget>[
           const TodayPage(),
-          WorkoutPage(key: ValueKey<int>(_profileSyncGeneration)),
+          WorkoutPage(
+            key: ValueKey<int>(_profileSyncGeneration),
+            sessionRepository: widget.sessionRepository,
+          ),
           const MobilityPage(),
           const ProgressPage(),
           SettingsPage(

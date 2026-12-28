@@ -3939,6 +3939,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile recommends low-impact exercises'**
   String get catalogProfileLowImpactHint;
+
+  /// No description provided for @workoutDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an unfinished session'**
+  String get workoutDraftTitle;
+
+  /// No description provided for @workoutDraftSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{dayName} · {completedSets} sets logged · {exercises} exercises'**
+  String workoutDraftSubtitle(String dayName, int completedSets, int exercises);
+
+  /// No description provided for @workoutDraftResumeBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get workoutDraftResumeBtn;
+
+  /// No description provided for @workoutDraftDiscardBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get workoutDraftDiscardBtn;
+
+  /// No description provided for @workoutDraftLaterBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get workoutDraftLaterBtn;
+
+  /// No description provided for @workoutDraftDiscardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your unfinished session \"{dayName}\"? Saved draft progress will be removed.'**
+  String workoutDraftDiscardConfirm(String dayName);
 }
 
 class _AppLocalizationsDelegate

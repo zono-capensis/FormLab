@@ -1,5 +1,6 @@
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_tables.dart';
+import '../../../core/logging/app_logger.dart';
 import '../domain/mobility_routine.dart';
 import 'mobility_seed.dart';
 
@@ -62,7 +63,8 @@ class MobilityRepository {
     }
     try {
       return await _database.getMobilityRoutines(category: category);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('MobilityRepository.getRoutines', e, st);
       if (category == null) {
         return initialMobilitySeed;
       }
@@ -95,7 +97,8 @@ class MobilityRepository {
     }
     try {
       return await _database.getRecentMobilityLogs(limit: limit);
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('MobilityRepository.getRecentLogs', e, st);
       return const <MobilityLog>[];
     }
   }
@@ -123,7 +126,8 @@ class MobilityRepository {
         hour: hour.clamp(0, 23),
         minute: minute.clamp(0, 59),
       );
-    } catch (_) {
+    } catch (e, st) {
+      logAppError('MobilityRepository.getReminderConfig', e, st);
       return const MobilityReminderConfig(
         enabled: false,
         hour: 16,
@@ -146,8 +150,8 @@ class MobilityRepository {
         PreferenceKeys.mobilityReminderTime,
         config.formattedTime,
       );
-    } catch (_) {
-      // Fallback seguro en entornos de pruebas sin SQLite nativo.
+    } catch (e, st) {
+      logAppError('MobilityRepository.saveReminderConfig', e, st);
     }
   }
 }

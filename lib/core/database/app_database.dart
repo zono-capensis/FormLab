@@ -4,11 +4,13 @@ import 'package:sqflite/sqflite.dart';
 import '../../features/mobility/data/mobility_seed.dart';
 import '../../features/mobility/domain/mobility_routine.dart';
 import '../../features/workout/data/exercise_seed.dart';
+import '../../features/workout/domain/active_workout_draft.dart';
 import '../../features/workout/domain/cardio_session.dart';
 import '../../features/workout/domain/exercise.dart';
 import '../../features/workout/domain/mesocycle.dart';
 import '../../features/workout/domain/routine.dart';
 import '../../features/workout/domain/workout_session.dart';
+import '../logging/app_logger.dart';
 import 'database_tables.dart';
 import 'models/daily_checkin.dart';
 
@@ -81,6 +83,7 @@ class AppDatabase {
     await _createSessionAndCardioSchema(db);
     await _createMobilitySchema(db);
     await db.execute(DatabaseTables.createMesocyclesTable);
+    await db.execute(DatabaseTables.createActiveWorkoutDraftsTable);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -97,8 +100,8 @@ class AppDatabase {
       for (final statement in DatabaseTables.migrateDailyCheckinsToV5) {
         try {
           await db.execute(statement);
-        } catch (_) {
-          // Columna ya existente en caso de migración parcial previa.
+        } catch (e, st) {
+          logAppError('AppDatabase.migrateV5', e, st);
         }
       }
       await _createMobilitySchema(db);
@@ -107,16 +110,16 @@ class AppDatabase {
       for (final statement in DatabaseTables.migrateExercisesToV6) {
         try {
           await db.execute(statement);
-        } catch (_) {
-          // Columna ya existente en caso de migración parcial previa.
+        } catch (e, st) {
+          logAppError('AppDatabase.migrateExercisesV6', e, st);
         }
       }
       await db.execute(DatabaseTables.createExercisesEnvironmentIndex);
       for (final statement in DatabaseTables.migrateWorkoutSetsToV6) {
         try {
           await db.execute(statement);
-        } catch (_) {
-          // Columna ya existente en caso de migración parcial previa.
+        } catch (e, st) {
+          logAppError('AppDatabase.migrateWorkoutSetsV6', e, st);
         }
       }
       await _syncSeedExercisesMetadata(db);
@@ -125,18 +128,21 @@ class AppDatabase {
       for (final statement in DatabaseTables.migrateRoutineExercisesToV7) {
         try {
           await db.execute(statement);
-        } catch (_) {
-          // Columna ya existente en caso de migración parcial previa.
+        } catch (e, st) {
+          logAppError('AppDatabase.migrateRoutineExercisesV7', e, st);
         }
       }
       for (final statement in DatabaseTables.migrateWorkoutSetsToV7) {
         try {
           await db.execute(statement);
-        } catch (_) {
-          // Columna ya existente en caso de migración parcial previa.
+        } catch (e, st) {
+          logAppError('AppDatabase.migrateWorkoutSetsV7', e, st);
         }
       }
       await db.execute(DatabaseTables.createMesocyclesTable);
+    }
+    if (oldVersion < 8) {
+      await db.execute(DatabaseTables.createActiveWorkoutDraftsTable);
     }
   }
 
@@ -961,6 +967,68 @@ class AppDatabase {
       DatabaseTables.mesocycles,
       where: '${DatabaseTables.mesocycleId} = ?',
       whereArgs: <Object>[id],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Borrador persistente de sesión activa (`active_workout_drafts` - v8)
+  // ---------------------------------------------------------------------------
+
+  Future<void> saveActiveWorkoutDraft(ActiveWorkoutDraft draft) async {
+    final db = await database;
+    await db.insert(
+      DatabaseTables.activeWorkoutDrafts,
+      <String, Object?>{
+        DatabaseTables.draftId: 1,
+        DatabaseTables.draftRoutineId: draft.routineId,
+        DatabaseTables.draftRoutineDayName: draft.routineDayName,
+        DatabaseTables.draftStartedAt: draft.startedAt.toIso8601String(),
+        DatabaseTables.draftUpdatedAt: draft.updatedAt.toIso8601String(),
+        DatabaseTables.draftNotes: draft.notes,
+        DatabaseTables.draftPayloadJson: draft.encodePayload(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<ActiveWorkoutDraft?> getActiveWorkoutDraft() async {
+    final db = await database;
+    final rows = await db.query(
+      DatabaseTables.activeWorkoutDrafts,
+      where: '${DatabaseTables.draftId} = 1',
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    final row = rows.first;
+    final payload = ActiveWorkoutDraft.decodePayload(
+      (row[DatabaseTables.draftPayloadJson] as String?) ?? '{}',
+    );
+    return ActiveWorkoutDraft(
+      routineId: (row[DatabaseTables.draftRoutineId] as num?)?.toInt(),
+      routineDayIndex: payload.routineDayIndex,
+      routineDayName: (row[DatabaseTables.draftRoutineDayName] as String?) ?? '',
+      startedAt:
+          DateTime.tryParse(
+            (row[DatabaseTables.draftStartedAt] as String?) ?? '',
+          ) ??
+          DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(
+            (row[DatabaseTables.draftUpdatedAt] as String?) ?? '',
+          ) ??
+          DateTime.now(),
+      notes: row[DatabaseTables.draftNotes] as String?,
+      entries: payload.entries,
+    );
+  }
+
+  Future<void> clearActiveWorkoutDraft() async {
+    final db = await database;
+    await db.delete(
+      DatabaseTables.activeWorkoutDrafts,
+      where: '${DatabaseTables.draftId} = 1',
     );
   }
 

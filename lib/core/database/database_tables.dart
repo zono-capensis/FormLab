@@ -8,9 +8,10 @@
 /// - v5: columnas extendidas de `daily_checkins` + `mobility_routines`, `mobility_steps`, `mobility_logs`
 /// - v6: metadatos de impacto/entorno/EN en `exercises` + `set_type` y `superset_group_id` en `workout_sets`
 /// - v7: `rir`/`rpe` en `workout_sets`, rangos/incremento en `routine_exercises`, tabla `mesocycles`
+/// - v8: tabla `active_workout_drafts` para persistir sesiones activas ante cierres en segundo plano
 abstract final class DatabaseTables {
   static const String databaseName = 'formlab.db';
-  static const int databaseVersion = 7;
+  static const int databaseVersion = 8;
 
   // --- Tabla: user_preferences (clave-valor) ---
   static const String userPreferences = 'user_preferences';
@@ -445,6 +446,28 @@ abstract final class DatabaseTables {
       $mesocycleStartDate TEXT NOT NULL,
       $mesocycleIsActive INTEGER NOT NULL DEFAULT 1,
       $mesocycleNotes TEXT
+    )
+  ''';
+
+  // --- Tabla: active_workout_drafts (borrador persistente de sesión activa - v8) ---
+  static const String activeWorkoutDrafts = 'active_workout_drafts';
+  static const String draftId = 'id';
+  static const String draftRoutineId = 'routine_id';
+  static const String draftRoutineDayName = 'routine_day_name';
+  static const String draftStartedAt = 'started_at';
+  static const String draftUpdatedAt = 'updated_at';
+  static const String draftNotes = 'notes';
+  static const String draftPayloadJson = 'payload_json';
+
+  static const String createActiveWorkoutDraftsTable = '''
+    CREATE TABLE IF NOT EXISTS $activeWorkoutDrafts (
+      $draftId INTEGER PRIMARY KEY CHECK ($draftId = 1),
+      $draftRoutineId INTEGER,
+      $draftRoutineDayName TEXT NOT NULL,
+      $draftStartedAt TEXT NOT NULL,
+      $draftUpdatedAt TEXT NOT NULL,
+      $draftNotes TEXT,
+      $draftPayloadJson TEXT NOT NULL
     )
   ''';
 }

@@ -13,6 +13,7 @@ import '../data/exercise_seed.dart';
 import '../data/mesocycle_repository.dart';
 import '../data/routine_repository.dart';
 import '../data/workout_session_repository.dart';
+import '../domain/active_workout_draft.dart';
 import '../domain/cardio_session.dart';
 import '../domain/exercise.dart';
 import '../domain/mesocycle.dart';
@@ -62,6 +63,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
   List<WorkoutSession> _recentWorkouts = const <WorkoutSession>[];
   List<CardioSession> _recentCardio = const <CardioSession>[];
   Mesocycle? _mesocycle;
+  ActiveWorkoutDraft? _activeDraft;
   UserBodyProfile _userProfile = const UserBodyProfile();
   bool _loadingRoutines = true;
 
@@ -86,6 +88,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
       _cardioRepository.getRecentCardioSessions(limit: 5),
       _mesocycleRepository.getLatestMesocycle(),
       _userProfileRepository.getProfile(),
+      _sessionRepository.getActiveDraft(),
     ]);
     if (!mounted) {
       return;
@@ -97,8 +100,52 @@ class _WorkoutPageState extends State<WorkoutPage> {
       _recentCardio = results[3]! as List<CardioSession>;
       _mesocycle = results[4] as Mesocycle?;
       _userProfile = results[5]! as UserBodyProfile;
+      _activeDraft = results[6] as ActiveWorkoutDraft?;
       _loadingRoutines = false;
     });
+  }
+
+  Future<void> _resumeDraft(ActiveWorkoutDraft draft) async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => ActiveWorkoutScreen(
+          initialDraft: draft,
+          sessionRepository: _sessionRepository,
+          exerciseRepository: _exerciseRepository,
+          routineRepository: _routineRepository,
+          userProfileRepository: _userProfileRepository,
+          mesocycleRepository: _mesocycleRepository,
+        ),
+      ),
+    );
+    await _loadData();
+  }
+
+  Future<void> _discardDraft(ActiveWorkoutDraft draft) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.workoutDraftTitle),
+          content: Text(l10n.workoutDraftDiscardConfirm(draft.routineDayName)),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.workoutDraftDiscardBtn),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed == true) {
+      await _sessionRepository.clearActiveDraft();
+      await _loadData();
+    }
   }
 
   Future<void> _createOrEditMesocycle() async {
@@ -141,7 +188,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
   }
 
   Future<void> _openFreeWorkout() async {
-    final saved = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => ActiveWorkoutScreen(
           sessionRepository: _sessionRepository,
@@ -150,9 +197,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         ),
       ),
     );
-    if (saved == true) {
-      await _loadData();
-    }
+    await _loadData();
   }
 
   Future<void> _openCardio() async {
@@ -330,6 +375,61 @@ class _WorkoutPageState extends State<WorkoutPage> {
           l10n.workoutHeadline,
           style: theme.textTheme.headlineSmall,
         ),
+        if (_activeDraft != null) ...<Widget>[
+          const SizedBox(height: 12),
+          SectionCard(
+            borderColor: colors.readinessYellow.withValues(alpha: 0.55),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.restore_rounded,
+                      color: colors.readinessYellow,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.workoutDraftTitle,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.workoutDraftSubtitle(
+                    _activeDraft!.routineDayName,
+                    _activeDraft!.completedSetsCount,
+                    _activeDraft!.entries.length,
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => _resumeDraft(_activeDraft!),
+                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                        label: Text(l10n.workoutDraftResumeBtn),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    OutlinedButton(
+                      onPressed: () => _discardDraft(_activeDraft!),
+                      child: Text(l10n.workoutDraftDiscardBtn),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
         if (_userProfile.hasCompositionData) ...<Widget>[
           const SizedBox(height: 12),
           BodyCompositionBanner(profile: _userProfile),
