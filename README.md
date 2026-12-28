@@ -12,7 +12,7 @@
   <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-%3E%3D3.50-02569B?logo=flutter&logoColor=white" alt="Flutter" /></a>
   <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-%5E3.14.3-0175C2?logo=dart&logoColor=white" alt="Dart" /></a>
   <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Platform-Android%20(minSdk%2026)-3DDC84?logo=android&logoColor=white" alt="Platform: Android" /></a>
-  <a href="https://github.com/zono-capensis/FormLab/releases/tag/v1.6.0"><img src="https://img.shields.io/badge/Release-v1.6.0-2DD4BF" alt="Release v1.6.0" /></a>
+  <a href="https://github.com/zono-capensis/FormLab/releases/tag/v1.7.0"><img src="https://img.shields.io/badge/Release-v1.7.0-2DD4BF" alt="Release v1.7.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0D9488" alt="License: MIT" /></a>
 </p>
 
@@ -41,7 +41,7 @@ FormLab is the training pillar of the unified personal health suite alongside **
 - **Body Composition Profile & MacroLab Biometric Sync (`v1.6`):** Go beyond raw BMI with `BodyCompositionClassifier` combining weight, height, optional **body fat %**, **training goal** (`fat_loss`, `recomposition`, `muscle_gain`, `maintenance`), **muscle base** (`beginner`, `intermediate`, `advanced`), or a self-assessed composition picker. Muscular high-BMI lifters are never falsely locked into low-impact mode, while high-body-fat / overweight beginners receive low-impact joint protection. Sync directly from **MacroLab** via backward-compatible JSON import or `formlab://profile?weight=...&height=...&bf=...&goal=...` deep link with newer-local-data confirmation and last-sync timestamp tracking.
 - **Ecosystem Sync & Android 14+ Health Connect Biometrics:** Export structured daily training payloads (`"source": "formlab"`, `"schemaVersion": 1`) for **MacroLab** JSON import and `macrolab://sync?payload=...` interoperability, launch **ChefLab** directly via `cheflab://recipes` deep links with graceful clipboard fallback, and opt into real **Android Health Connect** sync (`HealthConnectReadinessService` via `health`, with `FlutterFragmentActivity` and Android 14+ `ViewPermissionUsageActivity` / `ACTION_SHOW_PERMISSIONS_RATIONALE` manifest support) to read **Sleep hours/stages**, **Resting Heart Rate (RHR)**, and **HRV (RMSSD)**—automatically pre-filling the morning check-in while degrading cleanly to manual check-in if unavailable or denied.
 - **Readiness & Mobility:** Complete a 10-second morning check-in (sleep hours, quality, energy, stress, sore muscles, plus optional Health Connect RHR/HRV biometrics) to compute a 0–100 recovery traffic light (Optimal / Maintenance / Deload), paired with 5 guided postural micro-routines featuring step-by-step timers and midpoint side-switch cues.
-- **Wear OS Companion Module & Native Kotlin Bridge (`wear_os/`):** Lightweight standalone Flutter companion app for round Wear OS smartwatches (e.g., Galaxy Watch) with its own `pubspec.yaml` and Android/Wear OS scaffold (`wear_os/android/` sharing `applicationId = com.zonocapensis.formlab`). Both phone and watch implement the native Kotlin **Google Play Services Wear Data Layer API** bridge (`play-services-wearable` via `MethodChannel('com.zonocapensis.formlab/wear_sync')`, `WearSyncBridge`, `FormLabPhoneWearListenerService`, `WatchWearSyncBridge`, and `FormLabWatchWearListenerService`) to check connected nodes, push active sessions (`/formlab/active_workout`), and stream watch actions (`+1 set`, `next exercise`, `finish session` on `/formlab/watch_event`)—degrading cleanly to disconnected on phones without a watch or Play Services.
+- **Wear OS Companion Module & Native Kotlin Bridge (`wear_os/` — `v1.7.0`):** Lightweight standalone Flutter companion app for round Wear OS smartwatches (e.g., Galaxy Watch) with its own `pubspec.yaml` and Android/Wear OS scaffold (`wear_os/android/` sharing `applicationId = com.zonocapensis.formlab`). Both phone and watch implement the native Kotlin **Google Play Services Wear Data Layer API** bridge (`play-services-wearable` via `MethodChannel('com.zonocapensis.formlab/wear_sync')`, `WearSyncBridge`, `FormLabPhoneWearListenerService`, `WatchWearSyncBridge`, and `FormLabWatchWearListenerService`) to check connected nodes, push active sessions (`/formlab/active_workout`), and stream watch actions (`+1 set`, `next exercise`, `finish session` on `/formlab/watch_event`)—degrading cleanly to disconnected on phones without a watch or Play Services.
 
 ---
 
@@ -73,7 +73,7 @@ flowchart LR
     ML -- "Biometric profile JSON (v1.6)\n& formlab://profile?weight=...&bf=...&goal=..." --> FL
     FL -- "cheflab://recipes?filter=high_protein\n&post_workout=true&kcal_burned=..." --> CL
     HC -- "Opt-in biometrics\n(Sleep · RHR · HRV)" --> FL
-    FL <-- "WearSyncPayload JSON\n(Kotlin Wear Data Layer API)" --> WO
+    FL <-- "WearSyncPayload JSON\n(MethodChannel + Wear Data Layer API)" --> WO
 ```
 
 For full payload definitions and URI query parameters, see the **[Ecosystem Sync Guide](docs/wiki/Ecosystem-Sync.md)**, the **[Wear OS Companion README](wear_os/README.md)**, or the **[GitHub Wiki](https://github.com/zono-capensis/FormLab/wiki/Ecosystem-Sync)**.
