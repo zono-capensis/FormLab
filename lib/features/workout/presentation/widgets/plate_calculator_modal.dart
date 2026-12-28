@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/units/weight_unit_formatter.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/plate_calculator_service.dart';
 
@@ -11,17 +12,20 @@ class PlateCalculatorModal extends StatefulWidget {
     super.key,
     required this.initialTargetWeightKg,
     this.initialBarWeightKg = 20.0,
+    this.weightUnit = WeightUnit.kg,
     this.service = const PlateCalculatorService(),
   });
 
   final double initialTargetWeightKg;
   final double initialBarWeightKg;
+  final WeightUnit weightUnit;
   final PlateCalculatorService service;
 
   static Future<double?> show(
     BuildContext context, {
     required double initialTargetWeightKg,
     double initialBarWeightKg = 20.0,
+    WeightUnit weightUnit = WeightUnit.kg,
   }) {
     return showModalBottomSheet<double>(
       context: context,
@@ -31,6 +35,7 @@ class PlateCalculatorModal extends StatefulWidget {
       builder: (_) => PlateCalculatorModal(
         initialTargetWeightKg: initialTargetWeightKg,
         initialBarWeightKg: initialBarWeightKg,
+        weightUnit: weightUnit,
       ),
     );
   }
@@ -58,10 +63,16 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
         !PlateCalculatorService.standardBarWeightsKg.contains(_selectedBarKg);
 
     _targetController = TextEditingController(
-      text: _formatKg(_targetWeightKg),
+      text: WeightUnitFormatter.formatNumber(
+        _targetWeightKg,
+        widget.weightUnit,
+      ),
     );
     _customBarController = TextEditingController(
-      text: _formatKg(_selectedBarKg),
+      text: WeightUnitFormatter.formatNumber(
+        _selectedBarKg,
+        widget.weightUnit,
+      ),
     );
   }
 
@@ -72,25 +83,38 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
     super.dispose();
   }
 
-  void _updateTarget(double next) {
-    final clamped = next.clamp(0.0, 500.0);
+  void _updateTarget(double nextKg) {
+    final clamped = nextKg.clamp(0.0, 500.0);
     setState(() {
       _targetWeightKg = clamped;
-      _targetController.text = _formatKg(clamped);
+      _targetController.text = WeightUnitFormatter.formatNumber(
+        clamped,
+        widget.weightUnit,
+      );
     });
   }
 
   void _onTargetChanged(String raw) {
     final parsed = double.tryParse(raw.trim().replaceAll(',', '.'));
     if (parsed != null && parsed >= 0) {
-      setState(() => _targetWeightKg = parsed);
+      setState(
+        () => _targetWeightKg = WeightUnitFormatter.displayToKg(
+          parsed,
+          widget.weightUnit,
+        ),
+      );
     }
   }
 
   void _onCustomBarChanged(String raw) {
     final parsed = double.tryParse(raw.trim().replaceAll(',', '.'));
     if (parsed != null && parsed >= 0) {
-      setState(() => _selectedBarKg = parsed);
+      setState(
+        () => _selectedBarKg = WeightUnitFormatter.displayToKg(
+          parsed,
+          widget.weightUnit,
+        ),
+      );
     }
   }
 
@@ -212,7 +236,7 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
                       ),
                       decoration: InputDecoration(
                         isDense: true,
-                        suffixText: 'kg',
+                        suffixText: widget.weightUnit.label,
                         filled: true,
                         fillColor: colorScheme.surfaceContainer,
                         border: OutlineInputBorder(
@@ -248,7 +272,12 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
                   for (final preset
                       in PlateCalculatorService.standardBarWeightsKg)
                     ChoiceChip(
-                      label: Text('${preset.toInt()} kg'),
+                      label: Text(
+                        WeightUnitFormatter.formatWithUnit(
+                          preset,
+                          widget.weightUnit,
+                        ),
+                      ),
                       selected: !_isCustomBar && _selectedBarKg == preset,
                       onSelected: (_) {
                         setState(() {
@@ -263,7 +292,11 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
                     onSelected: (_) {
                       setState(() {
                         _isCustomBar = true;
-                        _customBarController.text = _formatKg(_selectedBarKg);
+                        _customBarController.text =
+                            WeightUnitFormatter.formatNumber(
+                              _selectedBarKg,
+                              widget.weightUnit,
+                            );
                       });
                     },
                   ),
@@ -299,14 +332,19 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
                     Row(
                       children: <Widget>[
                         StatusPill(
-                          label: l10n.plateCalcAchievable(
-                            _formatKg(result.achievableWeightKg),
-                          ),
+                          label: widget.weightUnit == WeightUnit.kg
+                              ? l10n.plateCalcAchievable(
+                                  _formatKg(result.achievableWeightKg),
+                                )
+                              : WeightUnitFormatter.formatWithUnit(
+                                  result.achievableWeightKg,
+                                  widget.weightUnit,
+                                ),
                           color: colorScheme.primary,
                         ),
                         const Spacer(),
                         Text(
-                          '${_formatKg(_selectedBarKg)} kg bar',
+                          '${WeightUnitFormatter.formatWithUnit(_selectedBarKg, widget.weightUnit)} bar',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -383,9 +421,11 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
                       Navigator.of(context).pop(result.achievableWeightKg),
                   icon: const Icon(Icons.check_rounded, size: 18),
                   label: Text(
-                    l10n.plateCalcApplyBtn(
-                      _formatKg(result.achievableWeightKg),
-                    ),
+                    widget.weightUnit == WeightUnit.kg
+                        ? l10n.plateCalcApplyBtn(
+                            _formatKg(result.achievableWeightKg),
+                          )
+                        : '${l10n.commonSave} (${WeightUnitFormatter.formatWithUnit(result.achievableWeightKg, widget.weightUnit)})',
                   ),
                 ),
               ),

@@ -7,8 +7,10 @@ import 'exercise_seed.dart';
 class ExerciseRepository {
   ExerciseRepository({
     AppDatabase? database,
-    this._fallbackExercises,
-  }) : _database = database ?? AppDatabase.instance;
+    List<Exercise>? fallbackExercises,
+  }) : _database = database ?? AppDatabase.instance,
+       _fallbackExercises =
+           fallbackExercises != null ? List<Exercise>.from(fallbackExercises) : null;
 
   final AppDatabase _database;
   final List<Exercise>? _fallbackExercises;
@@ -98,6 +100,45 @@ class ExerciseRepository {
     } catch (e, st) {
       logAppError('ExerciseRepository.countExercises', e, st);
       return initialExerciseSeed.length;
+    }
+  }
+
+  /// Guarda o actualiza un ejercicio personalizado (`isCustom = true`).
+  Future<void> saveCustomExercise(Exercise exercise) async {
+    final custom = exercise.copyWith(isCustom: true);
+    if (_fallbackExercises != null) {
+      final idx = _fallbackExercises.indexWhere((e) => e.id == custom.id);
+      if (idx >= 0) {
+        _fallbackExercises[idx] = custom;
+      } else {
+        _fallbackExercises.add(custom);
+      }
+      return;
+    }
+    await _database.upsertExercise(custom);
+  }
+
+  /// Elimina un ejercicio personalizado (`isCustom = true`). Devuelve `false` si está referenciado.
+  Future<bool> deleteCustomExercise(String id) async {
+    if (_fallbackExercises != null) {
+      final before = _fallbackExercises.length;
+      _fallbackExercises.removeWhere((e) => e.id == id && e.isCustom);
+      return _fallbackExercises.length < before;
+    }
+    return _database.deleteCustomExercise(id);
+  }
+
+  Future<List<Exercise>> getCustomExercises() async {
+    if (_fallbackExercises != null) {
+      return _fallbackExercises
+          .where((e) => e.isCustom)
+          .toList(growable: false);
+    }
+    try {
+      return await _database.getCustomExercises();
+    } catch (e, st) {
+      logAppError('ExerciseRepository.getCustomExercises', e, st);
+      return const <Exercise>[];
     }
   }
 

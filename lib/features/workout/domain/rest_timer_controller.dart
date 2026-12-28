@@ -11,10 +11,15 @@ class RestTimerController extends ChangeNotifier {
   RestTimerController({
     DateTime Function()? clock,
     this.onCompleted,
+    this.onScheduleChanged,
   }) : _clock = clock ?? DateTime.now;
 
   final DateTime Function() _clock;
   final VoidCallback? onCompleted;
+
+  /// Invocado con el timestamp de finalización (`endAt`) al iniciar/ajustar,
+  /// o con `null` al cancelar/finalizar el descanso (para notificaciones locales).
+  final void Function(DateTime? endAt, String? exerciseName)? onScheduleChanged;
 
   Timer? _ticker;
   DateTime? _endAt;
@@ -50,6 +55,7 @@ class RestTimerController extends ChangeNotifier {
     _endAt = _clock().add(Duration(seconds: seconds));
 
     _startTicker();
+    onScheduleChanged?.call(_endAt, _exerciseName);
     notifyListeners();
   }
 
@@ -73,6 +79,7 @@ class RestTimerController extends ChangeNotifier {
     if (_remainingSeconds > _initialSeconds) {
       _initialSeconds = _remainingSeconds;
     }
+    onScheduleChanged?.call(_endAt, _exerciseName);
     notifyListeners();
   }
 
@@ -84,6 +91,7 @@ class RestTimerController extends ChangeNotifier {
     _remainingSeconds = 0;
     _initialSeconds = 0;
     _exerciseName = null;
+    onScheduleChanged?.call(null, null);
     notifyListeners();
   }
 
@@ -120,6 +128,7 @@ class RestTimerController extends ChangeNotifier {
     _remainingSeconds = 0;
     _initialSeconds = 0;
     _exerciseName = null;
+    onScheduleChanged?.call(null, null);
     notifyListeners();
     onCompleted?.call();
   }

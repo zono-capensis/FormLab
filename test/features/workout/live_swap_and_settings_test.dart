@@ -243,6 +243,8 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.enterText(find.byType(TextField), '  AIzaTestKey  ');
+    await tester.ensureVisible(find.text('Prueba'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Prueba'));
     await tester.pumpAndSettle();
 
@@ -266,6 +268,8 @@ void main() {
 
     // Simulate HTTP 403 error on next test press.
     shouldSucceed = false;
+    await tester.ensureVisible(find.text('Prueba'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Prueba'));
     await tester.pumpAndSettle();
 

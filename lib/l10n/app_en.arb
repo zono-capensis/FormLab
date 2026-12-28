@@ -1160,5 +1160,70 @@
     "placeholders": {
       "dayName": { "type": "String" }
     }
+  },
+  "customExerciseCreateBtn": "Create exercise",
+  "customExerciseEditTitle": "Edit custom exercise",
+  "customExerciseCreateTitle": "New custom exercise",
+  "customExerciseNameLabel": "Exercise name",
+  "customExerciseNameRequired": "Enter a name for the exercise",
+  "customExercisePrimaryMuscle": "Primary muscle",
+  "customExerciseSecondaryMuscles": "Secondary muscles (optional)",
+  "customExerciseEquipment": "Equipment",
+  "customExerciseEnvironment": "Environment",
+  "customExerciseImpact": "Joint impact level",
+  "customExerciseBadge": "Custom",
+  "customExerciseSavedMsg": "Custom exercise saved.",
+  "customExerciseDeletedMsg": "Custom exercise deleted.",
+  "customExerciseDeleteInUseMsg": "Cannot delete because it is used in saved routines or workouts.",
+  "customExerciseDeleteConfirm": "Delete custom exercise \"{name}\"?",
+  "@customExerciseDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "settingsWeightUnitTitle": "Weight unit",
+  "settingsWeightUnitSubtitle": "Display weights in kg or lb (stored internally in kg for data integrity).",
+  "settingsWakelockTitle": "Keep screen awake during workouts",
+  "settingsWakelockSubtitle": "Prevents screen lock while an active workout session is open.",
+  "settingsRestNotifTitle": "Rest timer background alerts",
+  "settingsRestNotifSubtitle": "Schedule a local notification when rest completes (Android 13+ permission).",
+  "restNotifTitle": "Rest finished!",
+  "restNotifBody": "Time for your next set of {exercise}.",
+  "@restNotifBody": {
+    "placeholders": {
+      "exercise": { "type": "String" }
+    }
+  },
+  "settingsBackupSection": "Data & Backups",
+  "settingsBackupDesc": "Export or restore your local routines, workouts, check-ins, mesocycles and custom exercises. Gemini API keys are never exported.",
+  "settingsBackupExportJsonBtn": "Export full backup (JSON)",
+  "settingsBackupRestoreJsonBtn": "Restore backup (JSON)",
+  "settingsBackupExportCsvBtn": "Export workouts (CSV)",
+  "settingsBackupExportedMsg": "Backup ready to save or share.",
+  "settingsBackupCsvExportedMsg": "Workouts CSV ready to open in Excel or Sheets.",
+  "settingsBackupRestoreDialogTitle": "Restore FormLab backup",
+  "settingsBackupRestorePickFileBtn": "Choose .json file",
+  "settingsBackupRestoreOrPaste": "Or paste backup JSON below:",
+  "settingsBackupRestoreInvalidMsg": "Invalid FormLab backup JSON file.",
+  "settingsBackupRestorePreviewTitle": "Confirm restore",
+  "settingsBackupRestorePreviewSummary": "Found {routines} routines, {sessions} sessions ({sets} sets), {checkins} check-ins, {mesocycles} mesocycles and {customExercises} custom exercises. Existing records are preserved.",
+  "@settingsBackupRestorePreviewSummary": {
+    "placeholders": {
+      "routines": { "type": "int" },
+      "sessions": { "type": "int" },
+      "sets": { "type": "int" },
+      "checkins": { "type": "int" },
+      "mesocycles": { "type": "int" },
+      "customExercises": { "type": "int" }
+    }
+  },
+  "settingsBackupRestoreConfirmBtn": "Restore & merge",
+  "settingsBackupRestoreSuccessMsg": "Backup restored: +{routines} routines, +{sessions} sessions, +{customExercises} custom exercises.",
+  "@settingsBackupRestoreSuccessMsg": {
+    "placeholders": {
+      "routines": { "type": "int" },
+      "sessions": { "type": "int" },
+      "customExercises": { "type": "int" }
+    }
   }
 }

@@ -144,6 +144,15 @@ class AppDatabase {
     if (oldVersion < 8) {
       await db.execute(DatabaseTables.createActiveWorkoutDraftsTable);
     }
+    if (oldVersion < 9) {
+      for (final statement in DatabaseTables.migrateExercisesToV9) {
+        try {
+          await db.execute(statement);
+        } catch (e, st) {
+          logAppError('AppDatabase.migrateExercisesV9', e, st);
+        }
+      }
+    }
   }
 
   Future<void> _onOpen(Database db) async {
@@ -389,11 +398,43 @@ class AppDatabase {
 
   Future<void> upsertExercise(Exercise exercise) async {
     final db = await database;
-    await db.insert(
+    final map = exercise.toMap();
+    final updated = await db.update(
       DatabaseTables.exercises,
-      exercise.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
+      map,
+      where: '${DatabaseTables.exerciseId} = ?',
+      whereArgs: <Object>[exercise.id],
     );
+    if (updated == 0) {
+      await db.insert(DatabaseTables.exercises, map);
+    }
+  }
+
+  Future<List<Exercise>> getCustomExercises() async {
+    final db = await database;
+    final rows = await db.query(
+      DatabaseTables.exercises,
+      where: '${DatabaseTables.exerciseIsCustom} = 1',
+      orderBy: '${DatabaseTables.exerciseName} ASC',
+    );
+    return rows.map(Exercise.fromMap).toList(growable: false);
+  }
+
+  Future<bool> deleteCustomExercise(String id) async {
+    final db = await database;
+    try {
+      final deleted = await db.delete(
+        DatabaseTables.exercises,
+        where:
+            '${DatabaseTables.exerciseId} = ? AND '
+            '${DatabaseTables.exerciseIsCustom} = 1',
+        whereArgs: <Object>[id],
+      );
+      return deleted > 0;
+    } catch (e, st) {
+      logAppError('AppDatabase.deleteCustomExercise', e, st);
+      return false;
+    }
   }
 
   // ---------------------------------------------------------------------------

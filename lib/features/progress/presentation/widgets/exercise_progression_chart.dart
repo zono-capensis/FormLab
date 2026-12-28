@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/units/weight_unit_formatter.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../workout/domain/exercise.dart';
 import '../../domain/progress_analytics.dart';
@@ -22,6 +23,7 @@ class ExerciseProgressionCard extends StatefulWidget {
     required this.selectedExercise,
     required this.report,
     required this.onSelectExercise,
+    this.weightUnit = WeightUnit.kg,
   });
 
   final List<Exercise> catalog;
@@ -29,6 +31,7 @@ class ExerciseProgressionCard extends StatefulWidget {
   final Exercise selectedExercise;
   final ExerciseProgressionReport report;
   final ValueChanged<Exercise> onSelectExercise;
+  final WeightUnit weightUnit;
 
   @override
   State<ExerciseProgressionCard> createState() =>
@@ -51,11 +54,8 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
     return copy;
   }
 
-  static String _formatKg(double value) {
-    if (value == value.roundToDouble()) {
-      return '${value.toInt()} kg';
-    }
-    return '${value.toStringAsFixed(1)} kg';
+  String _formatWeight(double kg) {
+    return WeightUnitFormatter.formatWithUnit(kg, widget.weightUnit);
   }
 
   @override
@@ -88,7 +88,9 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
               ),
               if (pr != null)
                 StatusPill(
-                  label: l10n.progressExercisePrBadge(_formatKg(pr.maxWeightKg)),
+                  label: l10n.progressExercisePrBadge(
+                    _formatWeight(pr.maxWeightKg),
+                  ),
                   color: colors.readinessGreen,
                   icon: Icons.emoji_events_outlined,
                 ),
@@ -151,9 +153,9 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
                   Expanded(
                     child: Text(
                       l10n.progressExercisePrDetail(
-                        _formatKg(pr.maxWeightKg),
+                        _formatWeight(pr.maxWeightKg),
                         pr.repsAtMaxWeight,
-                        _formatKg(pr.bestEstimated1RmKg),
+                        _formatWeight(pr.bestEstimated1RmKg),
                       ),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colorScheme.onSurface,
@@ -205,7 +207,7 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
                     points.isEmpty
                         ? l10n.progressExerciseEmpty
                         : l10n.progressExerciseSingle(
-                            _formatKg(points.first.maxWeightKg),
+                            _formatWeight(points.first.maxWeightKg),
                           ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
@@ -223,6 +225,7 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
               child: CustomPaint(
                 painter: _ExerciseLineChartPainter(
                   points: points,
+                  weightUnit: widget.weightUnit,
                   useEstimated1Rm:
                       _metric == _ExerciseChartMetric.estimated1Rm,
                   lineColor: colorScheme.secondary,
@@ -249,6 +252,7 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
 class _ExerciseLineChartPainter extends CustomPainter {
   _ExerciseLineChartPainter({
     required this.points,
+    required this.weightUnit,
     required this.useEstimated1Rm,
     required this.lineColor,
     required this.peakColor,
@@ -258,6 +262,7 @@ class _ExerciseLineChartPainter extends CustomPainter {
   });
 
   final List<ExerciseProgressPoint> points;
+  final WeightUnit weightUnit;
   final bool useEstimated1Rm;
   final Color lineColor;
   final Color peakColor;
@@ -265,8 +270,10 @@ class _ExerciseLineChartPainter extends CustomPainter {
   final TextStyle labelStyle;
   final TextStyle valueStyle;
 
-  double _valueFor(ExerciseProgressPoint p) =>
-      useEstimated1Rm ? p.estimated1RmKg : p.maxWeightKg;
+  double _valueFor(ExerciseProgressPoint p) {
+    final kg = useEstimated1Rm ? p.estimated1RmKg : p.maxWeightKg;
+    return WeightUnitFormatter.kgToDisplay(kg, weightUnit);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -390,6 +397,7 @@ class _ExerciseLineChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ExerciseLineChartPainter oldDelegate) {
     return oldDelegate.points != points ||
+        oldDelegate.weightUnit != weightUnit ||
         oldDelegate.useEstimated1Rm != useEstimated1Rm ||
         oldDelegate.lineColor != lineColor;
   }

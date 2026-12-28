@@ -4,6 +4,7 @@ import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/exercise_repository.dart';
 import '../../domain/exercise.dart';
+import 'custom_exercise_form_sheet.dart';
 import 'exercise_card.dart';
 import 'exercise_detail_sheet.dart';
 
@@ -58,6 +59,18 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _createCustomExercise() async {
+    final created = await CustomExerciseFormSheet.show(context);
+    if (created == null || !mounted) {
+      return;
+    }
+    await _repository.saveCustomExercise(created);
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pop(created);
   }
 
   Future<void> _load() async {
@@ -117,6 +130,11 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                         l10n.pickerTitle,
                         style: theme.textTheme.titleMedium,
                       ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _createCustomExercise,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(l10n.customExerciseCreateBtn),
                     ),
                     IconButton(
                       tooltip: l10n.commonClose,

@@ -2237,4 +2237,144 @@ class AppLocalizationsEn extends AppLocalizations {
   String workoutDraftDiscardConfirm(String dayName) {
     return 'Discard your unfinished session \"$dayName\"? Saved draft progress will be removed.';
   }
+
+  @override
+  String get customExerciseCreateBtn => 'Create exercise';
+
+  @override
+  String get customExerciseEditTitle => 'Edit custom exercise';
+
+  @override
+  String get customExerciseCreateTitle => 'New custom exercise';
+
+  @override
+  String get customExerciseNameLabel => 'Exercise name';
+
+  @override
+  String get customExerciseNameRequired => 'Enter a name for the exercise';
+
+  @override
+  String get customExercisePrimaryMuscle => 'Primary muscle';
+
+  @override
+  String get customExerciseSecondaryMuscles => 'Secondary muscles (optional)';
+
+  @override
+  String get customExerciseEquipment => 'Equipment';
+
+  @override
+  String get customExerciseEnvironment => 'Environment';
+
+  @override
+  String get customExerciseImpact => 'Joint impact level';
+
+  @override
+  String get customExerciseBadge => 'Custom';
+
+  @override
+  String get customExerciseSavedMsg => 'Custom exercise saved.';
+
+  @override
+  String get customExerciseDeletedMsg => 'Custom exercise deleted.';
+
+  @override
+  String get customExerciseDeleteInUseMsg =>
+      'Cannot delete because it is used in saved routines or workouts.';
+
+  @override
+  String customExerciseDeleteConfirm(String name) {
+    return 'Delete custom exercise \"$name\"?';
+  }
+
+  @override
+  String get settingsWeightUnitTitle => 'Weight unit';
+
+  @override
+  String get settingsWeightUnitSubtitle =>
+      'Display weights in kg or lb (stored internally in kg for data integrity).';
+
+  @override
+  String get settingsWakelockTitle => 'Keep screen awake during workouts';
+
+  @override
+  String get settingsWakelockSubtitle =>
+      'Prevents screen lock while an active workout session is open.';
+
+  @override
+  String get settingsRestNotifTitle => 'Rest timer background alerts';
+
+  @override
+  String get settingsRestNotifSubtitle =>
+      'Schedule a local notification when rest completes (Android 13+ permission).';
+
+  @override
+  String get restNotifTitle => 'Rest finished!';
+
+  @override
+  String restNotifBody(String exercise) {
+    return 'Time for your next set of $exercise.';
+  }
+
+  @override
+  String get settingsBackupSection => 'Data & Backups';
+
+  @override
+  String get settingsBackupDesc =>
+      'Export or restore your local routines, workouts, check-ins, mesocycles and custom exercises. Gemini API keys are never exported.';
+
+  @override
+  String get settingsBackupExportJsonBtn => 'Export full backup (JSON)';
+
+  @override
+  String get settingsBackupRestoreJsonBtn => 'Restore backup (JSON)';
+
+  @override
+  String get settingsBackupExportCsvBtn => 'Export workouts (CSV)';
+
+  @override
+  String get settingsBackupExportedMsg => 'Backup ready to save or share.';
+
+  @override
+  String get settingsBackupCsvExportedMsg =>
+      'Workouts CSV ready to open in Excel or Sheets.';
+
+  @override
+  String get settingsBackupRestoreDialogTitle => 'Restore FormLab backup';
+
+  @override
+  String get settingsBackupRestorePickFileBtn => 'Choose .json file';
+
+  @override
+  String get settingsBackupRestoreOrPaste => 'Or paste backup JSON below:';
+
+  @override
+  String get settingsBackupRestoreInvalidMsg =>
+      'Invalid FormLab backup JSON file.';
+
+  @override
+  String get settingsBackupRestorePreviewTitle => 'Confirm restore';
+
+  @override
+  String settingsBackupRestorePreviewSummary(
+    int routines,
+    int sessions,
+    int sets,
+    int checkins,
+    int mesocycles,
+    int customExercises,
+  ) {
+    return 'Found $routines routines, $sessions sessions ($sets sets), $checkins check-ins, $mesocycles mesocycles and $customExercises custom exercises. Existing records are preserved.';
+  }
+
+  @override
+  String get settingsBackupRestoreConfirmBtn => 'Restore & merge';
+
+  @override
+  String settingsBackupRestoreSuccessMsg(
+    int routines,
+    int sessions,
+    int customExercises,
+  ) {
+    return 'Backup restored: +$routines routines, +$sessions sessions, +$customExercises custom exercises.';
+  }
 }

@@ -2,14 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/ai/gemini_coach_service.dart';
 import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/logging/app_logger.dart';
+import '../../../core/preferences/training_preferences_repository.dart';
 import '../../../core/profile/user_body_profile.dart';
 import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/units/weight_unit_formatter.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../data/mesocycle_repository.dart';
@@ -21,6 +25,7 @@ import '../domain/exercise_adaptation_service.dart';
 import '../domain/mesocycle.dart';
 import '../domain/progression_engine_service.dart';
 import '../domain/rest_timer_controller.dart';
+import '../domain/rest_timer_notification_service.dart';
 import '../domain/routine.dart';
 import '../domain/workout_session.dart';
 import 'widgets/ai_coach_sheet.dart';
@@ -49,6 +54,8 @@ class ActiveWorkoutScreen extends StatefulWidget {
     this.mesocycleRepository,
     this.coachService,
     this.ecosystemService,
+    this.trainingPreferencesRepository,
+    this.restNotificationService,
     this.adaptationService = const ExerciseAdaptationService(),
     this.progressionEngine = const ProgressionEngineService(),
     this.clock,
@@ -64,6 +71,8 @@ class ActiveWorkoutScreen extends StatefulWidget {
   final MesocycleRepository? mesocycleRepository;
   final GeminiCoachService? coachService;
   final EcosystemSyncService? ecosystemService;
+  final TrainingPreferencesRepository? trainingPreferencesRepository;
+  final RestTimerNotificationService? restNotificationService;
   final ExerciseAdaptationService adaptationService;
   final ProgressionEngineService progressionEngine;
   final DateTime Function()? clock;
@@ -80,6 +89,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   late final UserProfileRepository _userProfileRepository;
   late final MesocycleRepository _mesocycleRepository;
   late final GeminiCoachService _coachService;
+  late final TrainingPreferencesRepository _trainingPreferencesRepository;
+  late final RestTimerNotificationService _restNotificationService;
   late final DateTime Function() _clock;
   late final DateTime _startedAt;
   late final RestTimerController _restTimer;
@@ -90,6 +101,9 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   bool _isLoadingHistory = true;
   bool _isSaving = false;
   bool _draftCleared = false;
+  WeightUnit _weightUnit = TrainingPreferencesRepository.weightUnitNotifier.value;
+  bool _keepScreenAwake = true;
+  bool _restNotifEnabled = true;
 
   List<Exercise> _catalog = const <Exercise>[];
   UserBodyProfile _userProfile = const UserBodyProfile();
@@ -134,7 +148,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                 .where(
                   (s) => s.isCompleted && s.setType.countsTowardAnalytics,
                 )
-                .fold<double>(0, (s, row) => s + row.weightKg * row.reps),
+                .fold<double>(
+                  0,
+                  (s, row) => s + row.weightKgFor(_weightUnit) * row.reps,
+                ),
       );
 
   @override
@@ -149,6 +166,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
         widget.userProfileRepository ?? UserProfileRepository();
     _mesocycleRepository = widget.mesocycleRepository ?? MesocycleRepository();
     _coachService = widget.coachService ?? GeminiCoachService();
+    _trainingPreferencesRepository =
+        widget.trainingPreferencesRepository ?? TrainingPreferencesRepository();
+    _restNotificationService =
+        widget.restNotificationService ?? RestTimerNotificationService();
     _clock = widget.clock ?? DateTime.now;
     _startedAt = widget.initialDraft?.startedAt ?? _clock();
     _elapsedSeconds =
@@ -157,6 +178,11 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     _restTimer = RestTimerController(
       clock: _clock,
       onCompleted: _onRestCompleted,
+      onScheduleChanged: _onRestScheduleChanged,
+    );
+
+    TrainingPreferencesRepository.weightUnitNotifier.addListener(
+      _onWeightUnitChanged,
     );
 
     _notesController.addListener(_scheduleDraftSave);
@@ -165,6 +191,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     } else {
       _initializeEntriesFromRoutine();
     }
+    _loadTrainingPreferences();
     _loadGhostHistory();
     _startDurationTicker();
     unawaited(_persistDraftNow());
@@ -173,15 +200,75 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    TrainingPreferencesRepository.weightUnitNotifier.removeListener(
+      _onWeightUnitChanged,
+    );
     _durationTicker?.cancel();
     _draftDebounce?.cancel();
     _restTimer.dispose();
+    unawaited(_restNotificationService.cancelRestNotification());
+    unawaited(_setWakelock(false));
     _notesController.removeListener(_scheduleDraftSave);
     _notesController.dispose();
     for (final entry in _entries) {
       entry.dispose();
     }
     super.dispose();
+  }
+
+  void _onWeightUnitChanged() {
+    final next = TrainingPreferencesRepository.weightUnitNotifier.value;
+    if (mounted && next != _weightUnit) {
+      setState(() => _weightUnit = next);
+    }
+  }
+
+  Future<void> _loadTrainingPreferences() async {
+    final prefs = await _trainingPreferencesRepository.loadPreferences();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _weightUnit = prefs.weightUnit;
+      _keepScreenAwake = prefs.keepScreenAwake;
+      _restNotifEnabled = prefs.restTimerNotificationsEnabled;
+    });
+    if (_keepScreenAwake) {
+      await _setWakelock(true);
+    }
+  }
+
+  Future<void> _setWakelock(bool enabled) async {
+    try {
+      if (enabled) {
+        await WakelockPlus.enable();
+      } else {
+        await WakelockPlus.disable();
+      }
+    } catch (e, st) {
+      logAppError('ActiveWorkoutScreen._setWakelock', e, st);
+    }
+  }
+
+  void _onRestScheduleChanged(DateTime? endAt, String? exerciseName) {
+    if (endAt == null) {
+      unawaited(_restNotificationService.cancelRestNotification());
+      return;
+    }
+    if (!_restNotifEnabled) {
+      return;
+    }
+    final title = mounted ? context.l10n.restNotifTitle : 'Rest finished!';
+    final body = mounted
+        ? context.l10n.restNotifBody(exerciseName ?? _fallbackSessionTitle)
+        : 'Time for your next set.';
+    unawaited(
+      _restNotificationService.scheduleRestFinished(
+        endAt: endAt,
+        title: title,
+        body: body,
+      ),
+    );
   }
 
   @override
@@ -620,18 +707,22 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   Future<void> _openPlateCalculator(_ActiveExerciseEntry entry) async {
     final activeRow = entry.sets.where((r) => !r.isCompleted).firstOrNull ??
         entry.sets.lastOrNull;
-    final initialWeight =
-        (activeRow != null && activeRow.weightKg > 0) ? activeRow.weightKg : 60.0;
+    final rowKg = activeRow?.weightKgFor(_weightUnit) ?? 0.0;
+    final initialWeight = rowKg > 0 ? rowKg : 60.0;
 
     final selectedWeight = await PlateCalculatorModal.show(
       context,
       initialTargetWeightKg: initialWeight,
+      weightUnit: _weightUnit,
     );
     if (selectedWeight == null || !mounted || activeRow == null) {
       return;
     }
     setState(() {
-      activeRow.weightController.text = _formatWeight(selectedWeight);
+      activeRow.weightController.text = WeightUnitFormatter.formatNumber(
+        selectedWeight,
+        _weightUnit,
+      );
     });
   }
 
@@ -671,23 +762,28 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
 
       for (final row in entry.sets) {
         if (!row.isCompleted && row.setType != WorkoutSetType.warmup) {
-          row.weightController.text = _formatWeight(rec.recommendedWeightKg);
+          row.weightController.text = WeightUnitFormatter.formatNumber(
+            rec.recommendedWeightKg,
+            _weightUnit,
+          );
           row.repsController.text = '${rec.recommendedReps}';
         }
       }
     });
 
     final l10n = context.l10n;
+    final formattedWeight = WeightUnitFormatter.formatNumber(
+      rec.recommendedWeightKg,
+      _weightUnit,
+    );
+    final appliedMsg = l10n
+        .progressionAppliedMsg(formattedWeight, rec.recommendedReps)
+        .replaceAll(' kg', ' ${_weightUnit.label}');
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            l10n.progressionAppliedMsg(
-              _formatWeight(rec.recommendedWeightKg),
-              rec.recommendedReps,
-            ),
-          ),
+          content: Text(appliedMsg),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
         ),
@@ -802,7 +898,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     }
     HapticFeedback.selectionClick();
     setState(() {
-      row.weightController.text = _formatWeight(ghost.weightKg);
+      row.weightController.text = WeightUnitFormatter.formatNumber(
+        ghost.weightKg,
+        _weightUnit,
+      );
       row.repsController.text = '${ghost.reps}';
     });
   }
@@ -843,7 +942,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
         // Autocompleta con valores fantasma o por defecto si el campo está vacío.
         if (row.weightController.text.trim().isEmpty) {
           final fallbackWeight = row.ghostSet?.weightKg ?? 0;
-          row.weightController.text = _formatWeight(fallbackWeight);
+          row.weightController.text = WeightUnitFormatter.formatNumber(
+            fallbackWeight,
+            _weightUnit,
+          );
         }
         if (row.repsController.text.trim().isEmpty) {
           final fallbackReps = row.ghostSet?.reps ?? row.defaultReps;
@@ -920,7 +1022,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
           WorkoutSet(
             exerciseId: entry.exerciseId,
             setNumber: setNumber++,
-            weightKg: row.weightKg,
+            weightKg: row.weightKgFor(_weightUnit),
             reps: row.reps,
             isCompleted: true,
             completedAt: row.completedAt ?? _clock(),
@@ -949,6 +1051,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     setState(() => _isSaving = true);
     _restTimer.skip();
     _durationTicker?.cancel();
+    unawaited(_restNotificationService.cancelRestNotification());
+    unawaited(_setWakelock(false));
 
     final endedAt = _clock();
     final durationSeconds = endedAt.difference(_startedAt).inSeconds.clamp(
@@ -995,6 +1099,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
           title: sessionTitle,
           durationFormatted: _formatDuration(durationSeconds),
           totalVolume: totalVolume,
+          weightUnit: _weightUnit,
           completedSets: completedSets.length,
           estimatedCalories: estimatedCalories,
           onOpenChefLab: () async {
@@ -1026,13 +1131,6 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     }
     return '${minutes.toString().padLeft(2, '0')}:'
         '${seconds.toString().padLeft(2, '0')}';
-  }
-
-  static String _formatWeight(double weight) {
-    if (weight == weight.roundToDouble()) {
-      return weight.toInt().toString();
-    }
-    return weight.toStringAsFixed(1);
   }
 
   @override
@@ -1084,7 +1182,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    '${l10n.commonSetsCount(_completedSetsCount)} · ${_formatWeight(_currentVolume)} kg',
+                    '${l10n.commonSetsCount(_completedSetsCount)} · '
+                    '${WeightUnitFormatter.formatWithUnit(_currentVolume, _weightUnit)}',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       fontFeatures: const <FontFeature>[
@@ -1184,6 +1283,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                       if (i > 0) const SizedBox(height: 14),
                       _ActiveExerciseCard(
                         entry: _entries[i],
+                        weightUnit: _weightUnit,
                         onAddSet: () => _addSet(_entries[i]),
                         onRemoveSet: (setIdx) =>
                             _removeSet(_entries[i], setIdx),
@@ -1278,6 +1378,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
 class _ActiveExerciseCard extends StatelessWidget {
   const _ActiveExerciseCard({
     required this.entry,
+    required this.weightUnit,
     required this.onAddSet,
     required this.onRemoveSet,
     required this.onToggleSet,
@@ -1291,6 +1392,7 @@ class _ActiveExerciseCard extends StatelessWidget {
   });
 
   final _ActiveExerciseEntry entry;
+  final WeightUnit weightUnit;
   final VoidCallback onAddSet;
   final ValueChanged<int> onRemoveSet;
   final ValueChanged<_EditableSetRow> onToggleSet;
@@ -1307,10 +1409,11 @@ class _ActiveExerciseCard extends StatelessWidget {
     ProgressionRecommendation rec,
   ) {
     final l10n = context.l10n;
-    final weight = _ActiveWorkoutScreenState._formatWeight(
+    final weight = WeightUnitFormatter.formatNumber(
       rec.recommendedWeightKg,
+      weightUnit,
     );
-    return switch (rec.action) {
+    final raw = switch (rec.action) {
       ProgressionAction.increaseWeight =>
         l10n.progressionIncreaseWeightChip(weight, rec.recommendedReps),
       ProgressionAction.increaseReps =>
@@ -1323,6 +1426,9 @@ class _ActiveExerciseCard extends StatelessWidget {
           rec.recommendedSetsDelta,
         ),
     };
+    return weightUnit == WeightUnit.kg
+        ? raw
+        : raw.replaceAll(' kg', ' ${weightUnit.label}');
   }
 
   Color _recommendationColor(
@@ -1475,7 +1581,9 @@ class _ActiveExerciseCard extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: Text(
-                  l10n.activeWorkoutColWeight,
+                  weightUnit == WeightUnit.kg
+                      ? l10n.activeWorkoutColWeight
+                      : weightUnit.label,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
@@ -1501,6 +1609,7 @@ class _ActiveExerciseCard extends StatelessWidget {
             if (i > 0) const SizedBox(height: 8),
             _SetInputRow(
               row: entry.sets[i],
+              weightUnit: weightUnit,
               completedColor: colors.readinessGreen,
               canDelete: entry.sets.length > 1,
               onToggleComplete: () => onToggleSet(entry.sets[i]),
@@ -1549,6 +1658,7 @@ class _ActiveExerciseCard extends StatelessWidget {
 class _SetInputRow extends StatelessWidget {
   const _SetInputRow({
     required this.row,
+    required this.weightUnit,
     required this.completedColor,
     required this.canDelete,
     required this.onToggleComplete,
@@ -1558,6 +1668,7 @@ class _SetInputRow extends StatelessWidget {
   });
 
   final _EditableSetRow row;
+  final WeightUnit weightUnit;
   final Color completedColor;
   final bool canDelete;
   final VoidCallback onToggleComplete;
@@ -1569,10 +1680,11 @@ class _SetInputRow extends StatelessWidget {
     if (ghost == null) {
       return '--';
     }
-    final weight = ghost.weightKg == ghost.weightKg.roundToDouble()
-        ? ghost.weightKg.toInt().toString()
-        : ghost.weightKg.toStringAsFixed(1);
-    return context.l10n.activeWorkoutGhostPrefix(weight, ghost.reps);
+    final weight = WeightUnitFormatter.formatNumber(ghost.weightKg, weightUnit);
+    final raw = context.l10n.activeWorkoutGhostPrefix(weight, ghost.reps);
+    return weightUnit == WeightUnit.kg
+        ? raw
+        : raw.replaceAll(' kg', ' ${weightUnit.label}');
   }
 
   Color _setTypeColor(
@@ -1725,8 +1837,9 @@ class _SetInputRow extends StatelessWidget {
               decoration: InputDecoration(
                 isDense: true,
                 hintText: row.ghostSet != null
-                    ? _ActiveWorkoutScreenState._formatWeight(
+                    ? WeightUnitFormatter.formatNumber(
                         row.ghostSet!.weightKg,
+                        weightUnit,
                       )
                     : '0',
                 contentPadding: const EdgeInsets.symmetric(
@@ -1819,6 +1932,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
     required this.title,
     required this.durationFormatted,
     required this.totalVolume,
+    required this.weightUnit,
     required this.completedSets,
     required this.estimatedCalories,
     required this.onOpenChefLab,
@@ -1827,6 +1941,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
   final String title;
   final String durationFormatted;
   final double totalVolume;
+  final WeightUnit weightUnit;
   final int completedSets;
   final int estimatedCalories;
   final VoidCallback onOpenChefLab;
@@ -1883,8 +1998,10 @@ class _WorkoutSummaryDialog extends StatelessWidget {
               Expanded(
                 child: _SummaryMetric(
                   label: l10n.activeWorkoutSummaryVolume,
-                  value:
-                      '${_ActiveWorkoutScreenState._formatWeight(totalVolume)} kg',
+                  value: WeightUnitFormatter.formatWithUnit(
+                    totalVolume,
+                    weightUnit,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -2034,9 +2151,13 @@ class _EditableSetRow {
   bool isCompleted = false;
   DateTime? completedAt;
 
-  double get weightKg {
+  double weightKgFor(WeightUnit unit) {
     final normalized = weightController.text.trim().replaceAll(',', '.');
-    return double.tryParse(normalized) ?? (ghostSet?.weightKg ?? 0);
+    final parsed = double.tryParse(normalized);
+    if (parsed == null) {
+      return ghostSet?.weightKg ?? 0;
+    }
+    return WeightUnitFormatter.displayToKg(parsed, unit);
   }
 
   int get reps {

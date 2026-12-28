@@ -179,6 +179,7 @@ class Exercise {
     this.environment = ExerciseEnvironment.gym,
     this.nameEn,
     this.descriptionEn,
+    this.isCustom = false,
   });
 
   final String id;
@@ -199,6 +200,51 @@ class Exercise {
   final ExerciseEnvironment environment;
   final String? nameEn;
   final String? descriptionEn;
+  final bool isCustom;
+
+  Exercise copyWith({
+    String? id,
+    String? name,
+    String? description,
+    MuscleGroup? primaryMuscle,
+    List<String>? secondaryMuscles,
+    MovementPattern? movementPattern,
+    EquipmentType? equipment,
+    FatigueLevel? fatigueLevel,
+    List<String>? jointFriendlyTags,
+    List<String>? postureCues,
+    String? commonMistake,
+    String? mediaAsset,
+    String? videoUrl,
+    ImpactLevel? impactLevel,
+    List<String>? jointLoadTags,
+    ExerciseEnvironment? environment,
+    String? nameEn,
+    String? descriptionEn,
+    bool? isCustom,
+  }) {
+    return Exercise(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      primaryMuscle: primaryMuscle ?? this.primaryMuscle,
+      secondaryMuscles: secondaryMuscles ?? this.secondaryMuscles,
+      movementPattern: movementPattern ?? this.movementPattern,
+      equipment: equipment ?? this.equipment,
+      fatigueLevel: fatigueLevel ?? this.fatigueLevel,
+      jointFriendlyTags: jointFriendlyTags ?? this.jointFriendlyTags,
+      postureCues: postureCues ?? this.postureCues,
+      commonMistake: commonMistake ?? this.commonMistake,
+      mediaAsset: mediaAsset ?? this.mediaAsset,
+      videoUrl: videoUrl ?? this.videoUrl,
+      impactLevel: impactLevel ?? this.impactLevel,
+      jointLoadTags: jointLoadTags ?? this.jointLoadTags,
+      environment: environment ?? this.environment,
+      nameEn: nameEn ?? this.nameEn,
+      descriptionEn: descriptionEn ?? this.descriptionEn,
+      isCustom: isCustom ?? this.isCustom,
+    );
+  }
 
   /// Devuelve el nombre adaptado al idioma activo (`en` o `es`).
   String localizedName(String languageCode) {
@@ -244,6 +290,7 @@ class Exercise {
       DatabaseTables.exerciseEnvironment: environment.dbValue,
       DatabaseTables.exerciseNameEn: nameEn,
       DatabaseTables.exerciseDescriptionEn: descriptionEn,
+      DatabaseTables.exerciseIsCustom: isCustom ? 1 : 0,
     };
   }
 
@@ -287,6 +334,7 @@ class Exercise {
       ),
       nameEn: map[DatabaseTables.exerciseNameEn] as String?,
       descriptionEn: map[DatabaseTables.exerciseDescriptionEn] as String?,
+      isCustom: ((map[DatabaseTables.exerciseIsCustom] as num?)?.toInt() ?? 0) == 1,
     );
   }
 

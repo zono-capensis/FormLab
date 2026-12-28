@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ai/ai_settings_repository.dart';
 import '../../../core/ai/gemini_coach_service.dart';
+import '../../../core/backup/data_backup_service.dart';
 import '../../../core/database/database_tables.dart';
 import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
@@ -10,15 +11,19 @@ import '../../../core/ecosystem/macrolab_profile_sync_service.dart';
 import '../../../core/ecosystem/wear_os_sync_service.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/l10n/locale_controller.dart';
+import '../../../core/logging/app_logger.dart';
+import '../../../core/preferences/training_preferences_repository.dart';
 import '../../../core/profile/body_composition_ui_helper.dart';
 import '../../../core/profile/user_body_profile.dart';
 import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../../core/units/weight_unit_formatter.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../mobility/data/mobility_repository.dart';
 import '../../workout/data/mesocycle_repository.dart';
 import '../../workout/domain/mesocycle.dart';
+import '../../workout/domain/rest_timer_notification_service.dart';
 import '../../workout/presentation/widgets/mesocycle_card.dart';
 
 /// Secciones estructuradas del submenú de Ajustes.
@@ -49,6 +54,9 @@ class SettingsPage extends StatefulWidget {
     this.profileSyncService,
     this.userProfileRepository,
     this.mesocycleRepository,
+    this.trainingPreferencesRepository,
+    this.backupService,
+    this.restNotificationService,
     this.onProfileUpdated,
   }) : localeController = localeController ?? LocaleController();
 
@@ -65,6 +73,9 @@ class SettingsPage extends StatefulWidget {
   final MacroLabProfileSyncService? profileSyncService;
   final UserProfileRepository? userProfileRepository;
   final MesocycleRepository? mesocycleRepository;
+  final TrainingPreferencesRepository? trainingPreferencesRepository;
+  final DataBackupService? backupService;
+  final RestTimerNotificationService? restNotificationService;
   final VoidCallback? onProfileUpdated;
 
   @override
@@ -81,6 +92,9 @@ class _SettingsPageState extends State<SettingsPage> {
   late final MacroLabProfileSyncService _profileSyncService;
   late final UserProfileRepository _userProfileRepository;
   late final MesocycleRepository _mesocycleRepository;
+  late final TrainingPreferencesRepository _trainingPreferencesRepository;
+  late final DataBackupService _backupService;
+  late final RestTimerNotificationService _restNotificationService;
   final TextEditingController _apiKeyController = TextEditingController();
 
   late SettingsSection _selectedSection;
@@ -88,6 +102,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _hasSavedKey = false;
   bool _loadingKey = true;
   bool _testingApiKey = false;
+  bool _backupBusy = false;
   GeminiConnectionTestResult? _geminiTestResult;
   String? _selectedGeminiModel;
   List<GeminiModelInfo> _availableGeminiModels = const <GeminiModelInfo>[];
@@ -96,6 +111,7 @@ class _SettingsPageState extends State<SettingsPage> {
   HealthConnectBiometrics? _lastSyncedBiometrics;
   UserBodyProfile _bodyProfile = const UserBodyProfile();
   Mesocycle? _mesocycle;
+  TrainingPreferences _trainingPrefs = const TrainingPreferences();
   MobilityReminderConfig _mobilityReminder = const MobilityReminderConfig(
     enabled: false,
     hour: 16,
@@ -121,6 +137,11 @@ class _SettingsPageState extends State<SettingsPage> {
     _userProfileRepository =
         widget.userProfileRepository ?? UserProfileRepository();
     _mesocycleRepository = widget.mesocycleRepository ?? MesocycleRepository();
+    _trainingPreferencesRepository =
+        widget.trainingPreferencesRepository ?? TrainingPreferencesRepository();
+    _backupService = widget.backupService ?? DataBackupService();
+    _restNotificationService =
+        widget.restNotificationService ?? RestTimerNotificationService();
     _loadSettings();
   }
 
@@ -151,6 +172,8 @@ class _SettingsPageState extends State<SettingsPage> {
     final healthConnect = await _ecosystemService.isHealthConnectEnabled();
     final profile = await _userProfileRepository.getProfile();
     final mesocycle = await _mesocycleRepository.getLatestMesocycle();
+    final trainingPrefs = await _trainingPreferencesRepository
+        .loadPreferences();
     if (!mounted) {
       return;
     }
@@ -164,8 +187,173 @@ class _SettingsPageState extends State<SettingsPage> {
       _healthConnectEnabled = healthConnect;
       _bodyProfile = profile;
       _mesocycle = mesocycle;
+      _trainingPrefs = trainingPrefs;
       _loadingKey = false;
     });
+  }
+
+  Future<void> _setWeightUnit(WeightUnit unit) async {
+    setState(() {
+      _trainingPrefs = _trainingPrefs.copyWith(weightUnit: unit);
+    });
+    await _trainingPreferencesRepository.setWeightUnit(unit);
+  }
+
+  Future<void> _toggleKeepScreenAwake(bool enabled) async {
+    setState(() {
+      _trainingPrefs = _trainingPrefs.copyWith(keepScreenAwake: enabled);
+    });
+    await _trainingPreferencesRepository.setKeepScreenAwake(enabled);
+  }
+
+  Future<void> _toggleRestTimerNotifications(bool enabled) async {
+    setState(() {
+      _trainingPrefs = _trainingPrefs.copyWith(
+        restTimerNotificationsEnabled: enabled,
+      );
+    });
+    await _trainingPreferencesRepository.setRestTimerNotificationsEnabled(
+      enabled,
+    );
+    if (enabled) {
+      await _restNotificationService.requestPermissionIfNeeded();
+    } else {
+      await _restNotificationService.cancelRestNotification();
+    }
+  }
+
+  Future<void> _exportFullBackupJson() async {
+    if (_backupBusy) {
+      return;
+    }
+    final l10n = context.l10n;
+    setState(() => _backupBusy = true);
+    try {
+      await _backupService.shareBackupJsonFile();
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l10n.settingsBackupExportedMsg),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } catch (e, st) {
+      logAppError('SettingsPage._exportFullBackupJson', e, st);
+    } finally {
+      if (mounted) {
+        setState(() => _backupBusy = false);
+      }
+    }
+  }
+
+  Future<void> _exportWorkoutsCsv() async {
+    if (_backupBusy) {
+      return;
+    }
+    final l10n = context.l10n;
+    final lang = Localizations.localeOf(context).languageCode;
+    setState(() => _backupBusy = true);
+    try {
+      await _backupService.shareWorkoutsCsvFile(
+        unit: _trainingPrefs.weightUnit,
+        languageCode: lang,
+      );
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l10n.settingsBackupCsvExportedMsg),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } catch (e, st) {
+      logAppError('SettingsPage._exportWorkoutsCsv', e, st);
+    } finally {
+      if (mounted) {
+        setState(() => _backupBusy = false);
+      }
+    }
+  }
+
+  Future<void> _restoreBackupJson() async {
+    if (_backupBusy) {
+      return;
+    }
+    final l10n = context.l10n;
+    final bundle = await showDialog<FormLabBackupBundle>(
+      context: context,
+      builder: (_) => _RestoreBackupInputDialog(backupService: _backupService),
+    );
+    if (bundle == null || !mounted) {
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.settingsBackupRestorePreviewTitle),
+        content: Text(
+          l10n.settingsBackupRestorePreviewSummary(
+            bundle.routines.length,
+            bundle.workoutSessions.length,
+            bundle.totalSetsCount,
+            bundle.dailyCheckins.length,
+            bundle.mesocycles.length,
+            bundle.customExercises.length,
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.settingsBackupRestoreConfirmBtn),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    setState(() => _backupBusy = true);
+    try {
+      final result = await _backupService.restoreBackup(bundle);
+      await _loadSettings();
+      widget.onProfileUpdated?.call();
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.settingsBackupRestoreSuccessMsg(
+                result.routinesRestored,
+                result.sessionsRestored,
+                result.customExercisesRestored,
+              ),
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } catch (e, st) {
+      logAppError('SettingsPage._restoreBackupJson', e, st);
+    } finally {
+      if (mounted) {
+        setState(() => _backupBusy = false);
+      }
+    }
   }
 
   Future<void> _editMesocycle() async {
@@ -1138,6 +1326,121 @@ class _SettingsPageState extends State<SettingsPage> {
             SectionHeader(title: l10n.settingsCategoryTraining),
             const SizedBox(height: 10),
             SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.scale_outlined,
+                        color: colorScheme.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.settingsWeightUnitTitle,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.settingsWeightUnitSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<WeightUnit>(
+                      segments: const <ButtonSegment<WeightUnit>>[
+                        ButtonSegment<WeightUnit>(
+                          value: WeightUnit.kg,
+                          label: Text('kg'),
+                        ),
+                        ButtonSegment<WeightUnit>(
+                          value: WeightUnit.lb,
+                          label: Text('lb'),
+                        ),
+                      ],
+                      selected: <WeightUnit>{_trainingPrefs.weightUnit},
+                      onSelectionChanged: (selection) {
+                        _setWeightUnit(selection.first);
+                      },
+                    ),
+                  ),
+                  const Divider(height: 22),
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.screen_lock_portrait_outlined,
+                        color: colorScheme.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.settingsWakelockTitle,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              l10n.settingsWakelockSubtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: _trainingPrefs.keepScreenAwake,
+                        onChanged: _toggleKeepScreenAwake,
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 22),
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.notifications_active_outlined,
+                        color: colorScheme.secondary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.settingsRestNotifTitle,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              l10n.settingsRestNotifSubtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: _trainingPrefs.restTimerNotificationsEnabled,
+                        onChanged: _toggleRestTimerNotifications,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            SectionCard(
               child: Row(
                 children: <Widget>[
                   Icon(
@@ -1578,6 +1881,67 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
             const SizedBox(height: 14),
+            SectionHeader(title: l10n.settingsBackupSection),
+            const SizedBox(height: 10),
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.backup_outlined,
+                        color: colorScheme.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.settingsBackupSection,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.settingsBackupDesc,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _backupBusy ? null : _exportFullBackupJson,
+                      icon: const Icon(Icons.download_rounded, size: 18),
+                      label: Text(l10n.settingsBackupExportJsonBtn),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _backupBusy ? null : _restoreBackupJson,
+                      icon: const Icon(Icons.restore_rounded, size: 18),
+                      label: Text(l10n.settingsBackupRestoreJsonBtn),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _backupBusy ? null : _exportWorkoutsCsv,
+                      icon: const Icon(Icons.table_chart_outlined, size: 18),
+                      label: Text(l10n.settingsBackupExportCsvBtn),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
             SectionCard(
               child: Row(
                 children: <Widget>[
@@ -1625,6 +1989,107 @@ class _SettingsPageState extends State<SettingsPage> {
         title: Text(l10n.settingsTitle),
       ),
       body: bodyContent,
+    );
+  }
+}
+
+class _RestoreBackupInputDialog extends StatefulWidget {
+  const _RestoreBackupInputDialog({
+    required this.backupService,
+  });
+
+  final DataBackupService backupService;
+
+  @override
+  State<_RestoreBackupInputDialog> createState() =>
+      _RestoreBackupInputDialogState();
+}
+
+class _RestoreBackupInputDialogState extends State<_RestoreBackupInputDialog> {
+  final TextEditingController _jsonController = TextEditingController();
+  String? _errorText;
+  bool _pickingFile = false;
+
+  @override
+  void dispose() {
+    _jsonController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickFile() async {
+    setState(() {
+      _pickingFile = true;
+      _errorText = null;
+    });
+    final content = await widget.backupService.pickBackupJsonFileContent();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _pickingFile = false);
+    if (content == null || content.trim().isEmpty) {
+      return;
+    }
+    _jsonController.text = content;
+    _validateAndSubmit();
+  }
+
+  void _validateAndSubmit() {
+    final l10n = context.l10n;
+    final bundle = widget.backupService.parseBackupJson(
+      _jsonController.text.trim(),
+    );
+    if (bundle == null) {
+      setState(() => _errorText = l10n.settingsBackupRestoreInvalidMsg);
+      return;
+    }
+    Navigator.of(context).pop(bundle);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return AlertDialog(
+      title: Text(l10n.settingsBackupRestoreDialogTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            FilledButton.icon(
+              onPressed: _pickingFile ? null : _pickFile,
+              icon: const Icon(Icons.folder_open_rounded, size: 18),
+              label: Text(l10n.settingsBackupRestorePickFileBtn),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.settingsBackupRestoreOrPaste,
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _jsonController,
+              maxLines: 5,
+              decoration: InputDecoration(
+                hintText: '{"source": "formlab_backup", ...}',
+                errorText: _errorText,
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: _validateAndSubmit,
+          child: Text(l10n.commonContinue),
+        ),
+      ],
     );
   }
 }

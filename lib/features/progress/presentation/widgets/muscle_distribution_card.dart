@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/units/weight_unit_formatter.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/progress_analytics.dart';
 import 'weekly_volume_chart.dart';
@@ -11,10 +12,12 @@ class MuscleDistributionCard extends StatelessWidget {
     super.key,
     required this.breakdown,
     required this.rangeLabel,
+    this.weightUnit = WeightUnit.kg,
   });
 
   final List<MuscleVolumeBreakdown> breakdown;
   final String rangeLabel;
+  final WeightUnit weightUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +76,11 @@ class MuscleDistributionCard extends StatelessWidget {
               children: <Widget>[
                 for (var i = 0; i < breakdown.length; i++) ...<Widget>[
                   if (i > 0) const SizedBox(height: 10),
-                  _MuscleBarRow(item: breakdown[i], isTop: i == 0),
+                  _MuscleBarRow(
+                    item: breakdown[i],
+                    isTop: i == 0,
+                    weightUnit: weightUnit,
+                  ),
                 ],
               ],
             ),
@@ -87,10 +94,12 @@ class _MuscleBarRow extends StatelessWidget {
   const _MuscleBarRow({
     required this.item,
     required this.isTop,
+    required this.weightUnit,
   });
 
   final MuscleVolumeBreakdown item;
   final bool isTop;
+  final WeightUnit weightUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -111,10 +120,15 @@ class _MuscleBarRow extends StatelessWidget {
               ),
             ),
             Text(
-              l10n.progressMuscleRowMeta(
-                item.setsCount,
-                WeeklyVolumeChartCard.formatCompactVolume(item.volumeKg),
-              ),
+              l10n
+                  .progressMuscleRowMeta(
+                    item.setsCount,
+                    WeeklyVolumeChartCard.formatCompactVolume(
+                      item.volumeKg,
+                      unit: weightUnit,
+                    ),
+                  )
+                  .replaceAll(' kg', ' ${weightUnit.label}'),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],

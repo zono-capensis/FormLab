@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/units/weight_unit_formatter.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/progress_analytics.dart';
 
@@ -12,19 +13,25 @@ class WeeklyVolumeChartCard extends StatelessWidget {
     super.key,
     required this.points,
     required this.rangeLabel,
+    this.weightUnit = WeightUnit.kg,
   });
 
   final List<WeeklyVolumePoint> points;
   final String rangeLabel;
+  final WeightUnit weightUnit;
 
-  static String formatCompactVolume(double kg) {
-    if (kg >= 10000) {
-      return '${(kg / 1000).toStringAsFixed(0)}k';
+  static String formatCompactVolume(
+    double kg, {
+    WeightUnit unit = WeightUnit.kg,
+  }) {
+    final val = unit == WeightUnit.kg ? kg : kg * WeightUnitFormatter.lbPerKg;
+    if (val >= 10000) {
+      return '${(val / 1000).toStringAsFixed(0)}k';
     }
-    if (kg >= 1000) {
-      return '${(kg / 1000).toStringAsFixed(1)}k';
+    if (val >= 1000) {
+      return '${(val / 1000).toStringAsFixed(1)}k';
     }
-    return kg.round().toString();
+    return val.round().toString();
   }
 
   @override
@@ -57,9 +64,14 @@ class WeeklyVolumeChartCard extends StatelessWidget {
               ),
               StatusPill(
                 label: peak != null
-                    ? l10n.progressWeeklyVolumePeak(
-                        formatCompactVolume(peak.volumeKg),
-                      )
+                    ? l10n
+                          .progressWeeklyVolumePeak(
+                            formatCompactVolume(
+                              peak.volumeKg,
+                              unit: weightUnit,
+                            ),
+                          )
+                          .replaceAll(' kg', ' ${weightUnit.label}')
                     : rangeLabel,
                 color: colorScheme.primary,
               ),
@@ -85,6 +97,7 @@ class WeeklyVolumeChartCard extends StatelessWidget {
               child: CustomPaint(
                 painter: _WeeklyVolumeBarPainter(
                   points: points,
+                  weightUnit: weightUnit,
                   barColor: colorScheme.primary.withValues(alpha: 0.45),
                   peakBarColor: colorScheme.primary,
                   gridColor: colorScheme.outlineVariant.withValues(alpha: 0.5),
@@ -109,6 +122,7 @@ class WeeklyVolumeChartCard extends StatelessWidget {
 class _WeeklyVolumeBarPainter extends CustomPainter {
   _WeeklyVolumeBarPainter({
     required this.points,
+    required this.weightUnit,
     required this.barColor,
     required this.peakBarColor,
     required this.gridColor,
@@ -117,6 +131,7 @@ class _WeeklyVolumeBarPainter extends CustomPainter {
   });
 
   final List<WeeklyVolumePoint> points;
+  final WeightUnit weightUnit;
   final Color barColor;
   final Color peakBarColor;
   final Color gridColor;
@@ -182,7 +197,10 @@ class _WeeklyVolumeBarPainter extends CustomPainter {
       // Etiqueta superior de volumen compacto.
       final valuePainter = TextPainter(
         text: TextSpan(
-          text: WeeklyVolumeChartCard.formatCompactVolume(point.volumeKg),
+          text: WeeklyVolumeChartCard.formatCompactVolume(
+            point.volumeKg,
+            unit: weightUnit,
+          ),
           style: isPeak
               ? valueStyle.copyWith(color: peakBarColor)
               : valueStyle,
@@ -215,6 +233,7 @@ class _WeeklyVolumeBarPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _WeeklyVolumeBarPainter oldDelegate) {
     return oldDelegate.points != points ||
+        oldDelegate.weightUnit != weightUnit ||
         oldDelegate.barColor != barColor ||
         oldDelegate.peakBarColor != peakBarColor;
   }

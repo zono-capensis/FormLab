@@ -3975,6 +3975,245 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard your unfinished session \"{dayName}\"? Saved draft progress will be removed.'**
   String workoutDraftDiscardConfirm(String dayName);
+
+  /// No description provided for @customExerciseCreateBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Create exercise'**
+  String get customExerciseCreateBtn;
+
+  /// No description provided for @customExerciseEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit custom exercise'**
+  String get customExerciseEditTitle;
+
+  /// No description provided for @customExerciseCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New custom exercise'**
+  String get customExerciseCreateTitle;
+
+  /// No description provided for @customExerciseNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise name'**
+  String get customExerciseNameLabel;
+
+  /// No description provided for @customExerciseNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the exercise'**
+  String get customExerciseNameRequired;
+
+  /// No description provided for @customExercisePrimaryMuscle.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary muscle'**
+  String get customExercisePrimaryMuscle;
+
+  /// No description provided for @customExerciseSecondaryMuscles.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary muscles (optional)'**
+  String get customExerciseSecondaryMuscles;
+
+  /// No description provided for @customExerciseEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get customExerciseEquipment;
+
+  /// No description provided for @customExerciseEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get customExerciseEnvironment;
+
+  /// No description provided for @customExerciseImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint impact level'**
+  String get customExerciseImpact;
+
+  /// No description provided for @customExerciseBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customExerciseBadge;
+
+  /// No description provided for @customExerciseSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom exercise saved.'**
+  String get customExerciseSavedMsg;
+
+  /// No description provided for @customExerciseDeletedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom exercise deleted.'**
+  String get customExerciseDeletedMsg;
+
+  /// No description provided for @customExerciseDeleteInUseMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot delete because it is used in saved routines or workouts.'**
+  String get customExerciseDeleteInUseMsg;
+
+  /// No description provided for @customExerciseDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete custom exercise \"{name}\"?'**
+  String customExerciseDeleteConfirm(String name);
+
+  /// No description provided for @settingsWeightUnitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight unit'**
+  String get settingsWeightUnitTitle;
+
+  /// No description provided for @settingsWeightUnitSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Display weights in kg or lb (stored internally in kg for data integrity).'**
+  String get settingsWeightUnitSubtitle;
+
+  /// No description provided for @settingsWakelockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep screen awake during workouts'**
+  String get settingsWakelockTitle;
+
+  /// No description provided for @settingsWakelockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prevents screen lock while an active workout session is open.'**
+  String get settingsWakelockSubtitle;
+
+  /// No description provided for @settingsRestNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest timer background alerts'**
+  String get settingsRestNotifTitle;
+
+  /// No description provided for @settingsRestNotifSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a local notification when rest completes (Android 13+ permission).'**
+  String get settingsRestNotifSubtitle;
+
+  /// No description provided for @restNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest finished!'**
+  String get restNotifTitle;
+
+  /// No description provided for @restNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for your next set of {exercise}.'**
+  String restNotifBody(String exercise);
+
+  /// No description provided for @settingsBackupSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Data & Backups'**
+  String get settingsBackupSection;
+
+  /// No description provided for @settingsBackupDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Export or restore your local routines, workouts, check-ins, mesocycles and custom exercises. Gemini API keys are never exported.'**
+  String get settingsBackupDesc;
+
+  /// No description provided for @settingsBackupExportJsonBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Export full backup (JSON)'**
+  String get settingsBackupExportJsonBtn;
+
+  /// No description provided for @settingsBackupRestoreJsonBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup (JSON)'**
+  String get settingsBackupRestoreJsonBtn;
+
+  /// No description provided for @settingsBackupExportCsvBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Export workouts (CSV)'**
+  String get settingsBackupExportCsvBtn;
+
+  /// No description provided for @settingsBackupExportedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup ready to save or share.'**
+  String get settingsBackupExportedMsg;
+
+  /// No description provided for @settingsBackupCsvExportedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts CSV ready to open in Excel or Sheets.'**
+  String get settingsBackupCsvExportedMsg;
+
+  /// No description provided for @settingsBackupRestoreDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore FormLab backup'**
+  String get settingsBackupRestoreDialogTitle;
+
+  /// No description provided for @settingsBackupRestorePickFileBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose .json file'**
+  String get settingsBackupRestorePickFileBtn;
+
+  /// No description provided for @settingsBackupRestoreOrPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Or paste backup JSON below:'**
+  String get settingsBackupRestoreOrPaste;
+
+  /// No description provided for @settingsBackupRestoreInvalidMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid FormLab backup JSON file.'**
+  String get settingsBackupRestoreInvalidMsg;
+
+  /// No description provided for @settingsBackupRestorePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm restore'**
+  String get settingsBackupRestorePreviewTitle;
+
+  /// No description provided for @settingsBackupRestorePreviewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Found {routines} routines, {sessions} sessions ({sets} sets), {checkins} check-ins, {mesocycles} mesocycles and {customExercises} custom exercises. Existing records are preserved.'**
+  String settingsBackupRestorePreviewSummary(
+    int routines,
+    int sessions,
+    int sets,
+    int checkins,
+    int mesocycles,
+    int customExercises,
+  );
+
+  /// No description provided for @settingsBackupRestoreConfirmBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore & merge'**
+  String get settingsBackupRestoreConfirmBtn;
+
+  /// No description provided for @settingsBackupRestoreSuccessMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored: +{routines} routines, +{sessions} sessions, +{customExercises} custom exercises.'**
+  String settingsBackupRestoreSuccessMsg(
+    int routines,
+    int sessions,
+    int customExercises,
+  );
 }
 
 class _AppLocalizationsDelegate

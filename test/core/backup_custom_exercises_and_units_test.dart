@@ -1,0 +1,426 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:formlab/core/ai/ai_settings_repository.dart';
+import 'package:formlab/core/backup/data_backup_service.dart';
+import 'package:formlab/core/database/app_database.dart';
+import 'package:formlab/core/database/models/daily_checkin.dart';
+import 'package:formlab/core/preferences/training_preferences_repository.dart';
+import 'package:formlab/core/theme/app_theme.dart';
+import 'package:formlab/core/theme/theme_controller.dart';
+import 'package:formlab/core/units/weight_unit_formatter.dart';
+import 'package:formlab/features/settings/presentation/settings_page.dart';
+import 'package:formlab/features/workout/data/exercise_repository.dart';
+import 'package:formlab/features/workout/data/exercise_seed.dart';
+import 'package:formlab/features/workout/domain/cardio_session.dart';
+import 'package:formlab/features/workout/domain/exercise.dart';
+import 'package:formlab/features/workout/domain/mesocycle.dart';
+import 'package:formlab/features/workout/domain/rest_timer_controller.dart';
+import 'package:formlab/features/workout/domain/rest_timer_notification_service.dart';
+import 'package:formlab/features/workout/domain/routine.dart';
+import 'package:formlab/features/workout/domain/workout_session.dart';
+import 'package:formlab/features/workout/presentation/exercise_catalog_page.dart';
+import 'package:formlab/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+  });
+
+  tearDown(() {
+    TrainingPreferencesRepository.weightUnitNotifier.value = WeightUnit.kg;
+  });
+
+  group('WeightUnitFormatter', () {
+    test('converts kg to lb cleanly and converts back to kg for SQLite', () {
+      expect(WeightUnitFormatter.kgToDisplay(100, WeightUnit.kg), 100);
+      expect(WeightUnitFormatter.kgToDisplay(100, WeightUnit.lb), 220.5);
+      expect(WeightUnitFormatter.formatWithUnit(60, WeightUnit.kg), '60 kg');
+      expect(WeightUnitFormatter.formatWithUnit(60, WeightUnit.lb), '132.5 lb');
+
+      final backToKg = WeightUnitFormatter.displayToKg(135, WeightUnit.lb);
+      expect(backToKg, closeTo(61.23, 0.02));
+      expect(WeightUnitFormatter.displayToKg(62.5, WeightUnit.kg), 62.5);
+
+      expect(WeightUnitFormatter.formatVolume(5000, WeightUnit.kg), '5000 kg');
+      expect(WeightUnitFormatter.formatVolume(5000, WeightUnit.lb), '11.0k lb');
+      expect(WeightUnit.fromStorage('lb'), WeightUnit.lb);
+      expect(WeightUnit.fromStorage('kg'), WeightUnit.kg);
+      expect(WeightUnit.fromStorage(null), WeightUnit.kg);
+    });
+  });
+
+  group('DataBackupService JSON & CSV', () {
+    test(
+      'exports full JSON excluding Gemini API key, restores into fresh DB without duplicates, and exports CSV in kg/lb',
+      () async {
+        final sourceDb = AppDatabase.forTesting(
+          databaseFactory: databaseFactoryFfi,
+          path: inMemoryDatabasePath,
+        );
+        var sourceClosed = false;
+        addTearDown(() async {
+          if (!sourceClosed) {
+            await sourceDb.close();
+          }
+        });
+
+        // Legacy secret in preferences must NEVER leak into backup JSON.
+        await sourceDb.setPreference('gemini_api_key', 'AIzaSuperSecretKey999');
+
+        const customEx = Exercise(
+          id: 'custom_landmine_press',
+          name: 'Press Landmine Unilateral',
+          description: 'Empuje diagonal seguro para hombros.',
+          primaryMuscle: MuscleGroup.shoulders,
+          secondaryMuscles: <String>['Tríceps', 'Core'],
+          movementPattern: MovementPattern.verticalPush,
+          equipment: EquipmentType.barbell,
+          fatigueLevel: FatigueLevel.medium,
+          jointFriendlyTags: <String>['shoulder_friendly'],
+          postureCues: <String>['Abdomen firme', 'Empuja en arco natural'],
+          commonMistake: 'Hiperextender la zona lumbar.',
+          impactLevel: ImpactLevel.low,
+          environment: ExerciseEnvironment.gym,
+          isCustom: true,
+        );
+        await sourceDb.upsertExercise(customEx);
+
+        final createdAt = DateTime.utc(2026, 12, 20, 9, 0);
+        await sourceDb.saveRoutine(
+          Routine(
+            name: 'Rutina Respaldo',
+            description: 'Prueba backup',
+            goal: RoutineGoal.hypertrophy,
+            daysPerWeek: 3,
+            estimatedMinutes: 45,
+            isGenerated: false,
+            createdAt: createdAt,
+            days: <RoutineDay>[
+              RoutineDay(
+                dayIndex: 1,
+                dayName: 'Torso Custom',
+                exercises: <RoutineExercise>[
+                  const RoutineExercise(
+                    dayIndex: 1,
+                    dayName: 'Torso Custom',
+                    exerciseId: 'custom_landmine_press',
+                    orderIndex: 0,
+                    targetSets: 3,
+                    targetReps: '8-12',
+                    restSeconds: 90,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+
+        await sourceDb.saveWorkoutSession(
+          WorkoutSession(
+            routineDayName: 'Torso Custom',
+            startedAt: DateTime.utc(2026, 12, 21, 10, 0),
+            endedAt: DateTime.utc(2026, 12, 21, 10, 40),
+            durationSeconds: 2400,
+            totalVolume: 600,
+            estimatedCalories: 230,
+          ),
+          <WorkoutSet>[
+            WorkoutSet(
+              exerciseId: 'custom_landmine_press',
+              setNumber: 1,
+              weightKg: 20,
+              reps: 10,
+              isCompleted: true,
+              completedAt: DateTime.utc(2026, 12, 21, 10, 5),
+              setType: WorkoutSetType.warmup,
+            ),
+            WorkoutSet(
+              exerciseId: 'custom_landmine_press',
+              setNumber: 2,
+              weightKg: 60,
+              reps: 10,
+              isCompleted: true,
+              completedAt: DateTime.utc(2026, 12, 21, 10, 10),
+              setType: WorkoutSetType.normal,
+              rir: 2,
+              rpe: 8,
+            ),
+          ],
+        );
+
+        await sourceDb.saveCardioSession(
+          CardioSession(
+            type: CardioType.elliptical,
+            durationMinutes: 25,
+            estimatedCalories: 210,
+            createdAt: DateTime.utc(2026, 12, 21, 11, 0),
+          ),
+        );
+
+        await sourceDb.upsertDailyCheckin(
+          DailyCheckin(
+            checkinDate: '2026-12-21',
+            sleepHours: 7.5,
+            sleepQuality: 4,
+            energyLevel: 4,
+            stressLevel: 2,
+            readinessScore: 84,
+            readinessStatus: ReadinessLevel.optimal,
+            createdAt: createdAt,
+            updatedAt: createdAt,
+          ),
+        );
+
+        await sourceDb.saveMesocycle(
+          Mesocycle(
+            name: 'Bloque Backup',
+            totalWeeks: 5,
+            currentWeek: 2,
+            includeDeloadWeek: true,
+            startDate: DateTime.utc(2026, 12, 1),
+            isActive: true,
+          ),
+        );
+
+        final sourceService = DataBackupService(database: sourceDb);
+        final exportedJson = await sourceService.exportFullBackupJson(
+          now: DateTime.utc(2026, 12, 22, 8, 0),
+        );
+
+        // Security invariant: Gemini API key must NEVER appear in the backup.
+        expect(exportedJson.contains('AIzaSuperSecretKey999'), isFalse);
+        expect(exportedJson.toLowerCase().contains('gemini'), isFalse);
+
+        final decoded = jsonDecode(exportedJson) as Map<String, dynamic>;
+        expect(decoded['source'], FormLabBackupBundle.backupSource);
+        expect(decoded['schemaVersion'], 1);
+
+        // Close source in-memory DB so targetDb opens a genuinely clean DB.
+        await sourceDb.close();
+        sourceClosed = true;
+        final targetDb = AppDatabase.forTesting(
+          databaseFactory: databaseFactoryFfi,
+          path: inMemoryDatabasePath,
+        );
+        addTearDown(targetDb.close);
+
+        final targetService = DataBackupService(database: targetDb);
+        final bundle = targetService.parseBackupJson(exportedJson);
+        expect(bundle, isNotNull);
+        expect(bundle!.customExercises, hasLength(1));
+        expect(bundle.routines, hasLength(1));
+        expect(bundle.workoutSessions, hasLength(1));
+        expect(bundle.cardioSessions, hasLength(1));
+        expect(bundle.dailyCheckins, hasLength(1));
+        expect(bundle.mesocycles, hasLength(1));
+
+        final firstRestore = await targetService.restoreBackup(bundle);
+        expect(firstRestore.customExercisesRestored, 1);
+        expect(firstRestore.routinesRestored, 1);
+        expect(firstRestore.sessionsRestored, 1);
+        expect(firstRestore.cardioRestored, 1);
+        expect(firstRestore.checkinsRestored, 1);
+        expect(firstRestore.mesocyclesRestored, 1);
+
+        // Restoring again should not duplicate routines, sessions, cardio or mesocycles.
+        final secondRestore = await targetService.restoreBackup(bundle);
+        expect(secondRestore.routinesRestored, 0);
+        expect(secondRestore.sessionsRestored, 0);
+        expect(secondRestore.cardioRestored, 0);
+        expect(secondRestore.mesocyclesRestored, 0);
+        expect(await targetDb.getRoutines(), hasLength(1));
+        expect(await targetDb.getRecentWorkoutSessions(), hasLength(1));
+
+        // CSV export in kg and lb while SQLite stays in kg.
+        final csvKg = await targetService.exportWorkoutsCsv(
+          unit: WeightUnit.kg,
+          languageCode: 'es',
+        );
+        expect(
+          csvKg,
+          contains('date,routine,exercise,set_type,weight,unit,reps,rir,rpe'),
+        );
+        expect(
+          csvKg,
+          contains('2026-12-21,Torso Custom,Press Landmine Unilateral,normal,60,kg,10,2,8'),
+        );
+
+        final csvLb = await targetService.exportWorkoutsCsv(
+          unit: WeightUnit.lb,
+          languageCode: 'es',
+        );
+        expect(
+          csvLb,
+          contains('2026-12-21,Torso Custom,Press Landmine Unilateral,normal,132.5,lb,10,2,8'),
+        );
+
+        // Invalid JSON returns null safely.
+        expect(targetService.parseBackupJson('{"source":"other"}'), isNull);
+        expect(targetService.parseBackupJson('not json'), isNull);
+      },
+    );
+  });
+
+  group('Custom exercises & RestTimer notifications hook', () {
+    test('SQLite v9 creates, lists and protects referenced custom exercises', () async {
+      final db = AppDatabase.forTesting(
+        databaseFactory: databaseFactoryFfi,
+        path: inMemoryDatabasePath,
+      );
+      addTearDown(db.close);
+
+      const custom = Exercise(
+        id: 'custom_belt_squat',
+        name: 'Sentadilla con cinturón',
+        description: 'Carga en cadera sin compresión espinal.',
+        primaryMuscle: MuscleGroup.quads,
+        secondaryMuscles: <String>['Glúteos'],
+        movementPattern: MovementPattern.kneeDominant,
+        equipment: EquipmentType.machine,
+        fatigueLevel: FatigueLevel.medium,
+        jointFriendlyTags: <String>['low_back_safe'],
+        postureCues: <String>['Mantén el torso erguido'],
+        commonMistake: 'Despegar los talones.',
+        impactLevel: ImpactLevel.low,
+        environment: ExerciseEnvironment.gym,
+        isCustom: true,
+      );
+      await db.upsertExercise(custom);
+
+      final customList = await db.getCustomExercises();
+      expect(customList, hasLength(1));
+      expect(customList.first.id, 'custom_belt_squat');
+      expect(customList.first.isCustom, isTrue);
+
+      // Deleting an unused custom exercise succeeds.
+      expect(await db.deleteCustomExercise('custom_belt_squat'), isTrue);
+      expect(await db.getCustomExercises(), isEmpty);
+    });
+
+    test('RestTimerController notifies schedule changes on start, adjust and skip', () {
+      var now = DateTime.utc(2026, 12, 22, 10, 0, 0);
+      final events = <(DateTime?, String?)>[];
+      final controller = RestTimerController(
+        clock: () => now,
+        onScheduleChanged: (endAt, exerciseName) {
+          events.add((endAt, exerciseName));
+        },
+      );
+      addTearDown(controller.dispose);
+
+      controller.start(seconds: 60, exerciseName: 'Press de banca');
+      expect(events, hasLength(1));
+      expect(events.last.$1, now.add(const Duration(seconds: 60)));
+      expect(events.last.$2, 'Press de banca');
+
+      controller.adjustSeconds(15);
+      expect(events, hasLength(2));
+      expect(events.last.$1, now.add(const Duration(seconds: 75)));
+
+      controller.skip();
+      expect(events, hasLength(3));
+      expect(events.last.$1, isNull);
+    });
+  });
+
+  group('UI integration for custom exercises, kg/lb and backups', () {
+    testWidgets('ExerciseCatalogPage creates and displays a custom exercise', (
+      tester,
+    ) async {
+      final repo = ExerciseRepository(
+        fallbackExercises: List<Exercise>.from(initialExerciseSeed),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ExerciseCatalogPage(repository: repo),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Crear ejercicio'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byType(TextField).last,
+        'Remo en barra T casero',
+      );
+      await tester.scrollUntilVisible(
+        find.text('Guardar'),
+        150,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+
+      final custom = await repo.getCustomExercises();
+      expect(custom.any((e) => e.name == 'Remo en barra T casero'), isTrue);
+
+      // Filter by the newly created exercise name so it's visible in the lazy ListView.
+      await tester.enterText(
+        find.byType(TextField).first,
+        'Remo en barra T',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Remo en barra T casero'), findsOneWidget);
+      expect(find.text('Propio'), findsOneWidget);
+    });
+
+    testWidgets(
+      'SettingsPage toggles kg/lb unit reactively and exposes backup actions',
+      (tester) async {
+        final trainingPrefs = TrainingPreferencesRepository(
+          inMemoryPreferences: const TrainingPreferences(),
+        );
+        final aiSettings = AiSettingsRepository(useInMemoryStore: true);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: SettingsPage(
+              themeController: ThemeController(useInMemoryStore: true),
+              aiSettingsRepository: aiSettings,
+              trainingPreferencesRepository: trainingPrefs,
+              restNotificationService: RestTimerNotificationService(
+                enabled: false,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('lb'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('lb'));
+        await tester.pumpAndSettle();
+
+        expect(
+          TrainingPreferencesRepository.weightUnitNotifier.value,
+          WeightUnit.lb,
+        );
+
+        await tester.scrollUntilVisible(
+          find.text('Exportar respaldo completo (JSON)'),
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Exportar respaldo completo (JSON)'), findsOneWidget);
+        expect(find.text('Restaurar respaldo (JSON)'), findsOneWidget);
+        expect(find.text('Exportar entrenamientos (CSV)'), findsOneWidget);
+      },
+    );
+  });
+}

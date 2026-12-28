@@ -9,9 +9,10 @@
 /// - v6: metadatos de impacto/entorno/EN en `exercises` + `set_type` y `superset_group_id` en `workout_sets`
 /// - v7: `rir`/`rpe` en `workout_sets`, rangos/incremento en `routine_exercises`, tabla `mesocycles`
 /// - v8: tabla `active_workout_drafts` para persistir sesiones activas ante cierres en segundo plano
+/// - v9: columna `is_custom` en `exercises` para ejercicios creados por el usuario
 abstract final class DatabaseTables {
   static const String databaseName = 'formlab.db';
-  static const int databaseVersion = 8;
+  static const int databaseVersion = 9;
 
   // --- Tabla: user_preferences (clave-valor) ---
   static const String userPreferences = 'user_preferences';
@@ -93,6 +94,7 @@ abstract final class DatabaseTables {
   static const String exerciseEnvironment = 'environment';
   static const String exerciseNameEn = 'name_en';
   static const String exerciseDescriptionEn = 'description_en';
+  static const String exerciseIsCustom = 'is_custom';
 
   static const String createExercisesTable = '''
     CREATE TABLE IF NOT EXISTS $exercises (
@@ -113,9 +115,14 @@ abstract final class DatabaseTables {
       $exerciseJointLoadTags TEXT NOT NULL DEFAULT '[]',
       $exerciseEnvironment TEXT NOT NULL DEFAULT 'gym',
       $exerciseNameEn TEXT,
-      $exerciseDescriptionEn TEXT
+      $exerciseDescriptionEn TEXT,
+      $exerciseIsCustom INTEGER NOT NULL DEFAULT 0
     )
   ''';
+
+  static const List<String> migrateExercisesToV9 = <String>[
+    'ALTER TABLE $exercises ADD COLUMN $exerciseIsCustom INTEGER NOT NULL DEFAULT 0',
+  ];
 
   static const List<String> migrateExercisesToV6 = <String>[
     "ALTER TABLE $exercises ADD COLUMN $exerciseImpactLevel TEXT NOT NULL DEFAULT 'low'",
@@ -490,4 +497,7 @@ abstract final class PreferenceKeys {
   static const String selfAssessedBodyComp = 'self_assessed_body_comp';
   static const String macrolabProfileSyncedAt = 'macrolab_profile_synced_at';
   static const String profileUpdatedAt = 'profile_updated_at';
+  static const String keepScreenAwakeWorkout = 'keep_screen_awake_workout';
+  static const String restTimerNotificationsEnabled =
+      'rest_timer_notifications_enabled';
 }

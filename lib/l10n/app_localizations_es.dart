@@ -2248,4 +2248,150 @@ class AppLocalizationsEs extends AppLocalizations {
   String workoutDraftDiscardConfirm(String dayName) {
     return '¿Descartar tu sesión sin finalizar \"$dayName\"? Se eliminará el progreso guardado en borrador.';
   }
+
+  @override
+  String get customExerciseCreateBtn => 'Crear ejercicio';
+
+  @override
+  String get customExerciseEditTitle => 'Editar ejercicio personalizado';
+
+  @override
+  String get customExerciseCreateTitle => 'Nuevo ejercicio personalizado';
+
+  @override
+  String get customExerciseNameLabel => 'Nombre del ejercicio';
+
+  @override
+  String get customExerciseNameRequired =>
+      'Ingresa un nombre para el ejercicio';
+
+  @override
+  String get customExercisePrimaryMuscle => 'Músculo principal';
+
+  @override
+  String get customExerciseSecondaryMuscles =>
+      'Músculos secundarios (opcional)';
+
+  @override
+  String get customExerciseEquipment => 'Equipamiento';
+
+  @override
+  String get customExerciseEnvironment => 'Entorno';
+
+  @override
+  String get customExerciseImpact => 'Nivel de impacto articular';
+
+  @override
+  String get customExerciseBadge => 'Propio';
+
+  @override
+  String get customExerciseSavedMsg => 'Ejercicio personalizado guardado.';
+
+  @override
+  String get customExerciseDeletedMsg => 'Ejercicio personalizado eliminado.';
+
+  @override
+  String get customExerciseDeleteInUseMsg =>
+      'No se puede eliminar porque está en uso en rutinas o sesiones guardadas.';
+
+  @override
+  String customExerciseDeleteConfirm(String name) {
+    return '¿Eliminar el ejercicio personalizado \"$name\"?';
+  }
+
+  @override
+  String get settingsWeightUnitTitle => 'Unidad de peso';
+
+  @override
+  String get settingsWeightUnitSubtitle =>
+      'Muestra pesos en kg o lb (almacenamiento interno siempre en kg para integridad de datos).';
+
+  @override
+  String get settingsWakelockTitle => 'Mantener pantalla encendida al entrenar';
+
+  @override
+  String get settingsWakelockSubtitle =>
+      'Evita que se apague la pantalla durante una sesión activa.';
+
+  @override
+  String get settingsRestNotifTitle =>
+      'Avisos de fin de descanso en segundo plano';
+
+  @override
+  String get settingsRestNotifSubtitle =>
+      'Programa una notificación local al finalizar el descanso (permiso Android 13+).';
+
+  @override
+  String get restNotifTitle => '¡Descanso terminado!';
+
+  @override
+  String restNotifBody(String exercise) {
+    return 'Hora de tu siguiente serie de $exercise.';
+  }
+
+  @override
+  String get settingsBackupSection => 'Datos y respaldos';
+
+  @override
+  String get settingsBackupDesc =>
+      'Exporta o restaura tus rutinas, sesiones, check-ins, mesociclos y ejercicios propios. La API key de Gemini nunca se incluye.';
+
+  @override
+  String get settingsBackupExportJsonBtn => 'Exportar respaldo completo (JSON)';
+
+  @override
+  String get settingsBackupRestoreJsonBtn => 'Restaurar respaldo (JSON)';
+
+  @override
+  String get settingsBackupExportCsvBtn => 'Exportar entrenamientos (CSV)';
+
+  @override
+  String get settingsBackupExportedMsg =>
+      'Respaldo listo para guardar o compartir.';
+
+  @override
+  String get settingsBackupCsvExportedMsg =>
+      'CSV de entrenamientos listo para abrir en Excel o Sheets.';
+
+  @override
+  String get settingsBackupRestoreDialogTitle =>
+      'Restaurar respaldo de FormLab';
+
+  @override
+  String get settingsBackupRestorePickFileBtn => 'Elegir archivo .json';
+
+  @override
+  String get settingsBackupRestoreOrPaste =>
+      'O pega el JSON de respaldo abajo:';
+
+  @override
+  String get settingsBackupRestoreInvalidMsg =>
+      'Archivo JSON de respaldo de FormLab no válido.';
+
+  @override
+  String get settingsBackupRestorePreviewTitle => 'Confirmar restauración';
+
+  @override
+  String settingsBackupRestorePreviewSummary(
+    int routines,
+    int sessions,
+    int sets,
+    int checkins,
+    int mesocycles,
+    int customExercises,
+  ) {
+    return 'Se encontraron $routines rutinas, $sessions sesiones ($sets series), $checkins check-ins, $mesocycles mesociclos y $customExercises ejercicios propios. Los registros existentes se conservan.';
+  }
+
+  @override
+  String get settingsBackupRestoreConfirmBtn => 'Restaurar y fusionar';
+
+  @override
+  String settingsBackupRestoreSuccessMsg(
+    int routines,
+    int sessions,
+    int customExercises,
+  ) {
+    return 'Respaldo restaurado: +$routines rutinas, +$sessions sesiones, +$customExercises ejercicios propios.';
+  }
 }

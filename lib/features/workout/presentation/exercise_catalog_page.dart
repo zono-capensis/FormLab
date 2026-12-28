@@ -7,6 +7,7 @@ import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../domain/exercise.dart';
+import 'widgets/custom_exercise_form_sheet.dart';
 import 'widgets/exercise_card.dart';
 import 'widgets/exercise_detail_sheet.dart';
 
@@ -114,6 +115,77 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
     _loadExercises();
   }
 
+  Future<void> _openCreateOrEditCustomExercise({Exercise? initial}) async {
+    final result = await CustomExerciseFormSheet.show(
+      context,
+      initialExercise: initial,
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    await _repository.saveCustomExercise(result);
+    await _loadExercises();
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.customExerciseSavedMsg),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  Future<void> _deleteCustomExercise(Exercise exercise) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.commonDelete),
+          content: Text(l10n.customExerciseDeleteConfirm(exercise.name)),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.commonDelete),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    final deleted = await _repository.deleteCustomExercise(exercise.id);
+    if (!mounted) {
+      return;
+    }
+    if (deleted) {
+      await _loadExercises();
+    }
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            deleted
+                ? l10n.customExerciseDeletedMsg
+                : l10n.customExerciseDeleteInUseMsg,
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -124,9 +196,14 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
       appBar: AppBar(
         title: Text(l10n.workoutCatalogTitle),
         actions: <Widget>[
+          TextButton.icon(
+            onPressed: () => _openCreateOrEditCustomExercise(),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text(l10n.customExerciseCreateBtn),
+          ),
           if (!_isLoading)
             Padding(
-              padding: const EdgeInsets.only(right: 16),
+              padding: const EdgeInsets.only(right: 12),
               child: Center(
                 child: StatusPill(
                   label: '${_exercises.length}',
@@ -309,10 +386,52 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final exercise = _exercises[index];
-                          return ExerciseCard(
+                          final card = ExerciseCard(
                             exercise: exercise,
                             onTap: () =>
                                 ExerciseDetailSheet.show(context, exercise),
+                          );
+                          if (!exercise.isCustom) {
+                            return card;
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              card,
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Row(
+                                  children: <Widget>[
+                                    StatusPill(
+                                      label: l10n.customExerciseBadge,
+                                      color: colorScheme.primary,
+                                      icon: Icons.star_outline_rounded,
+                                    ),
+                                    const Spacer(),
+                                    TextButton.icon(
+                                      onPressed: () =>
+                                          _openCreateOrEditCustomExercise(
+                                            initial: exercise,
+                                          ),
+                                      icon: const Icon(
+                                        Icons.edit_outlined,
+                                        size: 16,
+                                      ),
+                                      label: Text(l10n.commonEdit),
+                                    ),
+                                    TextButton.icon(
+                                      onPressed: () =>
+                                          _deleteCustomExercise(exercise),
+                                      icon: const Icon(
+                                        Icons.delete_outline_rounded,
+                                        size: 16,
+                                      ),
+                                      label: Text(l10n.commonDelete),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           );
                         },
                       ),

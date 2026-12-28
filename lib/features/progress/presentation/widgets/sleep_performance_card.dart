@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/database/models/daily_checkin.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/units/weight_unit_formatter.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/progress_analytics.dart';
 import 'weekly_volume_chart.dart';
@@ -17,9 +18,11 @@ class SleepPerformanceCard extends StatefulWidget {
   const SleepPerformanceCard({
     super.key,
     required this.correlation,
+    this.weightUnit = WeightUnit.kg,
   });
 
   final SleepPerformanceCorrelation correlation;
+  final WeightUnit weightUnit;
 
   @override
   State<SleepPerformanceCard> createState() => _SleepPerformanceCardState();
@@ -134,6 +137,7 @@ class _SleepPerformanceCardState extends State<SleepPerformanceCard> {
             label: buckets[i].level.localizedLabel(l10n),
             sessionsCount: buckets[i].sessionsCount,
             averageVolumeKg: buckets[i].averageVolumeKg,
+            weightUnit: widget.weightUnit,
             ratio: buckets[i].sessionsCount > 0
                 ? (buckets[i].averageVolumeKg / safeMax).clamp(0.08, 1.0)
                 : 0.0,
@@ -176,6 +180,7 @@ class _SleepPerformanceCardState extends State<SleepPerformanceCard> {
             label: l10n.progressSleepRangeLabel(buckets[i].label),
             sessionsCount: buckets[i].sessionsCount,
             averageVolumeKg: buckets[i].averageVolumeKg,
+            weightUnit: widget.weightUnit,
             ratio: buckets[i].sessionsCount > 0
                 ? (buckets[i].averageVolumeKg / safeMax).clamp(0.08, 1.0)
                 : 0.0,
@@ -192,6 +197,7 @@ class _CorrelationBarRow extends StatelessWidget {
     required this.label,
     required this.sessionsCount,
     required this.averageVolumeKg,
+    required this.weightUnit,
     required this.ratio,
     required this.color,
   });
@@ -199,6 +205,7 @@ class _CorrelationBarRow extends StatelessWidget {
   final String label;
   final int sessionsCount;
   final double averageVolumeKg;
+  final WeightUnit weightUnit;
   final double ratio;
   final Color color;
 
@@ -224,10 +231,15 @@ class _CorrelationBarRow extends StatelessWidget {
             ),
             Text(
               sessionsCount > 0
-                  ? l10n.progressSleepPerSession(
-                      WeeklyVolumeChartCard.formatCompactVolume(averageVolumeKg),
-                      sessionsCount,
-                    )
+                  ? l10n
+                        .progressSleepPerSession(
+                          WeeklyVolumeChartCard.formatCompactVolume(
+                            averageVolumeKg,
+                            unit: weightUnit,
+                          ),
+                          sessionsCount,
+                        )
+                        .replaceAll(' kg/', ' ${weightUnit.label}/')
                   : l10n.progressSleepNoSessions,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,

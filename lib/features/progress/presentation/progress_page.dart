@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/preferences/training_preferences_repository.dart';
 import '../../../core/profile/user_body_profile.dart';
 import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/units/weight_unit_formatter.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../workout/data/exercise_seed.dart';
 import '../../workout/domain/exercise.dart';
@@ -143,147 +145,158 @@ class _ProgressPageState extends State<ProgressPage> {
     final summary = snapshot.summary;
     final rangeLabel = _selectedRange.localizedLabel(l10n);
 
-    return RefreshIndicator(
-      onRefresh: _loadData,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-        children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return ValueListenableBuilder<WeightUnit>(
+      valueListenable: TrainingPreferencesRepository.weightUnitNotifier,
+      builder: (context, weightUnit, _) {
+        return RefreshIndicator(
+          onRefresh: _loadData,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.progressEyebrow,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.primary,
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.progressHeadline,
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.progressRefreshTooltip,
+                    onPressed: _loadData,
+                    icon: const Icon(Icons.refresh_rounded),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<ProgressTimeRange>(
+                  segments: ProgressTimeRange.values
+                      .map(
+                        (range) => ButtonSegment<ProgressTimeRange>(
+                          value: range,
+                          label: Text(range.localizedLabel(l10n)),
+                        ),
+                      )
+                      .toList(growable: false),
+                  selected: <ProgressTimeRange>{_selectedRange},
+                  onSelectionChanged: (selection) {
+                    setState(() => _selectedRange = selection.first);
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (_isLoading)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 40),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else ...<Widget>[
+                Row(
                   children: <Widget>[
-                    Text(
-                      l10n.progressEyebrow,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colorScheme.primary,
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: _KpiTile(
+                        icon: Icons.fitness_center_rounded,
+                        accentColor: colorScheme.primary,
+                        label: l10n.progressKpiWorkouts,
+                        value: '${summary.strengthSessions}',
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.progressHeadline,
-                      style: theme.textTheme.headlineSmall,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _KpiTile(
+                        icon: Icons.bar_chart_rounded,
+                        accentColor: colorScheme.secondary,
+                        label: l10n.progressKpiVolume,
+                        value:
+                            '${WeeklyVolumeChartCard.formatCompactVolume(summary.totalVolumeKg, unit: weightUnit)} ${weightUnit.label}',
+                      ),
                     ),
                   ],
                 ),
-              ),
-              IconButton(
-                tooltip: l10n.progressRefreshTooltip,
-                onPressed: _loadData,
-                icon: const Icon(Icons.refresh_rounded),
-              ),
+                const SizedBox(height: 12),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _KpiTile(
+                        icon: Icons.directions_run_rounded,
+                        accentColor: colors.cardioAccent,
+                        label: l10n.progressKpiCardio,
+                        value: l10n.commonMinCount(summary.cardioMinutes),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _KpiTile(
+                        icon: Icons.local_fire_department_outlined,
+                        accentColor: colors.readinessGreen,
+                        label: l10n.progressKpiStreak,
+                        value: l10n.progressStreakDays(
+                          summary.currentStreakDays,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _ConsistencyStripCard(
+                  last7: snapshot.last7DaysSummary,
+                  last30: snapshot.last30DaysSummary,
+                ),
+                const SizedBox(height: 16),
+                WeeklyVolumeChartCard(
+                  points: snapshot.weeklyVolume,
+                  rangeLabel: rangeLabel,
+                  weightUnit: weightUnit,
+                ),
+                const SizedBox(height: 16),
+                BodyRecoveryMapWidget(
+                  report: recoveryReport,
+                  lowImpactMode: _userProfile.shouldProtectJoints,
+                ),
+                const SizedBox(height: 16),
+                MuscleDistributionCard(
+                  breakdown: snapshot.muscleBreakdown,
+                  rangeLabel: rangeLabel,
+                  weightUnit: weightUnit,
+                ),
+                const SizedBox(height: 16),
+                ExerciseProgressionCard(
+                  catalog: snapshot.catalog,
+                  exerciseHistoryCounts: snapshot.exerciseHistoryCounts,
+                  selectedExercise: activeExercise,
+                  report: exerciseReport,
+                  weightUnit: weightUnit,
+                  onSelectExercise: (exercise) {
+                    setState(() => _selectedExercise = exercise);
+                  },
+                ),
+                const SizedBox(height: 16),
+                SleepPerformanceCard(
+                  correlation: snapshot.sleepCorrelation,
+                  weightUnit: weightUnit,
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<ProgressTimeRange>(
-              segments: ProgressTimeRange.values
-                  .map(
-                    (range) => ButtonSegment<ProgressTimeRange>(
-                      value: range,
-                      label: Text(range.localizedLabel(l10n)),
-                    ),
-                  )
-                  .toList(growable: false),
-              selected: <ProgressTimeRange>{_selectedRange},
-              onSelectionChanged: (selection) {
-                setState(() => _selectedRange = selection.first);
-              },
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else ...<Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _KpiTile(
-                    icon: Icons.fitness_center_rounded,
-                    accentColor: colorScheme.primary,
-                    label: l10n.progressKpiWorkouts,
-                    value: '${summary.strengthSessions}',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _KpiTile(
-                    icon: Icons.bar_chart_rounded,
-                    accentColor: colorScheme.secondary,
-                    label: l10n.progressKpiVolume,
-                    value:
-                        '${WeeklyVolumeChartCard.formatCompactVolume(summary.totalVolumeKg)} kg',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _KpiTile(
-                    icon: Icons.directions_run_rounded,
-                    accentColor: colors.cardioAccent,
-                    label: l10n.progressKpiCardio,
-                    value: l10n.commonMinCount(summary.cardioMinutes),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _KpiTile(
-                    icon: Icons.local_fire_department_outlined,
-                    accentColor: colors.readinessGreen,
-                    label: l10n.progressKpiStreak,
-                    value: l10n.progressStreakDays(summary.currentStreakDays),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _ConsistencyStripCard(
-              last7: snapshot.last7DaysSummary,
-              last30: snapshot.last30DaysSummary,
-            ),
-            const SizedBox(height: 16),
-            WeeklyVolumeChartCard(
-              points: snapshot.weeklyVolume,
-              rangeLabel: rangeLabel,
-            ),
-            const SizedBox(height: 16),
-            BodyRecoveryMapWidget(
-              report: recoveryReport,
-              lowImpactMode: _userProfile.shouldProtectJoints,
-            ),
-            const SizedBox(height: 16),
-            MuscleDistributionCard(
-              breakdown: snapshot.muscleBreakdown,
-              rangeLabel: rangeLabel,
-            ),
-            const SizedBox(height: 16),
-            ExerciseProgressionCard(
-              catalog: snapshot.catalog,
-              exerciseHistoryCounts: snapshot.exerciseHistoryCounts,
-              selectedExercise: activeExercise,
-              report: exerciseReport,
-              onSelectExercise: (exercise) {
-                setState(() => _selectedExercise = exercise);
-              },
-            ),
-            const SizedBox(height: 16),
-            SleepPerformanceCard(
-              correlation: snapshot.sleepCorrelation,
-            ),
-          ],
-        ],
-      ),
+        );
+      },
     );
   }
 }
