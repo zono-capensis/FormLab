@@ -9,7 +9,11 @@ Standalone, lightweight Flutter companion module designed for round Wear OS smar
 - **Session Navigation:** Move to the next exercise or finish the workout and emit the updated `WearSyncPayload` JSON back to the phone.
 
 ## Phone ↔ Watch Sync Contract (`WearSyncPayload`)
-Both the phone app (`lib/core/ecosystem/wear_os_sync_service.dart`) and the watch app (`wear_os/lib/models/wear_sync_payload.dart`) share the `schemaVersion: 1` JSON contract over `MethodChannel('com.zonocapensis.formlab/wear_sync')` backed by Android's **Wear Data Layer API** (`/formlab/active_workout` and `/formlab/completed_set`):
+Both the phone app (`lib/core/ecosystem/wear_os_sync_service.dart` + `android/app/src/main/kotlin/com/zonocapensis/formlab/WearSyncBridge.kt`) and the watch app (`wear_os/lib/models/wear_sync_payload.dart` + `wear_os/android/app/src/main/kotlin/com/zonocapensis/formlab/WatchWearSyncBridge.kt`) share `applicationId = "com.zonocapensis.formlab"` and the `schemaVersion: 1` JSON contract over `MethodChannel('com.zonocapensis.formlab/wear_sync')` backed by Android's **Google Play Services Wear Data Layer API** (`play-services-wearable`):
+
+- **Phone → Watch:** `/formlab/active_workout` (`WearSyncPayload` JSON)
+- **Watch → Phone:** `/formlab/watch_event` (`complete_set`, `next_exercise`, `finish_session`, `sync_state`) and `/formlab/completed_set`
+- **Background delivery:** `FormLabPhoneWearListenerService` and `FormLabWatchWearListenerService` (`WearableListenerService`) buffer and forward messages cleanly even while the UI is backgrounded.
 
 ```json
 {

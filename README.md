@@ -41,7 +41,7 @@ FormLab is the training pillar of the unified personal health suite alongside **
 - **Body Composition Profile & MacroLab Biometric Sync (`v1.6`):** Go beyond raw BMI with `BodyCompositionClassifier` combining weight, height, optional **body fat %**, **training goal** (`fat_loss`, `recomposition`, `muscle_gain`, `maintenance`), **muscle base** (`beginner`, `intermediate`, `advanced`), or a self-assessed composition picker. Muscular high-BMI lifters are never falsely locked into low-impact mode, while high-body-fat / overweight beginners receive low-impact joint protection. Sync directly from **MacroLab** via backward-compatible JSON import or `formlab://profile?weight=...&height=...&bf=...&goal=...` deep link with newer-local-data confirmation and last-sync timestamp tracking.
 - **Ecosystem Sync & Android 14+ Health Connect Biometrics:** Export structured daily training payloads (`"source": "formlab"`, `"schemaVersion": 1`) for **MacroLab** JSON import and `macrolab://sync?payload=...` interoperability, launch **ChefLab** directly via `cheflab://recipes` deep links with graceful clipboard fallback, and opt into real **Android Health Connect** sync (`HealthConnectReadinessService` via `health`, with `FlutterFragmentActivity` and Android 14+ `ViewPermissionUsageActivity` / `ACTION_SHOW_PERMISSIONS_RATIONALE` manifest support) to read **Sleep hours/stages**, **Resting Heart Rate (RHR)**, and **HRV (RMSSD)**—automatically pre-filling the morning check-in while degrading cleanly to manual check-in if unavailable or denied.
 - **Readiness & Mobility:** Complete a 10-second morning check-in (sleep hours, quality, energy, stress, sore muscles, plus optional Health Connect RHR/HRV biometrics) to compute a 0–100 recovery traffic light (Optimal / Maintenance / Deload), paired with 5 guided postural micro-routines featuring step-by-step timers and midpoint side-switch cues.
-- **Wear OS Companion UI Scaffold (`wear_os/` — Work in Progress):** Lightweight standalone Flutter UI module for round Wear OS watches (e.g., Galaxy Watch) with its own `pubspec.yaml`, current-exercise tracker, `+1 Set` action, haptic rest timer, and `WearSyncPayload` JSON contract paired with `WearOsSyncService`. *Status: work in progress — the native Android Wear Data Layer bridge is pending implementation.*
+- **Wear OS Companion Module & Native Kotlin Bridge (`wear_os/`):** Lightweight standalone Flutter companion app for round Wear OS smartwatches (e.g., Galaxy Watch) with its own `pubspec.yaml` and Android/Wear OS scaffold (`wear_os/android/` sharing `applicationId = com.zonocapensis.formlab`). Both phone and watch implement the native Kotlin **Google Play Services Wear Data Layer API** bridge (`play-services-wearable` via `MethodChannel('com.zonocapensis.formlab/wear_sync')`, `WearSyncBridge`, `FormLabPhoneWearListenerService`, `WatchWearSyncBridge`, and `FormLabWatchWearListenerService`) to check connected nodes, push active sessions (`/formlab/active_workout`), and stream watch actions (`+1 set`, `next exercise`, `finish session` on `/formlab/watch_event`)—degrading cleanly to disconnected on phones without a watch or Play Services.
 
 ---
 
@@ -67,13 +67,13 @@ flowchart LR
     ML["MacroLab\n(Calories & Macros)"]
     CL["ChefLab\n(High-Protein Recipes)"]
     HC["Health Connect\n(Sleep · RHR · HRV · Android 14+)"]
-    WO["Wear OS Companion\n(wear_os/ · UI scaffold WIP)"]
+    WO["Wear OS Companion\n(wear_os/ · Galaxy Watch)"]
 
     FL -- "JSON export (source: formlab, schemaVersion: 1)\n& macrolab://sync?payload=..." --> ML
     ML -- "Biometric profile JSON (v1.6)\n& formlab://profile?weight=...&bf=...&goal=..." --> FL
     FL -- "cheflab://recipes?filter=high_protein\n&post_workout=true&kcal_burned=..." --> CL
     HC -- "Opt-in biometrics\n(Sleep · RHR · HRV)" --> FL
-    FL -. "WearSyncPayload JSON\n(native Data Layer bridge pending)" .-> WO
+    FL <-- "WearSyncPayload JSON\n(Kotlin Wear Data Layer API)" --> WO
 ```
 
 For full payload definitions and URI query parameters, see the **[Ecosystem Sync Guide](docs/wiki/Ecosystem-Sync.md)**, the **[Wear OS Companion README](wear_os/README.md)**, or the **[GitHub Wiki](https://github.com/zono-capensis/FormLab/wiki/Ecosystem-Sync)**.

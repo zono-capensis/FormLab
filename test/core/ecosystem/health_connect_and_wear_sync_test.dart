@@ -137,7 +137,19 @@ void main() {
 
     test('WearOsSyncService parses watch completed-set events and degrades gracefully', () async {
       final service = WearOsSyncService();
+      addTearDown(service.dispose);
       expect(await service.isWatchConnected(), isFalse);
+      expect(
+        await service.sendActiveWorkout(
+          WearSyncPayload(
+            sessionTitle: 'Torso A',
+            currentExerciseIndex: 0,
+            updatedAt: DateTime.utc(2026, 12, 23, 8, 30),
+            exercises: const <WearExerciseItem>[],
+          ),
+        ),
+        isFalse,
+      );
 
       final event = service.parseCompletedSetEvent(
         jsonEncode(<String, Object?>{
@@ -152,6 +164,41 @@ void main() {
       expect(event!.exerciseId, 'goblet_squat');
       expect(event.setNumber, 2);
       expect(event.reps, 10);
+
+      final watchCompleteEvent = service.parseWatchEvent(
+        path: WearOsSyncService.pathWatchEvent,
+        rawJson: jsonEncode(<String, Object?>{
+          'action': 'complete_set',
+          'completedSet': <String, Object?>{
+            'exerciseId': 'barbell_bench_press',
+            'setNumber': 3,
+            'weightKg': 65.0,
+            'reps': 8,
+            'completedAt': '2026-12-23T09:10:00.000Z',
+          },
+          'state': <String, Object?>{
+            'source': 'formlab',
+            'schemaVersion': 1,
+            'sessionTitle': 'Torso A',
+            'currentExerciseIndex': 0,
+            'isFinished': false,
+            'updatedAt': '2026-12-23T09:10:00.000Z',
+            'exercises': const <Object>[],
+          },
+        }),
+      );
+      expect(watchCompleteEvent, isNotNull);
+      expect(watchCompleteEvent!.action, WearWatchAction.completeSet);
+      expect(watchCompleteEvent.completedSet?.weightKg, 65.0);
+      expect(watchCompleteEvent.payload?.sessionTitle, 'Torso A');
+
+      final finishEvent = service.parseWatchEvent(
+        path: WearOsSyncService.pathWatchEvent,
+        rawJson: jsonEncode(<String, Object?>{
+          'action': 'finish_session',
+        }),
+      );
+      expect(finishEvent?.action, WearWatchAction.finishSession);
     });
   });
 

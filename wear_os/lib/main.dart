@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,6 +45,7 @@ class _WearWorkoutScreenState extends State<WearWorkoutScreen> {
   );
 
   late List<WearExerciseItem> _exercises;
+  String _sessionTitle = 'FormLab Watch';
   int _currentIndex = 0;
   bool _isFinished = false;
 
@@ -83,10 +85,51 @@ class _WearWorkoutScreenState extends State<WearWorkoutScreen> {
         restSeconds: 60,
       ),
     ];
+    _attachNativeBridge();
+  }
+
+  Future<void> _attachNativeBridge() async {
+    _wearChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onActiveWorkoutReceived' &&
+          call.arguments is String) {
+        _applyIncomingWorkout(call.arguments as String);
+      }
+    });
+    try {
+      final pending = await _wearChannel.invokeMethod<String>(
+        'getPendingWorkoutPayload',
+      );
+      if (pending != null && pending.isNotEmpty) {
+        _applyIncomingWorkout(pending);
+      }
+    } on MissingPluginException {
+      // Standalone mode in emulator or without native Wear bridge.
+    }
+  }
+
+  void _applyIncomingWorkout(String rawJson) {
+    try {
+      final incoming = WearSyncPayload.fromJsonString(rawJson);
+      if (incoming.exercises.isEmpty || !mounted) {
+        return;
+      }
+      setState(() {
+        _sessionTitle = incoming.sessionTitle;
+        _exercises = List<WearExerciseItem>.from(incoming.exercises);
+        _currentIndex = incoming.currentExerciseIndex.clamp(
+          0,
+          _exercises.length - 1,
+        );
+        _isFinished = incoming.isFinished;
+      });
+    } catch (_) {
+      // Ignore malformed payloads safely.
+    }
   }
 
   @override
   void dispose() {
+    _wearChannel.setMethodCallHandler(null);
     _restTicker?.cancel();
     super.dispose();
   }
@@ -147,7 +190,20 @@ class _WearWorkoutScreenState extends State<WearWorkoutScreen> {
       _exercises[_currentIndex] = updated;
     });
     _startRestTimer(updated.restSeconds);
-    await _emitSyncToPhone();
+    final reps = int.tryParse(
+          RegExp(r'\d+').firstMatch(updated.targetReps)?.group(0) ?? '',
+        ) ??
+        10;
+    await _emitSyncToPhone(
+      action: 'complete_set',
+      completedSet: <String, Object?>{
+        'exerciseId': updated.exerciseId,
+        'setNumber': updated.completedSets,
+        'weightKg': updated.weightKg,
+        'reps': reps,
+        'completedAt': DateTime.now().toUtc().toIso8601String(),
+      },
+    );
   }
 
   Future<void> _nextExercise() async {
@@ -155,7 +211,7 @@ class _WearWorkoutScreenState extends State<WearWorkoutScreen> {
     _skipRest();
     if (_currentIndex + 1 < _exercises.length) {
       setState(() => _currentIndex++);
-      await _emitSyncToPhone();
+      await _emitSyncToPhone(action: 'next_exercise');
     } else {
       await _finishWorkout();
     }
@@ -165,21 +221,32 @@ class _WearWorkoutScreenState extends State<WearWorkoutScreen> {
     HapticFeedback.heavyImpact();
     _skipRest();
     setState(() => _isFinished = true);
-    await _emitSyncToPhone();
+    await _emitSyncToPhone(action: 'finish_session');
   }
 
-  Future<void> _emitSyncToPhone() async {
+  Future<void> _emitSyncToPhone({
+    required String action,
+    Map<String, Object?>? completedSet,
+  }) async {
     final payload = WearSyncPayload(
-      sessionTitle: 'FormLab Watch',
+      sessionTitle: _sessionTitle,
       currentExerciseIndex: _currentIndex,
       exercises: _exercises,
-      updatedAt: DateTime.now(),
+      updatedAt: DateTime.now().toUtc(),
       isFinished: _isFinished,
     );
+    final eventJson = jsonEncode(<String, Object?>{
+      'action': action,
+      'completedSet': ?completedSet,
+      'state': payload.toJsonMap(),
+    });
     try {
       await _wearChannel.invokeMethod<void>(
         'syncFromWatch',
-        <String, Object?>{'payload': payload.toJsonString()},
+        <String, Object?>{
+          'path': '/formlab/watch_event',
+          'payload': eventJson,
+        },
       );
     } on MissingPluginException {
       // Modo standalone en emulador o sin puente nativo activo.

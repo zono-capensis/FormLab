@@ -11,6 +11,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private var deepLinkChannel: MethodChannel? = null
+    private var wearSyncBridge: WearSyncBridge? = null
     private var initialDeepLink: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -31,6 +32,17 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+
+        wearSyncBridge?.detach()
+        wearSyncBridge = WearSyncBridge(this).also { bridge ->
+            bridge.attach(flutterEngine.dartExecutor.binaryMessenger)
+        }
+    }
+
+    override fun onDestroy() {
+        wearSyncBridge?.detach()
+        wearSyncBridge = null
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

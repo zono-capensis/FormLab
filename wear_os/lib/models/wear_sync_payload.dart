@@ -71,8 +71,8 @@ class WearSyncPayload {
   final DateTime updatedAt;
   final bool isFinished;
 
-  String toJsonString() {
-    return jsonEncode(<String, Object?>{
+  Map<String, Object?> toJsonMap() {
+    return <String, Object?>{
       'source': 'formlab',
       'schemaVersion': 1,
       'sessionTitle': sessionTitle,
@@ -80,6 +80,32 @@ class WearSyncPayload {
       'isFinished': isFinished,
       'updatedAt': updatedAt.toIso8601String(),
       'exercises': exercises.map((e) => e.toJsonMap()).toList(growable: false),
-    });
+    };
+  }
+
+  String toJsonString() => jsonEncode(toJsonMap());
+
+  factory WearSyncPayload.fromJsonMap(Map<String, dynamic> map) {
+    final rawExercises =
+        (map['exercises'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .toList(growable: false);
+    return WearSyncPayload(
+      sessionTitle: (map['sessionTitle'] as String?) ?? 'FormLab Watch',
+      currentExerciseIndex: (map['currentExerciseIndex'] as num?)?.toInt() ?? 0,
+      isFinished: (map['isFinished'] as bool?) ?? false,
+      updatedAt:
+          DateTime.tryParse((map['updatedAt'] as String?) ?? '') ??
+          DateTime.now(),
+      exercises: rawExercises
+          .map(WearExerciseItem.fromJsonMap)
+          .toList(growable: false),
+    );
+  }
+
+  factory WearSyncPayload.fromJsonString(String raw) {
+    return WearSyncPayload.fromJsonMap(
+      jsonDecode(raw) as Map<String, dynamic>,
+    );
   }
 }
