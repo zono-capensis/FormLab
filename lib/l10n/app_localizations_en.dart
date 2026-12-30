@@ -2408,4 +2408,155 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailSecondaryMusclesLabel => 'Secondary';
+
+  @override
+  String get settingsBackupPhotosLocalNote =>
+      'Body measurements are included in JSON backups; private progress photos remain strictly stored on this device.';
+
+  @override
+  String get bodyTrackingSectionTitle => 'Body measurements & progress';
+
+  @override
+  String get bodyTrackingSectionSubtitle =>
+      'Objective, private tracking stored exclusively on your device.';
+
+  @override
+  String get bodyTrackingTabMeasurements => 'Measurements';
+
+  @override
+  String get bodyTrackingTabPhotos => 'Private photos';
+
+  @override
+  String get bodyMeasurementAddBtn => 'Log measurements';
+
+  @override
+  String get bodyMeasurementFormTitle => 'Log body measurements';
+
+  @override
+  String get bodyMeasurementFormOptionalHint =>
+      'All fields are optional. Fill in only what you want to record.';
+
+  @override
+  String get bodyMeasurementAtLeastOneError =>
+      'Enter at least one measurement or note before saving.';
+
+  @override
+  String get bodyMeasurementSavedMsg => 'Body measurements saved.';
+
+  @override
+  String get bodyMeasurementTrendMetricLabel => 'Metric to chart';
+
+  @override
+  String get bodyMeasurementChartEmpty =>
+      'Log at least two dates for this metric to view its trend line.';
+
+  @override
+  String bodyMeasurementChartSingle(String value) {
+    return 'Current entry: $value. Add another date to view the trend line.';
+  }
+
+  @override
+  String get bodyMeasurementHistoryTitle => 'Chronological history';
+
+  @override
+  String get bodyMeasurementHistoryEmpty => 'No body measurements logged yet.';
+
+  @override
+  String get bodyMeasurementNotesLabel => 'Notes (optional)';
+
+  @override
+  String get bodyMeasurementDeleteTitle => 'Delete entry';
+
+  @override
+  String bodyMeasurementDeleteConfirm(String date) {
+    return 'Delete the body measurement entry from $date?';
+  }
+
+  @override
+  String get bodyMetricWeight => 'Weight';
+
+  @override
+  String get bodyMetricBodyFat => 'Body fat';
+
+  @override
+  String get bodyMetricWaist => 'Waist';
+
+  @override
+  String get bodyMetricChest => 'Chest';
+
+  @override
+  String get bodyMetricArmLeft => 'Left arm';
+
+  @override
+  String get bodyMetricArmRight => 'Right arm';
+
+  @override
+  String get bodyMetricThighLeft => 'Left thigh';
+
+  @override
+  String get bodyMetricThighRight => 'Right thigh';
+
+  @override
+  String get bodyMetricHip => 'Hip';
+
+  @override
+  String get bodyMetricNeck => 'Neck';
+
+  @override
+  String get bodyPhotoPrivacyNote =>
+      'Your photos are stored exclusively inside FormLab\'s private internal directory (never in the public gallery or sent to servers/AI).';
+
+  @override
+  String get bodyPhotoAngleFront => 'Front';
+
+  @override
+  String get bodyPhotoAngleSide => 'Side';
+
+  @override
+  String get bodyPhotoAngleBack => 'Back';
+
+  @override
+  String get bodyPhotoTakeBtn => 'Take photo';
+
+  @override
+  String get bodyPhotoGalleryBtn => 'Gallery';
+
+  @override
+  String bodyPhotoEmptyAngle(String angle) {
+    return 'No photos saved yet for the $angle angle.';
+  }
+
+  @override
+  String get bodyPhotoCompareTitle => 'Side-by-side comparison';
+
+  @override
+  String get bodyPhotoDateALabel => 'Date A';
+
+  @override
+  String get bodyPhotoDateBLabel => 'Date B';
+
+  @override
+  String get bodyPhotoNeedTwoHint =>
+      'Add one more photo at this angle to enable side-by-side comparison.';
+
+  @override
+  String bodyPhotoSavedListTitle(int count) {
+    return 'Saved photos ($count)';
+  }
+
+  @override
+  String get bodyPhotoSavedMsg => 'Photo saved to private storage.';
+
+  @override
+  String get bodyPhotoDeletedMsg => 'Photo removed from device.';
+
+  @override
+  String get bodyPhotoDeleteTitle => 'Delete private photo';
+
+  @override
+  String get bodyPhotoDeleteConfirm =>
+      'This deletes both the database entry and the physical file on this device. Continue?';
+
+  @override
+  String get bodyPhotoPermissionError => 'Could not access camera or gallery.';
 }

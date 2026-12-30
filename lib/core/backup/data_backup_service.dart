@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../features/progress/domain/body_measurement.dart';
 import '../../features/workout/domain/cardio_session.dart';
 import '../../features/workout/domain/exercise.dart';
 import '../../features/workout/domain/mesocycle.dart';
@@ -19,7 +20,8 @@ import '../units/weight_unit_formatter.dart';
 
 /// Contenedor validado de un respaldo local completo de FormLab.
 ///
-/// Por seguridad, nunca incluye la API Key de Gemini.
+/// Por seguridad y privacidad, nunca incluye la API Key de Gemini ni las fotos
+/// privadas de progreso (que permanecen localmente en el dispositivo).
 class FormLabBackupBundle {
   const FormLabBackupBundle({
     this.backupVersion = currentBackupVersion,
@@ -31,12 +33,13 @@ class FormLabBackupBundle {
     required this.cardioSessions,
     required this.dailyCheckins,
     required this.mesocycles,
+    this.bodyMeasurements = const <BodyMeasurement>[],
   });
 
   static const String backupSource = 'formlab_backup';
-  static const int currentBackupVersion = 1;
+  static const int currentBackupVersion = 2;
   static const int minSupportedBackupVersion = 1;
-  static const int maxSupportedBackupVersion = 1;
+  static const int maxSupportedBackupVersion = 2;
   static const int currentSchemaVersion = 1;
 
   /// Versión del formato de respaldo JSON, independiente de la versión SQLite.
@@ -49,6 +52,7 @@ class FormLabBackupBundle {
   final List<CardioSession> cardioSessions;
   final List<DailyCheckin> dailyCheckins;
   final List<Mesocycle> mesocycles;
+  final List<BodyMeasurement> bodyMeasurements;
 
   int get totalSetsCount =>
       workoutSessions.fold<int>(0, (sum, s) => sum + s.sets.length);
@@ -74,6 +78,9 @@ class FormLabBackupBundle {
           .toList(growable: false),
       'mesocycles': mesocycles
           .map(_mesocycleToBackupJson)
+          .toList(growable: false),
+      'bodyMeasurements': bodyMeasurements
+          .map(_bodyMeasurementToBackupJson)
           .toList(growable: false),
     };
   }
@@ -217,6 +224,23 @@ class FormLabBackupBundle {
       if (m.notes != null) 'notes': m.notes,
     };
   }
+
+  static Map<String, Object?> _bodyMeasurementToBackupJson(BodyMeasurement m) {
+    return <String, Object?>{
+      'recordedAt': m.recordedAt.toIso8601String(),
+      if (m.weightKg != null) 'weightKg': m.weightKg,
+      if (m.bodyFatPercent != null) 'bodyFatPercent': m.bodyFatPercent,
+      if (m.waistCm != null) 'waistCm': m.waistCm,
+      if (m.chestCm != null) 'chestCm': m.chestCm,
+      if (m.armLeftCm != null) 'armLeftCm': m.armLeftCm,
+      if (m.armRightCm != null) 'armRightCm': m.armRightCm,
+      if (m.thighLeftCm != null) 'thighLeftCm': m.thighLeftCm,
+      if (m.thighRightCm != null) 'thighRightCm': m.thighRightCm,
+      if (m.hipCm != null) 'hipCm': m.hipCm,
+      if (m.neckCm != null) 'neckCm': m.neckCm,
+      if (m.notes != null) 'notes': m.notes,
+    };
+  }
 }
 
 /// Resultado cuantitativo tras restaurar/fusionar un respaldo JSON en SQLite.
@@ -228,6 +252,7 @@ class BackupRestoreResult {
     required this.cardioRestored,
     required this.checkinsRestored,
     required this.mesocyclesRestored,
+    this.bodyMeasurementsRestored = 0,
   });
 
   final int customExercisesRestored;
@@ -236,6 +261,7 @@ class BackupRestoreResult {
   final int cardioRestored;
   final int checkinsRestored;
   final int mesocyclesRestored;
+  final int bodyMeasurementsRestored;
 }
 
 /// Servicio local de exportación JSON/CSV y restauración validada para FormLab.
@@ -245,7 +271,7 @@ class DataBackupService {
 
   final AppDatabase _database;
 
-  /// Construye un respaldo completo desde SQLite (nunca incluye API Keys).
+  /// Construye un respaldo completo desde SQLite (nunca incluye API Keys ni fotos privadas).
   Future<FormLabBackupBundle> buildFullBackup({DateTime? now}) async {
     final results = await Future.wait<Object>(<Future<Object>>[
       _database.getCustomExercises(),
@@ -254,6 +280,7 @@ class DataBackupService {
       _database.getRecentCardioSessions(limit: 10000),
       _database.getRecentCheckins(limit: 3650),
       _database.getMesocycles(),
+      _database.getBodyMeasurements(limit: 5000),
     ]);
 
     return FormLabBackupBundle(
@@ -266,6 +293,7 @@ class DataBackupService {
       cardioSessions: results[3] as List<CardioSession>,
       dailyCheckins: results[4] as List<DailyCheckin>,
       mesocycles: results[5] as List<Mesocycle>,
+      bodyMeasurements: results[6] as List<BodyMeasurement>,
     );
   }
 
@@ -362,6 +390,13 @@ class DataBackupService {
               .whereType<Mesocycle>()
               .toList(growable: false);
 
+      final bodyMeasurements =
+          (decoded['bodyMeasurements'] as List<dynamic>? ?? const <dynamic>[])
+              .whereType<Map<String, dynamic>>()
+              .map(_parseBodyMeasurement)
+              .whereType<BodyMeasurement>()
+              .toList(growable: false);
+
       return FormLabBackupBundle(
         backupVersion: backupVersion,
         schemaVersion: schemaVersion,
@@ -372,6 +407,7 @@ class DataBackupService {
         cardioSessions: cardio,
         dailyCheckins: checkins,
         mesocycles: mesocycles,
+        bodyMeasurements: bodyMeasurements,
       );
     } catch (e, st) {
       logAppError('DataBackupService.parseBackupJson', e, st);
@@ -538,6 +574,29 @@ class DataBackupService {
         mesoCount++;
       }
 
+      final measurementRows = await txn.query(
+        DatabaseTables.bodyMeasurements,
+        columns: const <String>[DatabaseTables.bodyMeasurementRecordedAt],
+      );
+      final existingMeasurementKeys = measurementRows
+          .map(
+            (m) => DateTime.parse(
+              m[DatabaseTables.bodyMeasurementRecordedAt] as String,
+            ).toIso8601String(),
+          )
+          .toSet();
+
+      var measurementsCount = 0;
+      for (final measurement in bundle.bodyMeasurements) {
+        final key = measurement.recordedAt.toIso8601String();
+        if (existingMeasurementKeys.contains(key)) {
+          continue;
+        }
+        await _database.saveBodyMeasurementOn(txn, measurement);
+        existingMeasurementKeys.add(key);
+        measurementsCount++;
+      }
+
       return BackupRestoreResult(
         customExercisesRestored: customCount,
         routinesRestored: routinesCount,
@@ -545,6 +604,7 @@ class DataBackupService {
         cardioRestored: cardioCount,
         checkinsRestored: checkinsCount,
         mesocyclesRestored: mesoCount,
+        bodyMeasurementsRestored: measurementsCount,
       );
     });
   }
@@ -904,5 +964,31 @@ class DataBackupService {
       isActive: (map['isActive'] as bool?) ?? false,
       notes: map['notes'] as String?,
     );
+  }
+
+  static BodyMeasurement? _parseBodyMeasurement(Map<String, dynamic> map) {
+    final recordedAt = DateTime.tryParse((map['recordedAt'] as String?) ?? '');
+    if (recordedAt == null) {
+      return null;
+    }
+    final measurement = BodyMeasurement(
+      recordedAt: recordedAt,
+      weightKg: (map['weightKg'] as num?)?.toDouble(),
+      bodyFatPercent: (map['bodyFatPercent'] as num?)?.toDouble(),
+      waistCm: (map['waistCm'] as num?)?.toDouble(),
+      chestCm: (map['chestCm'] as num?)?.toDouble(),
+      armLeftCm: (map['armLeftCm'] as num?)?.toDouble(),
+      armRightCm: (map['armRightCm'] as num?)?.toDouble(),
+      thighLeftCm: (map['thighLeftCm'] as num?)?.toDouble(),
+      thighRightCm: (map['thighRightCm'] as num?)?.toDouble(),
+      hipCm: (map['hipCm'] as num?)?.toDouble(),
+      neckCm: (map['neckCm'] as num?)?.toDouble(),
+      notes: map['notes'] as String?,
+    );
+    if (!measurement.hasAnyMetric &&
+        (measurement.notes == null || measurement.notes!.trim().isEmpty)) {
+      return null;
+    }
+    return measurement;
   }
 }

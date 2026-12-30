@@ -4274,6 +4274,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Secondary'**
   String get detailSecondaryMusclesLabel;
+
+  /// No description provided for @settingsBackupPhotosLocalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurements are included in JSON backups; private progress photos remain strictly stored on this device.'**
+  String get settingsBackupPhotosLocalNote;
+
+  /// No description provided for @bodyTrackingSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurements & progress'**
+  String get bodyTrackingSectionTitle;
+
+  /// No description provided for @bodyTrackingSectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Objective, private tracking stored exclusively on your device.'**
+  String get bodyTrackingSectionSubtitle;
+
+  /// No description provided for @bodyTrackingTabMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurements'**
+  String get bodyTrackingTabMeasurements;
+
+  /// No description provided for @bodyTrackingTabPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Private photos'**
+  String get bodyTrackingTabPhotos;
+
+  /// No description provided for @bodyMeasurementAddBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log measurements'**
+  String get bodyMeasurementAddBtn;
+
+  /// No description provided for @bodyMeasurementFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log body measurements'**
+  String get bodyMeasurementFormTitle;
+
+  /// No description provided for @bodyMeasurementFormOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All fields are optional. Fill in only what you want to record.'**
+  String get bodyMeasurementFormOptionalHint;
+
+  /// No description provided for @bodyMeasurementAtLeastOneError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one measurement or note before saving.'**
+  String get bodyMeasurementAtLeastOneError;
+
+  /// No description provided for @bodyMeasurementSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurements saved.'**
+  String get bodyMeasurementSavedMsg;
+
+  /// No description provided for @bodyMeasurementTrendMetricLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric to chart'**
+  String get bodyMeasurementTrendMetricLabel;
+
+  /// No description provided for @bodyMeasurementChartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Log at least two dates for this metric to view its trend line.'**
+  String get bodyMeasurementChartEmpty;
+
+  /// No description provided for @bodyMeasurementChartSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current entry: {value}. Add another date to view the trend line.'**
+  String bodyMeasurementChartSingle(String value);
+
+  /// No description provided for @bodyMeasurementHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chronological history'**
+  String get bodyMeasurementHistoryTitle;
+
+  /// No description provided for @bodyMeasurementHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No body measurements logged yet.'**
+  String get bodyMeasurementHistoryEmpty;
+
+  /// No description provided for @bodyMeasurementNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get bodyMeasurementNotesLabel;
+
+  /// No description provided for @bodyMeasurementDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry'**
+  String get bodyMeasurementDeleteTitle;
+
+  /// No description provided for @bodyMeasurementDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the body measurement entry from {date}?'**
+  String bodyMeasurementDeleteConfirm(String date);
+
+  /// No description provided for @bodyMetricWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get bodyMetricWeight;
+
+  /// No description provided for @bodyMetricBodyFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat'**
+  String get bodyMetricBodyFat;
+
+  /// No description provided for @bodyMetricWaist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get bodyMetricWaist;
+
+  /// No description provided for @bodyMetricChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get bodyMetricChest;
+
+  /// No description provided for @bodyMetricArmLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left arm'**
+  String get bodyMetricArmLeft;
+
+  /// No description provided for @bodyMetricArmRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right arm'**
+  String get bodyMetricArmRight;
+
+  /// No description provided for @bodyMetricThighLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left thigh'**
+  String get bodyMetricThighLeft;
+
+  /// No description provided for @bodyMetricThighRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right thigh'**
+  String get bodyMetricThighRight;
+
+  /// No description provided for @bodyMetricHip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hip'**
+  String get bodyMetricHip;
+
+  /// No description provided for @bodyMetricNeck.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck'**
+  String get bodyMetricNeck;
+
+  /// No description provided for @bodyPhotoPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos are stored exclusively inside FormLab\'s private internal directory (never in the public gallery or sent to servers/AI).'**
+  String get bodyPhotoPrivacyNote;
+
+  /// No description provided for @bodyPhotoAngleFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get bodyPhotoAngleFront;
+
+  /// No description provided for @bodyPhotoAngleSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Side'**
+  String get bodyPhotoAngleSide;
+
+  /// No description provided for @bodyPhotoAngleBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get bodyPhotoAngleBack;
+
+  /// No description provided for @bodyPhotoTakeBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get bodyPhotoTakeBtn;
+
+  /// No description provided for @bodyPhotoGalleryBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get bodyPhotoGalleryBtn;
+
+  /// No description provided for @bodyPhotoEmptyAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos saved yet for the {angle} angle.'**
+  String bodyPhotoEmptyAngle(String angle);
+
+  /// No description provided for @bodyPhotoCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Side-by-side comparison'**
+  String get bodyPhotoCompareTitle;
+
+  /// No description provided for @bodyPhotoDateALabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date A'**
+  String get bodyPhotoDateALabel;
+
+  /// No description provided for @bodyPhotoDateBLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date B'**
+  String get bodyPhotoDateBLabel;
+
+  /// No description provided for @bodyPhotoNeedTwoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one more photo at this angle to enable side-by-side comparison.'**
+  String get bodyPhotoNeedTwoHint;
+
+  /// No description provided for @bodyPhotoSavedListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved photos ({count})'**
+  String bodyPhotoSavedListTitle(int count);
+
+  /// No description provided for @bodyPhotoSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo saved to private storage.'**
+  String get bodyPhotoSavedMsg;
+
+  /// No description provided for @bodyPhotoDeletedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo removed from device.'**
+  String get bodyPhotoDeletedMsg;
+
+  /// No description provided for @bodyPhotoDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete private photo'**
+  String get bodyPhotoDeleteTitle;
+
+  /// No description provided for @bodyPhotoDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes both the database entry and the physical file on this device. Continue?'**
+  String get bodyPhotoDeleteConfirm;
+
+  /// No description provided for @bodyPhotoPermissionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access camera or gallery.'**
+  String get bodyPhotoPermissionError;
 }
 
 class _AppLocalizationsDelegate

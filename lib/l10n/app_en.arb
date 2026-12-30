@@ -1235,5 +1235,70 @@
   "difficultyAdvanced": "Advanced",
   "detailMusclesTitle": "Target muscles",
   "detailPrimaryMuscleLabel": "Primary",
-  "detailSecondaryMusclesLabel": "Secondary"
+  "detailSecondaryMusclesLabel": "Secondary",
+  "settingsBackupPhotosLocalNote": "Body measurements are included in JSON backups; private progress photos remain strictly stored on this device.",
+  "bodyTrackingSectionTitle": "Body measurements & progress",
+  "bodyTrackingSectionSubtitle": "Objective, private tracking stored exclusively on your device.",
+  "bodyTrackingTabMeasurements": "Measurements",
+  "bodyTrackingTabPhotos": "Private photos",
+  "bodyMeasurementAddBtn": "Log measurements",
+  "bodyMeasurementFormTitle": "Log body measurements",
+  "bodyMeasurementFormOptionalHint": "All fields are optional. Fill in only what you want to record.",
+  "bodyMeasurementAtLeastOneError": "Enter at least one measurement or note before saving.",
+  "bodyMeasurementSavedMsg": "Body measurements saved.",
+  "bodyMeasurementTrendMetricLabel": "Metric to chart",
+  "bodyMeasurementChartEmpty": "Log at least two dates for this metric to view its trend line.",
+  "bodyMeasurementChartSingle": "Current entry: {value}. Add another date to view the trend line.",
+  "@bodyMeasurementChartSingle": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "bodyMeasurementHistoryTitle": "Chronological history",
+  "bodyMeasurementHistoryEmpty": "No body measurements logged yet.",
+  "bodyMeasurementNotesLabel": "Notes (optional)",
+  "bodyMeasurementDeleteTitle": "Delete entry",
+  "bodyMeasurementDeleteConfirm": "Delete the body measurement entry from {date}?",
+  "@bodyMeasurementDeleteConfirm": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "bodyMetricWeight": "Weight",
+  "bodyMetricBodyFat": "Body fat",
+  "bodyMetricWaist": "Waist",
+  "bodyMetricChest": "Chest",
+  "bodyMetricArmLeft": "Left arm",
+  "bodyMetricArmRight": "Right arm",
+  "bodyMetricThighLeft": "Left thigh",
+  "bodyMetricThighRight": "Right thigh",
+  "bodyMetricHip": "Hip",
+  "bodyMetricNeck": "Neck",
+  "bodyPhotoPrivacyNote": "Your photos are stored exclusively inside FormLab's private internal directory (never in the public gallery or sent to servers/AI).",
+  "bodyPhotoAngleFront": "Front",
+  "bodyPhotoAngleSide": "Side",
+  "bodyPhotoAngleBack": "Back",
+  "bodyPhotoTakeBtn": "Take photo",
+  "bodyPhotoGalleryBtn": "Gallery",
+  "bodyPhotoEmptyAngle": "No photos saved yet for the {angle} angle.",
+  "@bodyPhotoEmptyAngle": {
+    "placeholders": {
+      "angle": { "type": "String" }
+    }
+  },
+  "bodyPhotoCompareTitle": "Side-by-side comparison",
+  "bodyPhotoDateALabel": "Date A",
+  "bodyPhotoDateBLabel": "Date B",
+  "bodyPhotoNeedTwoHint": "Add one more photo at this angle to enable side-by-side comparison.",
+  "bodyPhotoSavedListTitle": "Saved photos ({count})",
+  "@bodyPhotoSavedListTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bodyPhotoSavedMsg": "Photo saved to private storage.",
+  "bodyPhotoDeletedMsg": "Photo removed from device.",
+  "bodyPhotoDeleteTitle": "Delete private photo",
+  "bodyPhotoDeleteConfirm": "This deletes both the database entry and the physical file on this device. Continue?",
+  "bodyPhotoPermissionError": "Could not access camera or gallery."
 }

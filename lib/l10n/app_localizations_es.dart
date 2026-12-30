@@ -2425,4 +2425,157 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get detailSecondaryMusclesLabel => 'Secundarios';
+
+  @override
+  String get settingsBackupPhotosLocalNote =>
+      'Las medidas corporales sí se incluyen en el respaldo JSON; las fotos privadas permanecen únicamente en el almacenamiento interno de este dispositivo.';
+
+  @override
+  String get bodyTrackingSectionTitle => 'Medidas y progreso corporal';
+
+  @override
+  String get bodyTrackingSectionSubtitle =>
+      'Registro objetivo y privado almacenado solo en tu dispositivo.';
+
+  @override
+  String get bodyTrackingTabMeasurements => 'Medidas';
+
+  @override
+  String get bodyTrackingTabPhotos => 'Fotos privadas';
+
+  @override
+  String get bodyMeasurementAddBtn => 'Registrar medidas';
+
+  @override
+  String get bodyMeasurementFormTitle => 'Registrar medidas corporales';
+
+  @override
+  String get bodyMeasurementFormOptionalHint =>
+      'Todos los campos son opcionales. Completa solo los que desees registrar.';
+
+  @override
+  String get bodyMeasurementAtLeastOneError =>
+      'Ingresa al menos una medida o nota antes de guardar.';
+
+  @override
+  String get bodyMeasurementSavedMsg => 'Medidas corporales guardadas.';
+
+  @override
+  String get bodyMeasurementTrendMetricLabel => 'Medida a graficar';
+
+  @override
+  String get bodyMeasurementChartEmpty =>
+      'Registra al menos dos fechas con esta medida para ver su tendencia cronológica.';
+
+  @override
+  String bodyMeasurementChartSingle(String value) {
+    return 'Registro actual: $value. Añade otra fecha para ver la curva de tendencia.';
+  }
+
+  @override
+  String get bodyMeasurementHistoryTitle => 'Historial cronológico';
+
+  @override
+  String get bodyMeasurementHistoryEmpty =>
+      'Aún no hay medidas corporales registradas.';
+
+  @override
+  String get bodyMeasurementNotesLabel => 'Notas (opcional)';
+
+  @override
+  String get bodyMeasurementDeleteTitle => 'Eliminar registro';
+
+  @override
+  String bodyMeasurementDeleteConfirm(String date) {
+    return '¿Eliminar el registro de medidas del $date?';
+  }
+
+  @override
+  String get bodyMetricWeight => 'Peso';
+
+  @override
+  String get bodyMetricBodyFat => 'Grasa corporal';
+
+  @override
+  String get bodyMetricWaist => 'Cintura';
+
+  @override
+  String get bodyMetricChest => 'Pecho';
+
+  @override
+  String get bodyMetricArmLeft => 'Brazo izq.';
+
+  @override
+  String get bodyMetricArmRight => 'Brazo der.';
+
+  @override
+  String get bodyMetricThighLeft => 'Muslo izq.';
+
+  @override
+  String get bodyMetricThighRight => 'Muslo der.';
+
+  @override
+  String get bodyMetricHip => 'Cadera';
+
+  @override
+  String get bodyMetricNeck => 'Cuello';
+
+  @override
+  String get bodyPhotoPrivacyNote =>
+      'Tus fotos se guardan exclusivamente en la carpeta privada interna de FormLab (nunca en la galería pública ni en servidores o IA).';
+
+  @override
+  String get bodyPhotoAngleFront => 'Frente';
+
+  @override
+  String get bodyPhotoAngleSide => 'Perfil';
+
+  @override
+  String get bodyPhotoAngleBack => 'Espalda';
+
+  @override
+  String get bodyPhotoTakeBtn => 'Tomar foto';
+
+  @override
+  String get bodyPhotoGalleryBtn => 'Galería';
+
+  @override
+  String bodyPhotoEmptyAngle(String angle) {
+    return 'No hay fotos guardadas para el ángulo $angle.';
+  }
+
+  @override
+  String get bodyPhotoCompareTitle => 'Comparación lado a lado';
+
+  @override
+  String get bodyPhotoDateALabel => 'Fecha A';
+
+  @override
+  String get bodyPhotoDateBLabel => 'Fecha B';
+
+  @override
+  String get bodyPhotoNeedTwoHint =>
+      'Añade otra foto en este ángulo para habilitar la comparación lado a lado.';
+
+  @override
+  String bodyPhotoSavedListTitle(int count) {
+    return 'Fotos guardadas ($count)';
+  }
+
+  @override
+  String get bodyPhotoSavedMsg => 'Foto guardada en almacenamiento privado.';
+
+  @override
+  String get bodyPhotoDeletedMsg => 'Foto eliminada del dispositivo.';
+
+  @override
+  String get bodyPhotoDeleteTitle => 'Eliminar foto privada';
+
+  @override
+  String get bodyPhotoDeleteConfirm =>
+      'Se eliminará tanto el registro como el archivo físico en el dispositivo. ¿Continuar?';
+
+  @override
+  String get bodyPhotoPermissionError =>
+      'No se pudo acceder a la cámara o galería.';
 }

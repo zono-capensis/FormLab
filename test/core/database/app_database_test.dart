@@ -6,6 +6,7 @@ import 'package:formlab/core/database/database_tables.dart';
 import 'package:formlab/core/database/models/daily_checkin.dart';
 import 'package:formlab/features/mobility/data/mobility_seed.dart';
 import 'package:formlab/features/mobility/domain/mobility_routine.dart';
+import 'package:formlab/features/progress/domain/body_measurement.dart';
 import 'package:formlab/features/workout/data/exercise_repository.dart';
 import 'package:formlab/features/workout/data/exercise_seed.dart';
 import 'package:formlab/features/workout/domain/cardio_session.dart';
@@ -587,6 +588,82 @@ void main() {
       final verifyDb = await databaseFactoryFfi.openDatabase(dbPath);
       addTearDown(verifyDb.close);
       expect(await verifyDb.getVersion(), 4);
+    });
+
+    test('upgrades v10 database to v11 adding body_measurements and progress_photos without data loss', () async {
+      final tempDir = await Directory.systemTemp.createTemp('formlab_mig_v10_');
+      addTearDown(() => tempDir.delete(recursive: true));
+      final dbPath = p.join(tempDir.path, 'legacy_v10.db');
+
+      final v10Db = await databaseFactoryFfi.openDatabase(
+        dbPath,
+        options: OpenDatabaseOptions(
+          version: 10,
+          onCreate: (rawDb, version) async {
+            await rawDb.execute(DatabaseTables.createUserPreferencesTable);
+            await rawDb.execute(DatabaseTables.createDailyCheckinsTable);
+            await rawDb.execute(DatabaseTables.createExercisesTable);
+            await rawDb.execute(DatabaseTables.createRoutinesTable);
+            await rawDb.execute(DatabaseTables.createRoutineExercisesTable);
+            await rawDb.execute(DatabaseTables.createWorkoutSessionsTable);
+            await rawDb.execute(DatabaseTables.createWorkoutSetsTable);
+            await rawDb.execute(DatabaseTables.createCardioSessionsTable);
+            await rawDb.execute(DatabaseTables.createMobilityRoutinesTable);
+            await rawDb.execute(DatabaseTables.createMobilityStepsTable);
+            await rawDb.execute(DatabaseTables.createMobilityLogsTable);
+            await rawDb.execute(DatabaseTables.createMesocyclesTable);
+            await rawDb.execute(DatabaseTables.createActiveWorkoutDraftsTable);
+
+            await rawDb.insert(
+              DatabaseTables.userPreferences,
+              <String, Object?>{
+                DatabaseTables.prefKey: PreferenceKeys.weightUnit,
+                DatabaseTables.prefValue: 'lb',
+                DatabaseTables.prefUpdatedAt: '2026-12-28T08:00:00.000Z',
+              },
+            );
+          },
+        ),
+      );
+      await v10Db.close();
+
+      final upgradedDb = AppDatabase.forTesting(
+        databaseFactory: databaseFactoryFfi,
+        path: dbPath,
+      );
+      addTearDown(upgradedDb.close);
+
+      final raw = await upgradedDb.database;
+      expect(await raw.getVersion(), DatabaseTables.databaseVersion);
+      expect(await upgradedDb.getPreference(PreferenceKeys.weightUnit), 'lb');
+
+      final measurementId = await upgradedDb.saveBodyMeasurement(
+        BodyMeasurement(
+          recordedAt: DateTime.utc(2026, 12, 30, 8, 0),
+          weightKg: 76.4,
+          waistCm: 81.5,
+          notes: 'En ayunas',
+        ),
+      );
+      expect(measurementId, greaterThan(0));
+      final measurements = await upgradedDb.getBodyMeasurements();
+      expect(measurements, hasLength(1));
+      expect(measurements.first.weightKg, 76.4);
+      expect(measurements.first.waistCm, 81.5);
+
+      final photoId = await upgradedDb.saveProgressPhoto(
+        ProgressPhoto(
+          recordedAt: DateTime.utc(2026, 12, 30, 8, 5),
+          angle: ProgressPhotoAngle.front,
+          localPath: '/private/app/docs/photo_front.jpg',
+        ),
+      );
+      expect(photoId, greaterThan(0));
+      final photos = await upgradedDb.getProgressPhotos(
+        angle: ProgressPhotoAngle.front,
+      );
+      expect(photos, hasLength(1));
+      expect(photos.first.localPath, '/private/app/docs/photo_front.jpg');
     });
   });
 }

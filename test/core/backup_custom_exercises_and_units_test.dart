@@ -9,6 +9,7 @@ import 'package:formlab/core/preferences/training_preferences_repository.dart';
 import 'package:formlab/core/theme/app_theme.dart';
 import 'package:formlab/core/theme/theme_controller.dart';
 import 'package:formlab/core/units/weight_unit_formatter.dart';
+import 'package:formlab/features/progress/domain/body_measurement.dart';
 import 'package:formlab/features/settings/presentation/settings_page.dart';
 import 'package:formlab/features/workout/data/cardio_repository.dart';
 import 'package:formlab/features/workout/data/exercise_repository.dart';
@@ -189,14 +190,37 @@ void main() {
         ),
       );
 
+      await sourceDb.saveBodyMeasurement(
+        BodyMeasurement(
+          recordedAt: DateTime.utc(2026, 12, 21, 7, 30),
+          weightKg: 75.2,
+          bodyFatPercent: 16.5,
+          waistCm: 80.0,
+          armLeftCm: 36.5,
+          armRightCm: 36.8,
+          notes: 'Control semanal',
+        ),
+      );
+
+      // Private progress photos must NEVER be embedded in backup JSON.
+      await sourceDb.saveProgressPhoto(
+        ProgressPhoto(
+          recordedAt: DateTime.utc(2026, 12, 21, 7, 35),
+          angle: ProgressPhotoAngle.front,
+          localPath: '/private/secret_progress_photo_12345.jpg',
+        ),
+      );
+
       final sourceService = DataBackupService(database: sourceDb);
       final exportedJson = await sourceService.exportFullBackupJson(
         now: DateTime.utc(2026, 12, 22, 8, 0),
       );
 
-      // Security invariant: Gemini API key must NEVER appear in the backup.
+      // Security & privacy invariants: Gemini key and private photos never leak.
       expect(exportedJson.contains('AIzaSuperSecretKey999'), isFalse);
       expect(exportedJson.toLowerCase().contains('gemini'), isFalse);
+      expect(exportedJson.contains('secret_progress_photo_12345'), isFalse);
+      expect(exportedJson.contains('progressPhotos'), isFalse);
 
       final decoded = jsonDecode(exportedJson) as Map<String, dynamic>;
       expect(decoded['source'], FormLabBackupBundle.backupSource);
@@ -204,7 +228,9 @@ void main() {
         decoded['backupVersion'],
         FormLabBackupBundle.currentBackupVersion,
       );
+      expect(decoded['backupVersion'], 2);
       expect(decoded['schemaVersion'], 1);
+      expect(decoded['bodyMeasurements'], hasLength(1));
 
       // Close source in-memory DB so targetDb opens a genuinely clean DB.
       await sourceDb.close();
@@ -224,6 +250,7 @@ void main() {
       expect(bundle.cardioSessions, hasLength(1));
       expect(bundle.dailyCheckins, hasLength(1));
       expect(bundle.mesocycles, hasLength(1));
+      expect(bundle.bodyMeasurements, hasLength(1));
 
       final firstRestore = await targetService.restoreBackup(bundle);
       expect(firstRestore.customExercisesRestored, 1);
@@ -232,15 +259,33 @@ void main() {
       expect(firstRestore.cardioRestored, 1);
       expect(firstRestore.checkinsRestored, 1);
       expect(firstRestore.mesocyclesRestored, 1);
+      expect(firstRestore.bodyMeasurementsRestored, 1);
 
-      // Restoring again should not duplicate routines, sessions, cardio or mesocycles.
+      // Restoring again should not duplicate routines, sessions, cardio, mesocycles or body measurements.
       final secondRestore = await targetService.restoreBackup(bundle);
       expect(secondRestore.routinesRestored, 0);
       expect(secondRestore.sessionsRestored, 0);
       expect(secondRestore.cardioRestored, 0);
       expect(secondRestore.mesocyclesRestored, 0);
+      expect(secondRestore.bodyMeasurementsRestored, 0);
       expect(await targetDb.getRoutines(), hasLength(1));
       expect(await targetDb.getRecentWorkoutSessions(), hasLength(1));
+      expect(await targetDb.getBodyMeasurements(), hasLength(1));
+
+      // Backward compatibility: v1 backup without `bodyMeasurements` parses cleanly.
+      final legacyV1Bundle = targetService.parseBackupJson(
+        jsonEncode(<String, Object?>{
+          'source': FormLabBackupBundle.backupSource,
+          'backupVersion': 1,
+          'schemaVersion': 1,
+          'exportedAt': '2026-12-20T08:00:00.000Z',
+          'routines': <Object>[],
+          'workoutSessions': <Object>[],
+        }),
+      );
+      expect(legacyV1Bundle, isNotNull);
+      expect(legacyV1Bundle!.backupVersion, 1);
+      expect(legacyV1Bundle.bodyMeasurements, isEmpty);
 
       // CSV export in kg and lb while SQLite stays in kg.
       final csvKg = await targetService.exportWorkoutsCsv(

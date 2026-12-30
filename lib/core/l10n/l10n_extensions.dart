@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/mobility/domain/mobility_routine.dart';
+import '../../features/progress/domain/body_measurement.dart';
 import '../../features/progress/domain/muscle_recovery_service.dart';
 import '../../features/progress/domain/progress_analytics.dart';
 import '../../features/workout/domain/cardio_session.dart';
@@ -240,6 +241,33 @@ extension MuscleRecoveryStatusL10n on MuscleRecoveryStatus {
       MuscleRecoveryStatus.fresh => l10n.bodyMapStatusFresh,
       MuscleRecoveryStatus.recovering => l10n.bodyMapStatusRecovering,
       MuscleRecoveryStatus.fatigued => l10n.bodyMapStatusFatigued,
+    };
+  }
+}
+
+extension BodyMeasurementFieldL10n on BodyMeasurementField {
+  String localizedLabel(AppLocalizations l10n) {
+    return switch (this) {
+      BodyMeasurementField.weightKg => l10n.bodyMetricWeight,
+      BodyMeasurementField.bodyFatPercent => l10n.bodyMetricBodyFat,
+      BodyMeasurementField.waistCm => l10n.bodyMetricWaist,
+      BodyMeasurementField.chestCm => l10n.bodyMetricChest,
+      BodyMeasurementField.armLeftCm => l10n.bodyMetricArmLeft,
+      BodyMeasurementField.armRightCm => l10n.bodyMetricArmRight,
+      BodyMeasurementField.thighLeftCm => l10n.bodyMetricThighLeft,
+      BodyMeasurementField.thighRightCm => l10n.bodyMetricThighRight,
+      BodyMeasurementField.hipCm => l10n.bodyMetricHip,
+      BodyMeasurementField.neckCm => l10n.bodyMetricNeck,
+    };
+  }
+}
+
+extension ProgressPhotoAngleL10n on ProgressPhotoAngle {
+  String localizedLabel(AppLocalizations l10n) {
+    return switch (this) {
+      ProgressPhotoAngle.front => l10n.bodyPhotoAngleFront,
+      ProgressPhotoAngle.side => l10n.bodyPhotoAngleSide,
+      ProgressPhotoAngle.back => l10n.bodyPhotoAngleBack,
     };
   }
 }

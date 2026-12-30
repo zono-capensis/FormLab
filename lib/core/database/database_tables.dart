@@ -11,9 +11,10 @@
 /// - v8: tabla `active_workout_drafts` para persistir sesiones activas ante cierres en segundo plano
 /// - v9: columna `is_custom` en `exercises` para ejercicios creados por el usuario
 /// - v10: `difficulty`, `posture_cues_en`, `common_mistakes` y `common_mistakes_en` en `exercises` (Exercise Library 2.0)
+/// - v11: tablas `body_measurements` y `progress_photos` para seguimiento corporal privado offline
 abstract final class DatabaseTables {
   static const String databaseName = 'formlab.db';
-  static const int databaseVersion = 10;
+  static const int databaseVersion = 11;
 
   // --- Tabla: user_preferences (clave-valor) ---
   static const String userPreferences = 'user_preferences';
@@ -517,6 +518,72 @@ abstract final class DatabaseTables {
       $draftNotes TEXT,
       $draftPayloadJson TEXT NOT NULL
     )
+  ''';
+
+  // --- Tabla: body_measurements (medidas corporales privadas - v11) ---
+  static const String bodyMeasurements = 'body_measurements';
+  static const String bodyMeasurementId = 'id';
+  static const String bodyMeasurementRecordedAt = 'recorded_at';
+  static const String bodyMeasurementWeightKg = 'weight_kg';
+  static const String bodyMeasurementBodyFatPercent = 'body_fat_percent';
+  static const String bodyMeasurementWaistCm = 'waist_cm';
+  static const String bodyMeasurementChestCm = 'chest_cm';
+  static const String bodyMeasurementArmLeftCm = 'arm_left_cm';
+  static const String bodyMeasurementArmRightCm = 'arm_right_cm';
+  static const String bodyMeasurementThighLeftCm = 'thigh_left_cm';
+  static const String bodyMeasurementThighRightCm = 'thigh_right_cm';
+  static const String bodyMeasurementHipCm = 'hip_cm';
+  static const String bodyMeasurementNeckCm = 'neck_cm';
+  static const String bodyMeasurementNotes = 'notes';
+
+  static const String createBodyMeasurementsTable =
+      '''
+    CREATE TABLE IF NOT EXISTS $bodyMeasurements (
+      $bodyMeasurementId INTEGER PRIMARY KEY AUTOINCREMENT,
+      $bodyMeasurementRecordedAt TEXT NOT NULL,
+      $bodyMeasurementWeightKg REAL,
+      $bodyMeasurementBodyFatPercent REAL,
+      $bodyMeasurementWaistCm REAL,
+      $bodyMeasurementChestCm REAL,
+      $bodyMeasurementArmLeftCm REAL,
+      $bodyMeasurementArmRightCm REAL,
+      $bodyMeasurementThighLeftCm REAL,
+      $bodyMeasurementThighRightCm REAL,
+      $bodyMeasurementHipCm REAL,
+      $bodyMeasurementNeckCm REAL,
+      $bodyMeasurementNotes TEXT
+    )
+  ''';
+
+  static const String createBodyMeasurementsRecordedAtIndex =
+      '''
+    CREATE INDEX IF NOT EXISTS idx_body_measurements_recorded_at
+    ON $bodyMeasurements ($bodyMeasurementRecordedAt DESC)
+  ''';
+
+  // --- Tabla: progress_photos (fotos privadas internas - v11) ---
+  static const String progressPhotos = 'progress_photos';
+  static const String progressPhotoId = 'id';
+  static const String progressPhotoRecordedAt = 'recorded_at';
+  static const String progressPhotoAngle = 'angle';
+  static const String progressPhotoLocalPath = 'local_path';
+  static const String progressPhotoNotes = 'notes';
+
+  static const String createProgressPhotosTable =
+      '''
+    CREATE TABLE IF NOT EXISTS $progressPhotos (
+      $progressPhotoId INTEGER PRIMARY KEY AUTOINCREMENT,
+      $progressPhotoRecordedAt TEXT NOT NULL,
+      $progressPhotoAngle TEXT NOT NULL,
+      $progressPhotoLocalPath TEXT NOT NULL,
+      $progressPhotoNotes TEXT
+    )
+  ''';
+
+  static const String createProgressPhotosAngleDateIndex =
+      '''
+    CREATE INDEX IF NOT EXISTS idx_progress_photos_angle_date
+    ON $progressPhotos ($progressPhotoAngle, $progressPhotoRecordedAt DESC)
   ''';
 }
 

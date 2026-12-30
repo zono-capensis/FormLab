@@ -2,6 +2,13 @@
 
 All notable changes to **FormLab** are documented in this file.
 
+## [1.8.1] - 2026-12-30
+
+### Added
+- **Offline Body Measurements (`body_measurements`, SQLite v11):** Added optional chronological tracking for weight (`kg`/`lb` via `WeightUnitFormatter`), body fat %, waist, chest, left/right arms, left/right thighs, hip, neck, and notes with a neutral, non-judgmental trend chart and history view inside the **Progress** tab.
+- **Private Progress Photos (`progress_photos`, SQLite v11):** Added camera/gallery photo import copied exclusively into the app's private internal directory (`getApplicationDocumentsDirectory/private_progress_photos` with `.nomedia`), side-by-side date comparison by angle (`front`, `side`, `back`), and complete deletion (removing both the SQLite record and physical file).
+- **Backup v2 Integration (`DataBackupService`):** Included `body_measurements` in full JSON export and atomic transactional restore (`backupVersion: 2`), keeping full backward compatibility with v1 backups and strictly excluding private photos (no base64 embedding), with a discreet local-only notice in Settings.
+
 ## [1.8.0] - 2026-12-30
 
 ### Added

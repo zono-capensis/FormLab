@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../features/mobility/data/mobility_seed.dart';
 import '../../features/mobility/domain/mobility_routine.dart';
+import '../../features/progress/domain/body_measurement.dart';
 import '../../features/workout/data/exercise_seed.dart';
 import '../../features/workout/domain/active_workout_draft.dart';
 import '../../features/workout/domain/cardio_session.dart';
@@ -90,6 +91,7 @@ class AppDatabase {
     await _createMobilitySchema(db);
     await db.execute(DatabaseTables.createMesocyclesTable);
     await db.execute(DatabaseTables.createActiveWorkoutDraftsTable);
+    await _createBodyTrackingSchema(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -172,6 +174,9 @@ class AppDatabase {
       // para insertar nuevos ejercicios base y sincronizar metadatos bilingües.
       await _syncSeedExercisesMetadata(db);
     }
+    if (oldVersion < 11) {
+      await _createBodyTrackingSchema(db);
+    }
   }
 
   Future<void> _executeAddColumnMigration(
@@ -233,6 +238,13 @@ class AppDatabase {
     await db.execute(DatabaseTables.createMobilityStepsIndex);
     await db.execute(DatabaseTables.createMobilityLogsTable);
     await db.execute(DatabaseTables.createMobilityLogsCompletedAtIndex);
+  }
+
+  Future<void> _createBodyTrackingSchema(Database db) async {
+    await db.execute(DatabaseTables.createBodyMeasurementsTable);
+    await db.execute(DatabaseTables.createBodyMeasurementsRecordedAtIndex);
+    await db.execute(DatabaseTables.createProgressPhotosTable);
+    await db.execute(DatabaseTables.createProgressPhotosAngleDateIndex);
   }
 
   Future<void> _seedMobilityIfEmpty(Database db) async {
@@ -1160,6 +1172,80 @@ class AppDatabase {
     await db.delete(
       DatabaseTables.activeWorkoutDrafts,
       where: '${DatabaseTables.draftId} = 1',
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Medidas corporales (`body_measurements` - v11)
+  // ---------------------------------------------------------------------------
+
+  Future<int> saveBodyMeasurement(BodyMeasurement measurement) async {
+    final db = await database;
+    return saveBodyMeasurementOn(db, measurement);
+  }
+
+  Future<int> saveBodyMeasurementOn(
+    DatabaseExecutor executor,
+    BodyMeasurement measurement,
+  ) {
+    final map = measurement.toMap()..remove(DatabaseTables.bodyMeasurementId);
+    return executor.insert(DatabaseTables.bodyMeasurements, map);
+  }
+
+  Future<List<BodyMeasurement>> getBodyMeasurements({int limit = 500}) async {
+    final db = await database;
+    final rows = await db.query(
+      DatabaseTables.bodyMeasurements,
+      orderBy:
+          '${DatabaseTables.bodyMeasurementRecordedAt} DESC, '
+          '${DatabaseTables.bodyMeasurementId} DESC',
+      limit: limit,
+    );
+    return rows.map(BodyMeasurement.fromMap).toList(growable: false);
+  }
+
+  Future<void> deleteBodyMeasurement(int id) async {
+    final db = await database;
+    await db.delete(
+      DatabaseTables.bodyMeasurements,
+      where: '${DatabaseTables.bodyMeasurementId} = ?',
+      whereArgs: <Object>[id],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Fotos privadas de progreso (`progress_photos` - v11)
+  // ---------------------------------------------------------------------------
+
+  Future<int> saveProgressPhoto(ProgressPhoto photo) async {
+    final db = await database;
+    final map = photo.toMap()..remove(DatabaseTables.progressPhotoId);
+    return db.insert(DatabaseTables.progressPhotos, map);
+  }
+
+  Future<List<ProgressPhoto>> getProgressPhotos({
+    ProgressPhotoAngle? angle,
+    int limit = 500,
+  }) async {
+    final db = await database;
+    final rows = await db.query(
+      DatabaseTables.progressPhotos,
+      where: angle != null ? '${DatabaseTables.progressPhotoAngle} = ?' : null,
+      whereArgs: angle != null ? <Object>[angle.dbValue] : null,
+      orderBy:
+          '${DatabaseTables.progressPhotoRecordedAt} DESC, '
+          '${DatabaseTables.progressPhotoId} DESC',
+      limit: limit,
+    );
+    return rows.map(ProgressPhoto.fromMap).toList(growable: false);
+  }
+
+  Future<void> deleteProgressPhoto(int id) async {
+    final db = await database;
+    await db.delete(
+      DatabaseTables.progressPhotos,
+      where: '${DatabaseTables.progressPhotoId} = ?',
+      whereArgs: <Object>[id],
     );
   }
 
