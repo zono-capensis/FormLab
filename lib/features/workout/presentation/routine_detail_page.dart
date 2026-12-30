@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ai/gemini_coach_service.dart';
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/profile/user_body_profile.dart';
+import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../data/routine_repository.dart';
@@ -13,6 +15,7 @@ import 'active_workout_screen.dart';
 import 'routine_builder_page.dart';
 import 'widgets/ai_coach_sheet.dart';
 import 'widgets/complementary_suggestions_card.dart';
+import 'widgets/exercise_swap_sheet.dart';
 import 'widgets/routine_exercise_tile.dart';
 
 /// Vista de detalle de una rutina guardada organizada por días.
@@ -23,6 +26,7 @@ class RoutineDetailPage extends StatefulWidget {
     this.routineRepository,
     this.exerciseRepository,
     this.sessionRepository,
+    this.userProfileRepository,
     this.coachService,
     this.adaptationService = const ExerciseAdaptationService(),
   });
@@ -31,6 +35,7 @@ class RoutineDetailPage extends StatefulWidget {
   final RoutineRepository? routineRepository;
   final ExerciseRepository? exerciseRepository;
   final WorkoutSessionRepository? sessionRepository;
+  final UserProfileRepository? userProfileRepository;
   final GeminiCoachService? coachService;
   final ExerciseAdaptationService adaptationService;
 
@@ -41,9 +46,11 @@ class RoutineDetailPage extends StatefulWidget {
 class _RoutineDetailPageState extends State<RoutineDetailPage> {
   late final RoutineRepository _routineRepository;
   late final ExerciseRepository _exerciseRepository;
+  late final UserProfileRepository _userProfileRepository;
   late final GeminiCoachService _coachService;
   late Routine _routine;
   List<Exercise> _catalog = const <Exercise>[];
+  UserBodyProfile _userProfile = const UserBodyProfile();
   int _selectedDayIndex = 0;
   bool _hasChanges = false;
 
@@ -52,6 +59,8 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
     super.initState();
     _routineRepository = widget.routineRepository ?? RoutineRepository();
     _exerciseRepository = widget.exerciseRepository ?? ExerciseRepository();
+    _userProfileRepository =
+        widget.userProfileRepository ?? UserProfileRepository();
     _coachService = widget.coachService ?? GeminiCoachService();
     _routine = widget.routine;
     _loadCatalog();
@@ -59,10 +68,50 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
 
   Future<void> _loadCatalog() async {
     final exercises = await _exerciseRepository.getExercises();
+    final profile = await _userProfileRepository.getProfile();
     if (!mounted) {
       return;
     }
-    setState(() => _catalog = exercises);
+    setState(() {
+      _catalog = exercises;
+      _userProfile = profile;
+    });
+  }
+
+  Future<void> _swapExerciseInDay(RoutineDay day, RoutineExercise item) async {
+    final routineId = _routine.id;
+    if (routineId == null || _catalog.isEmpty) {
+      return;
+    }
+    final currentExercise =
+        item.exercise ??
+        _catalog.where((e) => e.id == item.exerciseId).firstOrNull;
+    if (currentExercise == null) {
+      return;
+    }
+    final excluded = day.exercises.map((e) => e.exerciseId).toSet();
+    final result = await ExerciseSwapSheet.show(
+      context,
+      currentExercise: currentExercise,
+      catalog: _catalog,
+      excludeExerciseIds: excluded,
+      canUpdateRoutine: false,
+      jointSafeMode: _userProfile.shouldProtectJoints,
+      recommendationStrategy: _userProfile.compositionAssessment.strategy,
+      bodyProfile: _userProfile,
+      coachService: _coachService,
+    );
+    if (result == null || !mounted) {
+      return;
+    }
+    await _routineRepository.replaceRoutineExercise(
+      routineId: routineId,
+      dayIndex: day.dayIndex,
+      oldExerciseId: item.exerciseId,
+      newExercise: result.replacement,
+    );
+    _hasChanges = true;
+    await _reloadRoutine();
   }
 
   Future<void> _reloadRoutine() async {
@@ -436,7 +485,34 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                   i++
                 ) ...<Widget>[
                   if (i > 0) const SizedBox(height: 10),
-                  RoutineExerciseTile(item: currentDay.exercises[i], index: i),
+                  RoutineExerciseTile(
+                    item: currentDay.exercises[i],
+                    index: i,
+                    trailing: _routine.id != null && _catalog.isNotEmpty
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              IconButton(
+                                tooltip: l10n.activeWorkoutSwapBtn,
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () => _swapExerciseInDay(
+                                  currentDay,
+                                  currentDay.exercises[i],
+                                ),
+                                icon: const Icon(
+                                  Icons.swap_horiz_rounded,
+                                  size: 20,
+                                ),
+                              ),
+                              Icon(
+                                Icons.info_outline_rounded,
+                                size: 20,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ],
+                          )
+                        : null,
+                  ),
                 ],
                 const SizedBox(height: 14),
                 SizedBox(

@@ -4226,6 +4226,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Training, low-impact, and AI Coach recommendations are for informational purposes only and do not substitute professional medical or physiotherapy advice.'**
   String get medicalDisclaimerBody;
+
+  /// No description provided for @equipKettlebell.
+  ///
+  /// In en, this message translates to:
+  /// **'Kettlebell'**
+  String get equipKettlebell;
+
+  /// No description provided for @patternLowImpactCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-impact cardio'**
+  String get patternLowImpactCardio;
+
+  /// No description provided for @difficultyBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get difficultyBeginner;
+
+  /// No description provided for @difficultyIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get difficultyIntermediate;
+
+  /// No description provided for @difficultyAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get difficultyAdvanced;
+
+  /// No description provided for @detailMusclesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Target muscles'**
+  String get detailMusclesTitle;
+
+  /// No description provided for @detailPrimaryMuscleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get detailPrimaryMuscleLabel;
+
+  /// No description provided for @detailSecondaryMusclesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary'**
+  String get detailSecondaryMusclesLabel;
 }
 
 class _AppLocalizationsDelegate

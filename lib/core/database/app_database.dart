@@ -158,9 +158,18 @@ class AppDatabase {
         );
       }
     }
-    if (oldVersion < 6) {
+    if (oldVersion < 10) {
+      for (final statement in DatabaseTables.migrateExercisesToV10) {
+        await _executeAddColumnMigration(
+          db,
+          statement,
+          context: 'AppDatabase.migrateExercisesV10',
+        );
+      }
+    }
+    if (oldVersion < 10) {
       // Ejecutar tras completar todas las migraciones de columnas en `exercises`
-      // (incluida `is_custom` de v9) para que `Exercise.toMap()` coincida con el esquema.
+      // para insertar nuevos ejercicios base y sincronizar metadatos bilingües.
       await _syncSeedExercisesMetadata(db);
     }
   }
@@ -279,6 +288,8 @@ class AppDatabase {
         <String, Object?>{
           DatabaseTables.exerciseImpactLevel:
               map[DatabaseTables.exerciseImpactLevel],
+          DatabaseTables.exerciseDifficulty:
+              map[DatabaseTables.exerciseDifficulty],
           DatabaseTables.exerciseJointLoadTags:
               map[DatabaseTables.exerciseJointLoadTags],
           DatabaseTables.exerciseEnvironment:
@@ -286,8 +297,20 @@ class AppDatabase {
           DatabaseTables.exerciseNameEn: map[DatabaseTables.exerciseNameEn],
           DatabaseTables.exerciseDescriptionEn:
               map[DatabaseTables.exerciseDescriptionEn],
+          DatabaseTables.exercisePostureCues:
+              map[DatabaseTables.exercisePostureCues],
+          DatabaseTables.exercisePostureCuesEn:
+              map[DatabaseTables.exercisePostureCuesEn],
+          DatabaseTables.exerciseCommonMistake:
+              map[DatabaseTables.exerciseCommonMistake],
+          DatabaseTables.exerciseCommonMistakes:
+              map[DatabaseTables.exerciseCommonMistakes],
+          DatabaseTables.exerciseCommonMistakesEn:
+              map[DatabaseTables.exerciseCommonMistakesEn],
         },
-        where: '${DatabaseTables.exerciseId} = ?',
+        where:
+            '${DatabaseTables.exerciseId} = ? AND '
+            '${DatabaseTables.exerciseIsCustom} = 0',
         whereArgs: <Object>[exercise.id],
       );
     }

@@ -15,6 +15,7 @@ abstract final class ExerciseVisualHelpers {
       EquipmentType.machine => Icons.precision_manufacturing_outlined,
       EquipmentType.bodyweight => Icons.accessibility_new_rounded,
       EquipmentType.band => Icons.linear_scale_rounded,
+      EquipmentType.kettlebell => Icons.sports_handball_rounded,
     };
   }
 
@@ -28,6 +29,18 @@ abstract final class ExerciseVisualHelpers {
       MovementPattern.hipHinge => Icons.swap_vert_rounded,
       MovementPattern.core => Icons.shield_outlined,
       MovementPattern.isolation => Icons.track_changes_rounded,
+      MovementPattern.lowImpactCardio => Icons.directions_run_rounded,
+    };
+  }
+
+  static Color colorForDifficulty(
+    ExerciseDifficulty difficulty,
+    FormLabColors colors,
+  ) {
+    return switch (difficulty) {
+      ExerciseDifficulty.beginner => colors.readinessGreen,
+      ExerciseDifficulty.intermediate => colors.readinessYellow,
+      ExerciseDifficulty.advanced => colors.readinessRed,
     };
   }
 

@@ -104,10 +104,18 @@ class ExerciseDetailSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
+    final langCode = Localizations.localeOf(context).languageCode;
     final fatigueColor = ExerciseVisualHelpers.colorForFatigue(
       exercise.fatigueLevel,
       colors,
     );
+    final difficultyColor = ExerciseVisualHelpers.colorForDifficulty(
+      exercise.difficulty,
+      colors,
+    );
+    final postureCues = exercise.localizedPostureCues(langCode);
+    final commonMistakes = exercise.localizedCommonMistakes(langCode);
+    final secondaryMuscles = exercise.localizedSecondaryMuscles(langCode);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.86,
@@ -194,6 +202,20 @@ class ExerciseDetailSheet extends StatelessWidget {
                       runSpacing: 8,
                       children: <Widget>[
                         StatusPill(
+                          label: exercise.difficulty.localizedLabel(l10n),
+                          color: difficultyColor,
+                          icon: Icons.signal_cellular_alt_rounded,
+                        ),
+                        StatusPill(
+                          label: exercise.impactLevel.localizedLabel(l10n),
+                          color: exercise.impactLevel == ImpactLevel.low
+                              ? colors.readinessGreen
+                              : exercise.impactLevel == ImpactLevel.medium
+                              ? colors.readinessYellow
+                              : colors.readinessRed,
+                          icon: Icons.health_and_safety_outlined,
+                        ),
+                        StatusPill(
                           label: exercise.equipment.localizedLabel(l10n),
                           color: colorScheme.secondary,
                           icon: ExerciseVisualHelpers.iconForEquipment(
@@ -206,15 +228,6 @@ class ExerciseDetailSheet extends StatelessWidget {
                           icon: ExerciseVisualHelpers.iconForEnvironment(
                             exercise.environment,
                           ),
-                        ),
-                        StatusPill(
-                          label: exercise.impactLevel.localizedLabel(l10n),
-                          color: exercise.impactLevel == ImpactLevel.low
-                              ? colors.readinessGreen
-                              : exercise.impactLevel == ImpactLevel.medium
-                              ? colors.readinessYellow
-                              : colors.readinessRed,
-                          icon: Icons.health_and_safety_outlined,
                         ),
                         StatusPill(
                           label: exercise.movementPattern.localizedLabel(l10n),
@@ -231,6 +244,56 @@ class ExerciseDetailSheet extends StatelessWidget {
                           icon: Icons.bolt_rounded,
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 16),
+                    SectionHeader(title: l10n.detailMusclesTitle),
+                    const SizedBox(height: 8),
+                    SectionCard(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Text(
+                                '${l10n.detailPrimaryMuscleLabel}:',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              StatusPill(
+                                label: exercise.primaryMuscle.localizedLabel(
+                                  l10n,
+                                ),
+                                color: colorScheme.primary,
+                              ),
+                            ],
+                          ),
+                          if (secondaryMuscles.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 10),
+                            Text(
+                              '${l10n.detailSecondaryMusclesLabel}:',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: secondaryMuscles
+                                  .map(
+                                    (muscle) => StatusPill(
+                                      label: muscle,
+                                      color: colorScheme.secondary,
+                                    ),
+                                  )
+                                  .toList(growable: false),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                     if (exercise.jointFriendlyTags.isNotEmpty) ...<Widget>[
                       const SizedBox(height: 12),
@@ -257,7 +320,7 @@ class ExerciseDetailSheet extends StatelessWidget {
                         children: <Widget>[
                           for (
                             var i = 0;
-                            i < exercise.postureCues.length;
+                            i < postureCues.length;
                             i++
                           ) ...<Widget>[
                             if (i > 0) const Divider(height: 20),
@@ -288,7 +351,7 @@ class ExerciseDetailSheet extends StatelessWidget {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
-                                    exercise.postureCues[i],
+                                    postureCues[i],
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       height: 1.4,
                                     ),
@@ -300,12 +363,14 @@ class ExerciseDetailSheet extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    _CommonMistakeBox(
-                      mistake: exercise.commonMistake,
-                      warningColor: colors.readinessRed,
-                      accentColor: colors.readinessYellow,
-                    ),
+                    if (commonMistakes.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 16),
+                      _CommonMistakeBox(
+                        mistakes: commonMistakes,
+                        warningColor: colors.readinessRed,
+                        accentColor: colors.readinessYellow,
+                      ),
+                    ],
                     if (exercise.videoUrl != null &&
                         exercise.videoUrl!.isNotEmpty) ...<Widget>[
                       const SizedBox(height: 20),
@@ -372,12 +437,12 @@ class _JointFriendlyChip extends StatelessWidget {
 
 class _CommonMistakeBox extends StatelessWidget {
   const _CommonMistakeBox({
-    required this.mistake,
+    required this.mistakes,
     required this.warningColor,
     required this.accentColor,
   });
 
-  final String mistake;
+  final List<String> mistakes;
   final Color warningColor;
   final Color accentColor;
 
@@ -406,11 +471,30 @@ class _CommonMistakeBox extends StatelessWidget {
                   context.l10n.detailCommonMistakeTitle,
                   style: theme.textTheme.titleSmall?.copyWith(color: tint),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  mistake,
-                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
-                ),
+                const SizedBox(height: 6),
+                for (var i = 0; i < mistakes.length; i++) ...<Widget>[
+                  if (i > 0) const SizedBox(height: 4),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        '• ',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: tint,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          mistakes[i],
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

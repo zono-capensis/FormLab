@@ -35,7 +35,8 @@ enum MovementPattern {
   kneeDominant('knee_dominant', 'Dominante de rodilla'),
   hipHinge('hip_hinge', 'Bisagra de cadera'),
   core('core', 'Core'),
-  isolation('isolation', 'Aislamiento');
+  isolation('isolation', 'Aislamiento'),
+  lowImpactCardio('low_impact_cardio', 'Cardio bajo impacto');
 
   const MovementPattern(this.dbValue, this.label);
 
@@ -57,7 +58,8 @@ enum EquipmentType {
   cable('cable', 'Polea'),
   machine('machine', 'Máquina'),
   bodyweight('bodyweight', 'Peso corporal'),
-  band('band', 'Banda');
+  band('band', 'Banda'),
+  kettlebell('kettlebell', 'Kettlebell');
 
   const EquipmentType(this.dbValue, this.label);
 
@@ -68,6 +70,25 @@ enum EquipmentType {
     return EquipmentType.values.firstWhere(
       (item) => item.dbValue == value,
       orElse: () => EquipmentType.bodyweight,
+    );
+  }
+}
+
+/// Nivel de complejidad técnica del ejercicio.
+enum ExerciseDifficulty {
+  beginner('beginner', 'Principiante'),
+  intermediate('intermediate', 'Intermedio'),
+  advanced('advanced', 'Avanzado');
+
+  const ExerciseDifficulty(this.dbValue, this.label);
+
+  final String dbValue;
+  final String label;
+
+  static ExerciseDifficulty fromDbValue(String? value) {
+    return ExerciseDifficulty.values.firstWhere(
+      (item) => item.dbValue == value,
+      orElse: () => ExerciseDifficulty.intermediate,
     );
   }
 }
@@ -175,10 +196,14 @@ class Exercise {
     this.mediaAsset,
     this.videoUrl,
     this.impactLevel = ImpactLevel.low,
+    this.difficulty = ExerciseDifficulty.intermediate,
     this.jointLoadTags = const <String>[],
     this.environment = ExerciseEnvironment.gym,
     this.nameEn,
     this.descriptionEn,
+    this.postureCuesEn = const <String>[],
+    this.commonMistakes = const <String>[],
+    this.commonMistakesEn = const <String>[],
     this.isCustom = false,
   });
 
@@ -196,10 +221,14 @@ class Exercise {
   final String? mediaAsset;
   final String? videoUrl;
   final ImpactLevel impactLevel;
+  final ExerciseDifficulty difficulty;
   final List<String> jointLoadTags;
   final ExerciseEnvironment environment;
   final String? nameEn;
   final String? descriptionEn;
+  final List<String> postureCuesEn;
+  final List<String> commonMistakes;
+  final List<String> commonMistakesEn;
   final bool isCustom;
 
   Exercise copyWith({
@@ -217,10 +246,14 @@ class Exercise {
     String? mediaAsset,
     String? videoUrl,
     ImpactLevel? impactLevel,
+    ExerciseDifficulty? difficulty,
     List<String>? jointLoadTags,
     ExerciseEnvironment? environment,
     String? nameEn,
     String? descriptionEn,
+    List<String>? postureCuesEn,
+    List<String>? commonMistakes,
+    List<String>? commonMistakesEn,
     bool? isCustom,
   }) {
     return Exercise(
@@ -238,10 +271,14 @@ class Exercise {
       mediaAsset: mediaAsset ?? this.mediaAsset,
       videoUrl: videoUrl ?? this.videoUrl,
       impactLevel: impactLevel ?? this.impactLevel,
+      difficulty: difficulty ?? this.difficulty,
       jointLoadTags: jointLoadTags ?? this.jointLoadTags,
       environment: environment ?? this.environment,
       nameEn: nameEn ?? this.nameEn,
       descriptionEn: descriptionEn ?? this.descriptionEn,
+      postureCuesEn: postureCuesEn ?? this.postureCuesEn,
+      commonMistakes: commonMistakes ?? this.commonMistakes,
+      commonMistakesEn: commonMistakesEn ?? this.commonMistakesEn,
       isCustom: isCustom ?? this.isCustom,
     );
   }
@@ -263,6 +300,81 @@ class Exercise {
     }
     return description;
   }
+
+  /// Devuelve los pasos de ejecución en el idioma activo (`en` o `es`).
+  List<String> localizedPostureCues(String languageCode) {
+    if (languageCode == 'en' && postureCuesEn.isNotEmpty) {
+      return postureCuesEn;
+    }
+    return postureCues;
+  }
+
+  /// Lista efectiva de errores comunes en español (retrocompatible con `commonMistake`).
+  List<String> get effectiveCommonMistakes {
+    if (commonMistakes.isNotEmpty) {
+      return commonMistakes;
+    }
+    final trimmed = commonMistake.trim();
+    if (trimmed.isNotEmpty) {
+      return <String>[trimmed];
+    }
+    return const <String>[];
+  }
+
+  /// Devuelve los errores comunes a evitar en el idioma activo (`en` o `es`).
+  List<String> localizedCommonMistakes(String languageCode) {
+    if (languageCode == 'en' && commonMistakesEn.isNotEmpty) {
+      return commonMistakesEn;
+    }
+    return effectiveCommonMistakes;
+  }
+
+  /// Traduce los músculos secundarios al idioma activo (`en` o `es`).
+  List<String> localizedSecondaryMuscles(String languageCode) {
+    if (languageCode != 'en') {
+      return secondaryMuscles;
+    }
+    return secondaryMuscles
+        .map((raw) => _secondaryMuscleEnMap[raw.trim()] ?? raw)
+        .toList(growable: false);
+  }
+
+  static const Map<String, String> _secondaryMuscleEnMap = <String, String>{
+    'Pecho': 'Chest',
+    'Espalda': 'Back',
+    'Espalda alta': 'Upper back',
+    'Espalda baja': 'Lower back',
+    'Dorsal ancho': 'Lats',
+    'Hombro': 'Shoulders',
+    'Hombros': 'Shoulders',
+    'Deltoides anterior': 'Front delts',
+    'Deltoides lateral': 'Side delts',
+    'Deltoides posterior': 'Rear delts',
+    'Manguito rotador': 'Rotator cuff',
+    'Tríceps': 'Triceps',
+    'Bíceps': 'Biceps',
+    'Braquial': 'Brachialis',
+    'Braquiorradial': 'Brachioradialis',
+    'Antebrazo': 'Forearms',
+    'Antebrazos': 'Forearms',
+    'Trapecio superior': 'Upper traps',
+    'Trapecio medio': 'Mid traps',
+    'Trapecio inferior': 'Lower traps',
+    'Romboides': 'Rhomboids',
+    'Serrato anterior': 'Serratus anterior',
+    'Erectores espinales': 'Spinal erectors',
+    'Core': 'Core',
+    'Oblicuos': 'Obliques',
+    'Cuádriceps': 'Quads',
+    'Glúteos': 'Glutes',
+    'Glúteo medio': 'Glute medius',
+    'Isquiotibiales': 'Hamstrings',
+    'Femoral / Glúteo': 'Hamstrings / Glutes',
+    'Aductores': 'Adductors',
+    'Gemelos': 'Calves',
+    'Flexores de cadera': 'Hip flexors',
+    'Cardiovascular': 'Cardiovascular',
+  };
 
   /// Indica si el ejercicio supone alta presión/impacto sobre rodillas.
   bool get hasHighKneeLoad =>
@@ -286,15 +398,26 @@ class Exercise {
       DatabaseTables.exerciseMediaAsset: mediaAsset,
       DatabaseTables.exerciseVideoUrl: videoUrl,
       DatabaseTables.exerciseImpactLevel: impactLevel.dbValue,
+      DatabaseTables.exerciseDifficulty: difficulty.dbValue,
       DatabaseTables.exerciseJointLoadTags: jsonEncode(jointLoadTags),
       DatabaseTables.exerciseEnvironment: environment.dbValue,
       DatabaseTables.exerciseNameEn: nameEn,
       DatabaseTables.exerciseDescriptionEn: descriptionEn,
+      DatabaseTables.exercisePostureCuesEn: jsonEncode(postureCuesEn),
+      DatabaseTables.exerciseCommonMistakes: jsonEncode(
+        effectiveCommonMistakes,
+      ),
+      DatabaseTables.exerciseCommonMistakesEn: jsonEncode(commonMistakesEn),
       DatabaseTables.exerciseIsCustom: isCustom ? 1 : 0,
     };
   }
 
   factory Exercise.fromMap(Map<String, Object?> map) {
+    final legacyMistake =
+        (map[DatabaseTables.exerciseCommonMistake] as String?) ?? '';
+    final parsedMistakes = _decodeStringList(
+      map[DatabaseTables.exerciseCommonMistakes] as String?,
+    );
     return Exercise(
       id: map[DatabaseTables.exerciseId] as String,
       name: map[DatabaseTables.exerciseName] as String,
@@ -320,11 +443,16 @@ class Exercise {
       postureCues: _decodeStringList(
         map[DatabaseTables.exercisePostureCues] as String?,
       ),
-      commonMistake: map[DatabaseTables.exerciseCommonMistake] as String,
+      commonMistake: legacyMistake.isNotEmpty
+          ? legacyMistake
+          : (parsedMistakes.isNotEmpty ? parsedMistakes.first : ''),
       mediaAsset: map[DatabaseTables.exerciseMediaAsset] as String?,
       videoUrl: map[DatabaseTables.exerciseVideoUrl] as String?,
       impactLevel: ImpactLevel.fromDbValue(
         map[DatabaseTables.exerciseImpactLevel] as String?,
+      ),
+      difficulty: ExerciseDifficulty.fromDbValue(
+        map[DatabaseTables.exerciseDifficulty] as String?,
       ),
       jointLoadTags: _decodeStringList(
         map[DatabaseTables.exerciseJointLoadTags] as String?,
@@ -334,6 +462,13 @@ class Exercise {
       ),
       nameEn: map[DatabaseTables.exerciseNameEn] as String?,
       descriptionEn: map[DatabaseTables.exerciseDescriptionEn] as String?,
+      postureCuesEn: _decodeStringList(
+        map[DatabaseTables.exercisePostureCuesEn] as String?,
+      ),
+      commonMistakes: parsedMistakes,
+      commonMistakesEn: _decodeStringList(
+        map[DatabaseTables.exerciseCommonMistakesEn] as String?,
+      ),
       isCustom:
           ((map[DatabaseTables.exerciseIsCustom] as num?)?.toInt() ?? 0) == 1,
     );

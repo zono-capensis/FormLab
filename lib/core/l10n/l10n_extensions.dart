@@ -43,6 +43,7 @@ extension MovementPatternL10n on MovementPattern {
       MovementPattern.hipHinge => l10n.patternHipHinge,
       MovementPattern.core => l10n.patternCore,
       MovementPattern.isolation => l10n.patternIsolation,
+      MovementPattern.lowImpactCardio => l10n.patternLowImpactCardio,
     };
   }
 }
@@ -56,6 +57,17 @@ extension EquipmentTypeL10n on EquipmentType {
       EquipmentType.machine => l10n.equipMachine,
       EquipmentType.bodyweight => l10n.equipBodyweight,
       EquipmentType.band => l10n.equipBand,
+      EquipmentType.kettlebell => l10n.equipKettlebell,
+    };
+  }
+}
+
+extension ExerciseDifficultyL10n on ExerciseDifficulty {
+  String localizedLabel(AppLocalizations l10n) {
+    return switch (this) {
+      ExerciseDifficulty.beginner => l10n.difficultyBeginner,
+      ExerciseDifficulty.intermediate => l10n.difficultyIntermediate,
+      ExerciseDifficulty.advanced => l10n.difficultyAdvanced,
     };
   }
 }
@@ -68,6 +80,7 @@ extension GeneratorEquipmentOptionL10n on GeneratorEquipmentOption {
       GeneratorEquipmentOption.cables => l10n.equipCable,
       GeneratorEquipmentOption.bodyweight => l10n.equipBodyweight,
       GeneratorEquipmentOption.bands => l10n.equipBand,
+      GeneratorEquipmentOption.kettlebells => l10n.equipKettlebell,
     };
   }
 }

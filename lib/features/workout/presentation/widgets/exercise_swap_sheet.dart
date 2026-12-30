@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/ai/gemini_coach_service.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/profile/body_composition_classifier.dart';
+import '../../../../core/profile/user_body_profile.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../domain/exercise.dart';
 import '../../domain/exercise_adaptation_service.dart';
+import '../../domain/exercise_equivalence_service.dart';
 import 'exercise_card.dart';
 import 'exercise_detail_sheet.dart';
 
@@ -33,7 +35,10 @@ class ExerciseSwapSheet extends StatefulWidget {
     this.canUpdateRoutine = false,
     this.jointSafeMode = false,
     this.recommendationStrategy,
+    this.bodyProfile,
+    this.initialEnvironment,
     this.adaptationService = const ExerciseAdaptationService(),
+    this.equivalenceService = const ExerciseEquivalenceService(),
     this.coachService,
   });
 
@@ -43,7 +48,10 @@ class ExerciseSwapSheet extends StatefulWidget {
   final bool canUpdateRoutine;
   final bool jointSafeMode;
   final ExerciseRecommendationStrategy? recommendationStrategy;
+  final UserBodyProfile? bodyProfile;
+  final ExerciseEnvironment? initialEnvironment;
   final ExerciseAdaptationService adaptationService;
+  final ExerciseEquivalenceService equivalenceService;
   final GeminiCoachService? coachService;
 
   static Future<ExerciseSwapResult?> show(
@@ -54,6 +62,8 @@ class ExerciseSwapSheet extends StatefulWidget {
     bool canUpdateRoutine = false,
     bool jointSafeMode = false,
     ExerciseRecommendationStrategy? recommendationStrategy,
+    UserBodyProfile? bodyProfile,
+    ExerciseEnvironment? initialEnvironment,
     GeminiCoachService? coachService,
   }) {
     return showModalBottomSheet<ExerciseSwapResult>(
@@ -68,6 +78,8 @@ class ExerciseSwapSheet extends StatefulWidget {
         canUpdateRoutine: canUpdateRoutine,
         jointSafeMode: jointSafeMode,
         recommendationStrategy: recommendationStrategy,
+        bodyProfile: bodyProfile,
+        initialEnvironment: initialEnvironment,
         coachService: coachService,
       ),
     );
@@ -79,6 +91,8 @@ class ExerciseSwapSheet extends StatefulWidget {
 
 class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
   SwapReason _selectedReason = SwapReason.equipmentUnavailable;
+  ExerciseEnvironment? _selectedEnvironment;
+  EquipmentType? _selectedEquipment;
   bool _updateRoutine = false;
   late final GeminiCoachService _coachService;
 
@@ -90,23 +104,33 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
   void initState() {
     super.initState();
     _coachService = widget.coachService ?? GeminiCoachService();
+    _selectedEnvironment = widget.initialEnvironment;
     if (widget.adaptationService.shouldWarnJointImpact(
       widget.currentExercise,
-      jointSafeMode: widget.jointSafeMode,
+      jointSafeMode:
+          widget.jointSafeMode ||
+          (widget.bodyProfile?.shouldProtectJoints ?? false),
       recommendationStrategy: widget.recommendationStrategy,
     )) {
       _selectedReason = SwapReason.kneeFriendly;
     }
   }
 
-  List<SwapSuggestion> get _suggestions =>
-      widget.adaptationService.findSwapAlternatives(
+  List<ExerciseEquivalence> _equivalentsFor(String languageCode) =>
+      widget.equivalenceService.findEquivalents(
         current: widget.currentExercise,
         catalog: widget.catalog,
         reason: _selectedReason,
         excludeExerciseIds: widget.excludeExerciseIds,
+        preferredEnvironment: _selectedEnvironment,
+        strictEnvironment: _selectedEnvironment != null,
+        availableEquipment: _selectedEquipment != null
+            ? <EquipmentType>{_selectedEquipment!}
+            : null,
         jointSafeMode: widget.jointSafeMode,
         recommendationStrategy: widget.recommendationStrategy,
+        bodyProfile: widget.bodyProfile,
+        languageCode: languageCode,
       );
 
   Future<void> _askWhy(Exercise candidate) async {
@@ -135,7 +159,8 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
-    final suggestions = _suggestions;
+    final langCode = Localizations.localeOf(context).languageCode;
+    final suggestions = _equivalentsFor(langCode);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
@@ -183,7 +208,9 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            l10n.swapTitle(widget.currentExercise.name),
+                            l10n.swapTitle(
+                              widget.currentExercise.localizedName(langCode),
+                            ),
                             style: theme.textTheme.titleMedium,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -241,6 +268,51 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                   ],
                 ),
               ),
+              SizedBox(
+                height: 36,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children: <Widget>[
+                    FilterChip(
+                      label: Text(l10n.commonAll),
+                      selected: _selectedEnvironment == null,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (_) {
+                        setState(() => _selectedEnvironment = null);
+                      },
+                    ),
+                    for (final env in ExerciseEnvironment.values) ...<Widget>[
+                      const SizedBox(width: 6),
+                      FilterChip(
+                        label: Text(env.localizedLabel(l10n)),
+                        selected: _selectedEnvironment == env,
+                        visualDensity: VisualDensity.compact,
+                        onSelected: (selected) {
+                          setState(
+                            () => _selectedEnvironment = selected ? env : null,
+                          );
+                        },
+                      ),
+                    ],
+                    const SizedBox(width: 10),
+                    for (final equip in EquipmentType.values) ...<Widget>[
+                      const SizedBox(width: 6),
+                      FilterChip(
+                        label: Text(equip.localizedLabel(l10n)),
+                        selected: _selectedEquipment == equip,
+                        visualDensity: VisualDensity.compact,
+                        onSelected: (selected) {
+                          setState(
+                            () => _selectedEquipment = selected ? equip : null,
+                          );
+                        },
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
               if (widget.jointSafeMode)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -387,6 +459,28 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                           ExerciseVisualHelpers.iconForEquipment(
                                             candidate.equipment,
                                           ),
+                                    ),
+                                    StatusPill(
+                                      label: candidate.environment
+                                          .localizedLabel(l10n),
+                                      color: colorScheme.secondary,
+                                      icon:
+                                          ExerciseVisualHelpers.iconForEnvironment(
+                                            candidate.environment,
+                                          ),
+                                    ),
+                                    StatusPill(
+                                      label: candidate.impactLevel
+                                          .localizedLabel(l10n),
+                                      color:
+                                          candidate.impactLevel ==
+                                              ImpactLevel.low
+                                          ? colors.readinessGreen
+                                          : candidate.impactLevel ==
+                                                ImpactLevel.medium
+                                          ? colors.readinessYellow
+                                          : colors.readinessRed,
+                                      icon: Icons.health_and_safety_outlined,
                                     ),
                                     StatusPill(
                                       label: l10n.exerciseFatigueBadge(

@@ -8,7 +8,8 @@ enum GeneratorEquipmentOption {
   dumbbells('Mancuernas'),
   cables('Poleas'),
   bodyweight('Peso corporal'),
-  bands('Bandas');
+  bands('Bandas'),
+  kettlebells('Kettlebell');
 
   const GeneratorEquipmentOption(this.label);
 
@@ -25,6 +26,9 @@ enum GeneratorEquipmentOption {
         EquipmentType.bodyweight,
       },
       GeneratorEquipmentOption.bands => <EquipmentType>{EquipmentType.band},
+      GeneratorEquipmentOption.kettlebells => <EquipmentType>{
+        EquipmentType.kettlebell,
+      },
     };
   }
 }
@@ -258,7 +262,8 @@ class RoutineGeneratorService {
                 e.environment == ExerciseEnvironment.home ||
                 e.equipment == EquipmentType.bodyweight ||
                 e.equipment == EquipmentType.dumbbells ||
-                e.equipment == EquipmentType.band,
+                e.equipment == EquipmentType.band ||
+                e.equipment == EquipmentType.kettlebell,
           )
           .where((e) => e.environment != ExerciseEnvironment.pool)
           .toList(growable: false);

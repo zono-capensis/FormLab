@@ -2384,4 +2384,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get medicalDisclaimerBody =>
       'Training, low-impact, and AI Coach recommendations are for informational purposes only and do not substitute professional medical or physiotherapy advice.';
+
+  @override
+  String get equipKettlebell => 'Kettlebell';
+
+  @override
+  String get patternLowImpactCardio => 'Low-impact cardio';
+
+  @override
+  String get difficultyBeginner => 'Beginner';
+
+  @override
+  String get difficultyIntermediate => 'Intermediate';
+
+  @override
+  String get difficultyAdvanced => 'Advanced';
+
+  @override
+  String get detailMusclesTitle => 'Target muscles';
+
+  @override
+  String get detailPrimaryMuscleLabel => 'Primary';
+
+  @override
+  String get detailSecondaryMusclesLabel => 'Secondary';
 }

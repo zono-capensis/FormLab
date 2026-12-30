@@ -2,6 +2,17 @@
 
 All notable changes to **FormLab** are documented in this file.
 
+## [1.8.0] - 2026-12-30
+
+### Added
+- **Exercise Library 2.0 (100 Bilingual Exercises):** Expanded the built-in offline catalog from 36 to **100 exercises** balanced across **Gym**, **Home**, **Park/Calisthenics**, and **Pool/Aquatic** environments, adding **Kettlebell** equipment and **Low-Impact Cardio** movement patterns while preserving all 36 legacy exercise IDs for full backward compatibility.
+- **Structured Technical Sheets (ES/EN):** Extended `Exercise` (SQLite schema v10) and `ExerciseDetailSheet` to display **primary & secondary muscles**, **difficulty level** (`beginner`, `intermediate`, `advanced`), **joint impact** (`low`, `medium`, `high`), **3–4 concise execution steps**, and **2–3 common mistakes to avoid** in both Spanish and English.
+- **Smart Equivalence Engine (`ExerciseEquivalenceService`):** Replaced simple muscle-group swaps with biomechanical ranking that prioritizes matching **movement pattern + primary muscle**, filters by **environment**, **available equipment**, and **low-impact / body composition profile**, and displays concise localized rationale tags (e.g., *"Same pattern · Low joint impact"*).
+- **Routine Editor & Detail Swap Support:** Added direct exercise swap buttons in `RoutineBuilderPage` and `RoutineDetailPage` alongside `ActiveWorkoutScreen`, with interactive environment and equipment filters inside `ExerciseSwapSheet`.
+
+### Changed
+- Bumped SQLite schema to **v10** (strict duplicate-column-only `ALTER TABLE` migrations preserving existing data and custom exercises) and updated app version to `1.8.0+9`.
+
 ## [1.7.1] - 2026-12-30
 
 ### Fixed

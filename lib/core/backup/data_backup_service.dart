@@ -95,10 +95,15 @@ class FormLabBackupBundle {
       'postureCues': e.postureCues,
       'commonMistake': e.commonMistake,
       'impactLevel': e.impactLevel.dbValue,
+      'difficulty': e.difficulty.dbValue,
       'jointLoadTags': e.jointLoadTags,
       'environment': e.environment.dbValue,
       if (e.nameEn != null) 'nameEn': e.nameEn,
       if (e.descriptionEn != null) 'descriptionEn': e.descriptionEn,
+      if (e.postureCuesEn.isNotEmpty) 'postureCuesEn': e.postureCuesEn,
+      if (e.effectiveCommonMistakes.isNotEmpty)
+        'commonMistakes': e.effectiveCommonMistakes,
+      if (e.commonMistakesEn.isNotEmpty) 'commonMistakesEn': e.commonMistakesEn,
       'isCustom': true,
     };
   }
@@ -699,6 +704,7 @@ class DataBackupService {
           .toList(growable: false),
       commonMistake: (map['commonMistake'] as String?) ?? '',
       impactLevel: ImpactLevel.fromDbValue(map['impactLevel'] as String?),
+      difficulty: ExerciseDifficulty.fromDbValue(map['difficulty'] as String?),
       jointLoadTags:
           (map['jointLoadTags'] as List<dynamic>? ?? const <dynamic>[])
               .map((e) => e.toString())
@@ -708,6 +714,18 @@ class DataBackupService {
       ),
       nameEn: map['nameEn'] as String?,
       descriptionEn: map['descriptionEn'] as String?,
+      postureCuesEn:
+          (map['postureCuesEn'] as List<dynamic>? ?? const <dynamic>[])
+              .map((e) => e.toString())
+              .toList(growable: false),
+      commonMistakes:
+          (map['commonMistakes'] as List<dynamic>? ?? const <dynamic>[])
+              .map((e) => e.toString())
+              .toList(growable: false),
+      commonMistakesEn:
+          (map['commonMistakesEn'] as List<dynamic>? ?? const <dynamic>[])
+              .map((e) => e.toString())
+              .toList(growable: false),
       isCustom: true,
     );
   }

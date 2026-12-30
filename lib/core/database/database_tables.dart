@@ -10,9 +10,10 @@
 /// - v7: `rir`/`rpe` en `workout_sets`, rangos/incremento en `routine_exercises`, tabla `mesocycles`
 /// - v8: tabla `active_workout_drafts` para persistir sesiones activas ante cierres en segundo plano
 /// - v9: columna `is_custom` en `exercises` para ejercicios creados por el usuario
+/// - v10: `difficulty`, `posture_cues_en`, `common_mistakes` y `common_mistakes_en` en `exercises` (Exercise Library 2.0)
 abstract final class DatabaseTables {
   static const String databaseName = 'formlab.db';
-  static const int databaseVersion = 9;
+  static const int databaseVersion = 10;
 
   // --- Tabla: user_preferences (clave-valor) ---
   static const String userPreferences = 'user_preferences';
@@ -93,10 +94,14 @@ abstract final class DatabaseTables {
   static const String exerciseMediaAsset = 'media_asset';
   static const String exerciseVideoUrl = 'video_url';
   static const String exerciseImpactLevel = 'impact_level';
+  static const String exerciseDifficulty = 'difficulty';
   static const String exerciseJointLoadTags = 'joint_load_tags';
   static const String exerciseEnvironment = 'environment';
   static const String exerciseNameEn = 'name_en';
   static const String exerciseDescriptionEn = 'description_en';
+  static const String exercisePostureCuesEn = 'posture_cues_en';
+  static const String exerciseCommonMistakes = 'common_mistakes';
+  static const String exerciseCommonMistakesEn = 'common_mistakes_en';
   static const String exerciseIsCustom = 'is_custom';
 
   static const String createExercisesTable =
@@ -116,13 +121,24 @@ abstract final class DatabaseTables {
       $exerciseMediaAsset TEXT,
       $exerciseVideoUrl TEXT,
       $exerciseImpactLevel TEXT NOT NULL DEFAULT 'low',
+      $exerciseDifficulty TEXT NOT NULL DEFAULT 'intermediate',
       $exerciseJointLoadTags TEXT NOT NULL DEFAULT '[]',
       $exerciseEnvironment TEXT NOT NULL DEFAULT 'gym',
       $exerciseNameEn TEXT,
       $exerciseDescriptionEn TEXT,
+      $exercisePostureCuesEn TEXT NOT NULL DEFAULT '[]',
+      $exerciseCommonMistakes TEXT NOT NULL DEFAULT '[]',
+      $exerciseCommonMistakesEn TEXT NOT NULL DEFAULT '[]',
       $exerciseIsCustom INTEGER NOT NULL DEFAULT 0
     )
   ''';
+
+  static const List<String> migrateExercisesToV10 = <String>[
+    "ALTER TABLE $exercises ADD COLUMN $exerciseDifficulty TEXT NOT NULL DEFAULT 'intermediate'",
+    "ALTER TABLE $exercises ADD COLUMN $exercisePostureCuesEn TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE $exercises ADD COLUMN $exerciseCommonMistakes TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE $exercises ADD COLUMN $exerciseCommonMistakesEn TEXT NOT NULL DEFAULT '[]'",
+  ];
 
   static const List<String> migrateExercisesToV9 = <String>[
     'ALTER TABLE $exercises ADD COLUMN $exerciseIsCustom INTEGER NOT NULL DEFAULT 0',

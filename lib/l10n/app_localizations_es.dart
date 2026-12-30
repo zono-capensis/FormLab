@@ -2401,4 +2401,28 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get medicalDisclaimerBody =>
       'Las recomendaciones de entrenamiento, bajo impacto articular y del Coach IA son solo informativas y no sustituyen el diagnóstico ni la asesoría médica o fisioterapéutica profesional.';
+
+  @override
+  String get equipKettlebell => 'Kettlebell';
+
+  @override
+  String get patternLowImpactCardio => 'Cardio bajo impacto';
+
+  @override
+  String get difficultyBeginner => 'Principiante';
+
+  @override
+  String get difficultyIntermediate => 'Intermedio';
+
+  @override
+  String get difficultyAdvanced => 'Avanzado';
+
+  @override
+  String get detailMusclesTitle => 'Músculos implicados';
+
+  @override
+  String get detailPrimaryMuscleLabel => 'Principal';
+
+  @override
+  String get detailSecondaryMusclesLabel => 'Secundarios';
 }

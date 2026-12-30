@@ -55,6 +55,7 @@ class _ExerciseVisualGuideWidgetState extends State<ExerciseVisualGuideWidget>
       MovementPattern.hipHinge => _GuideArchetype.hinge,
       MovementPattern.core => _GuideArchetype.core,
       MovementPattern.isolation => _GuideArchetype.isolation,
+      MovementPattern.lowImpactCardio => _GuideArchetype.squat,
     };
   }
 
