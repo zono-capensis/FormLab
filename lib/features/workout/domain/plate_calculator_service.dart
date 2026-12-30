@@ -1,9 +1,6 @@
 /// Cantidad de discos de un mismo peso que van a cada lado de la barra.
 class PlateAllocation {
-  const PlateAllocation({
-    required this.weightKg,
-    required this.countPerSide,
-  });
+  const PlateAllocation({required this.weightKg, required this.countPerSide});
 
   final double weightKg;
   final int countPerSide;
@@ -96,9 +93,7 @@ class PlateCalculatorService {
       }
       final count = remainingPerSideCents ~/ plateCents;
       if (count > 0) {
-        allocations.add(
-          PlateAllocation(weightKg: plate, countPerSide: count),
-        );
+        allocations.add(PlateAllocation(weightKg: plate, countPerSide: count));
         remainingPerSideCents -= count * plateCents;
       }
     }
@@ -106,7 +101,9 @@ class PlateCalculatorService {
     final loadedPerSideKg =
         (targetPerSideCents - remainingPerSideCents) / 100.0;
     final achievable = safeBar + loadedPerSideKg * 2.0;
-    final remainder = double.parse((safeTarget - achievable).toStringAsFixed(2));
+    final remainder = double.parse(
+      (safeTarget - achievable).toStringAsFixed(2),
+    );
 
     return PlateCalculationResult(
       targetWeightKg: safeTarget,

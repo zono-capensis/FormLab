@@ -24,9 +24,7 @@ class SectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: borderColor ?? customColors.cardBorder,
-        ),
+        border: Border.all(color: borderColor ?? customColors.cardBorder),
       ),
       padding: padding,
       child: child,
@@ -50,10 +48,10 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.3,
-        );
+      color: color,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.3,
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -78,11 +76,7 @@ class StatusPill extends StatelessWidget {
 
 /// Encabezado de sección compacto con título y subtítulo opcional.
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({
-    super.key,
-    required this.title,
-    this.trailing,
-  });
+  const SectionHeader({super.key, required this.title, this.trailing});
 
   final String title;
   final Widget? trailing;
@@ -92,12 +86,7 @@ class SectionHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: <Widget>[
-        Expanded(
-          child: Text(
-            title,
-            style: theme.textTheme.titleMedium,
-          ),
-        ),
+        Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
         ?trailing,
       ],
     );

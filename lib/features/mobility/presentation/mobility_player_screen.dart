@@ -237,9 +237,7 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
     if (_steps.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(widget.routine.name)),
-        body: Center(
-          child: Text(l10n.mobilityPlayerNoSteps),
-        ),
+        body: Center(child: Text(l10n.mobilityPlayerNoSteps)),
       );
     }
 
@@ -337,10 +335,7 @@ class _MobilityPlayerScreenState extends State<MobilityPlayerScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
-                        step.title,
-                        style: theme.textTheme.titleLarge,
-                      ),
+                      Text(step.title, style: theme.textTheme.titleLarge),
                       const SizedBox(height: 8),
                       Text(
                         step.instruction,

@@ -1225,5 +1225,7 @@
       "sessions": { "type": "int" },
       "customExercises": { "type": "int" }
     }
-  }
+  },
+  "medicalDisclaimerTitle": "Health & safety notice",
+  "medicalDisclaimerBody": "Training, low-impact, and AI Coach recommendations are for informational purposes only and do not substitute professional medical or physiotherapy advice."
 }

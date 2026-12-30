@@ -45,7 +45,8 @@ class RoutineExerciseTile extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTapOverride ??
+        onTap:
+            onTapOverride ??
             (exercise != null
                 ? () => ExerciseDetailSheet.show(context, exercise)
                 : null),

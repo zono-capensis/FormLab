@@ -74,18 +74,31 @@ class ProgressAnalyticsService {
       workouts: _filterByCutoff(workoutSessions, (s) => s.endedAt, last7Cutoff),
       cardio: _filterByCutoff(cardioSessions, (c) => c.createdAt, last7Cutoff),
       checkins: _filterCheckinsByCutoff(checkins, last7Cutoff),
-      mobility: _filterByCutoff(mobilityLogs, (m) => m.completedAt, last7Cutoff),
+      mobility: _filterByCutoff(
+        mobilityLogs,
+        (m) => m.completedAt,
+        last7Cutoff,
+      ),
       currentStreakDays: streak,
     );
 
-    final last30Cutoff = _cutoffForRange(ProgressTimeRange.days30, referenceNow);
+    final last30Cutoff = _cutoffForRange(
+      ProgressTimeRange.days30,
+      referenceNow,
+    );
     final last30Summary = _computeSummary(
-      workouts:
-          _filterByCutoff(workoutSessions, (s) => s.endedAt, last30Cutoff),
+      workouts: _filterByCutoff(
+        workoutSessions,
+        (s) => s.endedAt,
+        last30Cutoff,
+      ),
       cardio: _filterByCutoff(cardioSessions, (c) => c.createdAt, last30Cutoff),
       checkins: _filterCheckinsByCutoff(checkins, last30Cutoff),
-      mobility:
-          _filterByCutoff(mobilityLogs, (m) => m.completedAt, last30Cutoff),
+      mobility: _filterByCutoff(
+        mobilityLogs,
+        (m) => m.completedAt,
+        last30Cutoff,
+      ),
       currentStreakDays: streak,
     );
 
@@ -149,8 +162,7 @@ class ProgressAnalyticsService {
       // Regla crítica: las series warmup quedan excluidas de volumen, 1RM y PRs.
       final completed = session.sets
           .where(
-            (s) =>
-                s.countsTowardEffectiveVolume && s.exerciseId == exercise.id,
+            (s) => s.countsTowardEffectiveVolume && s.exerciseId == exercise.id,
           )
           .toList(growable: false);
       if (completed.isEmpty) {
@@ -324,9 +336,7 @@ class ProgressAnalyticsService {
     );
   }
 
-  List<WeeklyVolumePoint> _computeWeeklyVolume(
-    List<WorkoutSession> workouts,
-  ) {
+  List<WeeklyVolumePoint> _computeWeeklyVolume(List<WorkoutSession> workouts) {
     if (workouts.isEmpty) {
       return const <WeeklyVolumePoint>[];
     }
@@ -345,15 +355,17 @@ class ProgressAnalyticsService {
         ? sortedWeeks.sublist(sortedWeeks.length - 8)
         : sortedWeeks;
 
-    return visibleWeeks.map((weekStart) {
-      final acc = buckets[weekStart]!;
-      return WeeklyVolumePoint(
-        weekStart: weekStart,
-        label: _formatDayMonth(weekStart),
-        volumeKg: acc.volume,
-        sessionsCount: acc.sessions,
-      );
-    }).toList(growable: false);
+    return visibleWeeks
+        .map((weekStart) {
+          final acc = buckets[weekStart]!;
+          return WeeklyVolumePoint(
+            weekStart: weekStart,
+            label: _formatDayMonth(weekStart),
+            volumeKg: acc.volume,
+            sessionsCount: acc.sessions,
+          );
+        })
+        .toList(growable: false);
   }
 
   List<MuscleVolumeBreakdown> _computeMuscleBreakdown({
@@ -383,23 +395,23 @@ class ProgressAnalyticsService {
     }
 
     final maxSets = setsByMuscle.values.reduce((a, b) => a > b ? a : b);
-    final entries = setsByMuscle.keys.map((muscle) {
-      final sets = setsByMuscle[muscle] ?? 0;
-      final vol = volumeByMuscle[muscle] ?? 0;
-      return MuscleVolumeBreakdown(
-        muscle: muscle,
-        volumeKg: vol,
-        setsCount: sets,
-        share: maxSets > 0 ? sets / maxSets : 0,
-      );
-    }).toList()
-      ..sort((a, b) {
-        final volDiff = b.volumeKg.compareTo(a.volumeKg);
-        if (volDiff != 0) {
-          return volDiff;
-        }
-        return b.setsCount.compareTo(a.setsCount);
-      });
+    final entries =
+        setsByMuscle.keys.map((muscle) {
+          final sets = setsByMuscle[muscle] ?? 0;
+          final vol = volumeByMuscle[muscle] ?? 0;
+          return MuscleVolumeBreakdown(
+            muscle: muscle,
+            volumeKg: vol,
+            setsCount: sets,
+            share: maxSets > 0 ? sets / maxSets : 0,
+          );
+        }).toList()..sort((a, b) {
+          final volDiff = b.volumeKg.compareTo(a.volumeKg);
+          if (volDiff != 0) {
+            return volDiff;
+          }
+          return b.setsCount.compareTo(a.setsCount);
+        });
 
     return List<MuscleVolumeBreakdown>.unmodifiable(entries);
   }
@@ -447,8 +459,8 @@ class ProgressAnalyticsService {
         final bucketKey = sleep < 6.0
             ? '< 6 h'
             : sleep <= 7.5
-                ? '6–7.5 h'
-                : '> 7.5 h';
+            ? '6–7.5 h'
+            : '> 7.5 h';
         sleepTotals[bucketKey]!.add(session.effectiveVolume);
       }
     }

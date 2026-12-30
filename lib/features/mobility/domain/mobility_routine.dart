@@ -86,10 +86,8 @@ class MobilityRoutine {
   final String description;
   final List<MobilityStep> steps;
 
-  int get totalDurationSeconds => steps.fold<int>(
-        0,
-        (sum, step) => sum + step.durationSeconds,
-      );
+  int get totalDurationSeconds =>
+      steps.fold<int>(0, (sum, step) => sum + step.durationSeconds);
 
   Map<String, Object?> toMap() {
     return <String, Object?>{
@@ -147,8 +145,9 @@ class MobilityLog {
       id: map[DatabaseTables.mobilityLogId] as int?,
       routineId: map[DatabaseTables.mobilityLogRoutineId] as String,
       durationSeconds: map[DatabaseTables.mobilityLogDurationSeconds] as int,
-      completedAt:
-          DateTime.parse(map[DatabaseTables.mobilityLogCompletedAt] as String),
+      completedAt: DateTime.parse(
+        map[DatabaseTables.mobilityLogCompletedAt] as String,
+      ),
     );
   }
 }

@@ -232,7 +232,9 @@ class _MainShellState extends State<MainShell> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.14,
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -278,7 +280,8 @@ class _MainShellState extends State<MainShell> {
               ListTile(
                 leading: const Icon(Icons.palette_outlined),
                 title: Text(l10n.settingsCategoryAppearance),
-                onTap: () => _openSettingsFromDrawer(SettingsSection.appearance),
+                onTap: () =>
+                    _openSettingsFromDrawer(SettingsSection.appearance),
               ),
               ListTile(
                 leading: const Icon(Icons.health_and_safety_outlined),

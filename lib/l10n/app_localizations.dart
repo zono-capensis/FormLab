@@ -4214,6 +4214,18 @@ abstract class AppLocalizations {
     int sessions,
     int customExercises,
   );
+
+  /// No description provided for @medicalDisclaimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health & safety notice'**
+  String get medicalDisclaimerTitle;
+
+  /// No description provided for @medicalDisclaimerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Training, low-impact, and AI Coach recommendations are for informational purposes only and do not substitute professional medical or physiotherapy advice.'**
+  String get medicalDisclaimerBody;
 }
 
 class _AppLocalizationsDelegate

@@ -98,19 +98,22 @@ class BodyCompositionClassifier {
 
     final recommendedCardio = switch (strategy) {
       ExerciseRecommendationStrategy.lowImpactJointSafe => const <String>[
-          'elliptical',
-          'walk',
-          'bike',
-          'pool',
-        ],
+        'elliptical',
+        'walk',
+        'bike',
+        'pool',
+      ],
       ExerciseRecommendationStrategy.recompositionControlled => const <String>[
-          'treadmill',
-          'elliptical',
-          'bike',
-        ],
+        'treadmill',
+        'elliptical',
+        'bike',
+      ],
       ExerciseRecommendationStrategy.hypertrophyHeavyCompounds ||
-      ExerciseRecommendationStrategy.standard =>
-        const <String>['walk', 'bike', 'treadmill'],
+      ExerciseRecommendationStrategy.standard => const <String>[
+        'walk',
+        'bike',
+        'treadmill',
+      ],
     };
 
     final (restMin, restMax) = switch (strategy) {

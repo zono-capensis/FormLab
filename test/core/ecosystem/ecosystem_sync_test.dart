@@ -18,9 +18,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   group('EcosystemSyncService', () {
     test('builds valid Macrolab daily JSON export aggregating strength, cardio and readiness', () async {
-      final service = EcosystemSyncService(
-        inMemoryHealthConnectEnabled: false,
-      );
+      final service = EcosystemSyncService(inMemoryHealthConnectEnabled: false);
       final today = DateTime(2026, 12, 18, 12, 0);
 
       final export = await service.buildDailyExport(
@@ -96,70 +94,71 @@ void main() {
     });
   });
 
-  testWidgets('SettingsPage toggles Health Connect, exports Macrolab JSON and handles ChefLab fallback', (
-    tester,
-  ) async {
-    final ecosystem = EcosystemSyncService(
-      uriLauncher: (_) async => false,
-      inMemoryHealthConnectEnabled: false,
-    );
+  testWidgets(
+    'SettingsPage toggles Health Connect, exports Macrolab JSON and handles ChefLab fallback',
+    (tester) async {
+      final ecosystem = EcosystemSyncService(
+        uriLauncher: (_) async => false,
+        inMemoryHealthConnectEnabled: false,
+      );
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark,
-        locale: const Locale('es'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: SettingsPage(
-          themeController: ThemeController(),
-          aiSettingsRepository: AiSettingsRepository(useInMemoryStore: true),
-          mobilityRepository: MobilityRepository(
-            fallbackRoutines: initialMobilitySeed,
-            inMemoryLogs: const <MobilityLog>[],
-            inMemoryReminder: const MobilityReminderConfig(
-              enabled: false,
-              hour: 16,
-              minute: 0,
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SettingsPage(
+            themeController: ThemeController(),
+            aiSettingsRepository: AiSettingsRepository(useInMemoryStore: true),
+            mobilityRepository: MobilityRepository(
+              fallbackRoutines: initialMobilitySeed,
+              inMemoryLogs: const <MobilityLog>[],
+              inMemoryReminder: const MobilityReminderConfig(
+                enabled: false,
+                hour: 16,
+                minute: 0,
+              ),
             ),
+            ecosystemService: ecosystem,
           ),
-          ecosystemService: ecosystem,
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    // Scroll to Ecosystem section and ensure button is visible on screen.
-    await tester.scrollUntilVisible(
-      find.text('Exportar resumen de hoy (JSON)'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(find.text('Exportar resumen de hoy (JSON)'));
-    await tester.pumpAndSettle();
-    expect(find.text('Preparación Health Connect'), findsOneWidget);
+      // Scroll to Ecosystem section and ensure button is visible on screen.
+      await tester.scrollUntilVisible(
+        find.text('Exportar resumen de hoy (JSON)'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Exportar resumen de hoy (JSON)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Preparación Health Connect'), findsOneWidget);
 
-    // Open JSON export modal for Macrolab.
-    await tester.tap(find.text('Exportar resumen de hoy (JSON)'));
-    await tester.pumpAndSettle();
-    expect(find.text('Resumen de hoy (Macrolab)'), findsOneWidget);
-    expect(find.text('Copiar JSON'), findsOneWidget);
+      // Open JSON export modal for Macrolab.
+      await tester.tap(find.text('Exportar resumen de hoy (JSON)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Resumen de hoy (Macrolab)'), findsOneWidget);
+      expect(find.text('Copiar JSON'), findsOneWidget);
 
-    await tester.tap(find.text('Cerrar'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Cerrar'));
+      await tester.pumpAndSettle();
 
-    // Tap ChefLab Deep Link button and verify fallback SnackBar with Copy Prompt action.
-    await tester.scrollUntilVisible(
-      find.text('Buscar comida post-entreno en ChefLab'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(
-      find.text('Buscar comida post-entreno en ChefLab'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Buscar comida post-entreno en ChefLab'));
-    await tester.pumpAndSettle();
+      // Tap ChefLab Deep Link button and verify fallback SnackBar with Copy Prompt action.
+      await tester.scrollUntilVisible(
+        find.text('Buscar comida post-entreno en ChefLab'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(
+        find.text('Buscar comida post-entreno en ChefLab'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buscar comida post-entreno en ChefLab'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Copiar prompt'), findsOneWidget);
-  });
+      expect(find.text('Copiar prompt'), findsOneWidget);
+    },
+  );
 }

@@ -141,127 +141,129 @@ void main() {
   });
 
   group('BodyRecoveryMapWidget & ExerciseVisualGuideWidget UI', () {
-    testWidgets('BodyRecoveryMapWidget toggles Front/Back and opens muscle detail sheet on tap', (
-      tester,
-    ) async {
-      final now = DateTime(2026, 12, 22, 12, 0);
-      const service = MuscleRecoveryService();
-      final report = service.calculate(
-        workoutSessions: <WorkoutSession>[
-          WorkoutSession(
-            routineDayName: 'Push',
-            startedAt: now.subtract(const Duration(hours: 4)),
-            endedAt: now.subtract(const Duration(hours: 3)),
-            durationSeconds: 3600,
-            totalVolume: 2400,
-            estimatedCalories: 300,
-            sets: const <WorkoutSet>[
-              WorkoutSet(
-                exerciseId: 'barbell_bench_press',
-                setNumber: 1,
-                weightKg: 80,
-                reps: 8,
-                isCompleted: true,
-                rir: 1,
-              ),
-              WorkoutSet(
-                exerciseId: 'barbell_bench_press',
-                setNumber: 2,
-                weightKg: 80,
-                reps: 8,
-                isCompleted: true,
-                rir: 1,
-              ),
-              WorkoutSet(
-                exerciseId: 'barbell_bench_press',
-                setNumber: 3,
-                weightKg: 80,
-                reps: 8,
-                isCompleted: true,
-                rir: 0,
-              ),
-            ],
-          ),
-        ],
-        catalog: initialExerciseSeed,
-        now: now,
-      );
+    testWidgets(
+      'BodyRecoveryMapWidget toggles Front/Back and opens muscle detail sheet on tap',
+      (tester) async {
+        final now = DateTime(2026, 12, 22, 12, 0);
+        const service = MuscleRecoveryService();
+        final report = service.calculate(
+          workoutSessions: <WorkoutSession>[
+            WorkoutSession(
+              routineDayName: 'Push',
+              startedAt: now.subtract(const Duration(hours: 4)),
+              endedAt: now.subtract(const Duration(hours: 3)),
+              durationSeconds: 3600,
+              totalVolume: 2400,
+              estimatedCalories: 300,
+              sets: const <WorkoutSet>[
+                WorkoutSet(
+                  exerciseId: 'barbell_bench_press',
+                  setNumber: 1,
+                  weightKg: 80,
+                  reps: 8,
+                  isCompleted: true,
+                  rir: 1,
+                ),
+                WorkoutSet(
+                  exerciseId: 'barbell_bench_press',
+                  setNumber: 2,
+                  weightKg: 80,
+                  reps: 8,
+                  isCompleted: true,
+                  rir: 1,
+                ),
+                WorkoutSet(
+                  exerciseId: 'barbell_bench_press',
+                  setNumber: 3,
+                  weightKg: 80,
+                  reps: 8,
+                  isCompleted: true,
+                  rir: 0,
+                ),
+              ],
+            ),
+          ],
+          catalog: initialExerciseSeed,
+          now: now,
+        );
 
-      BodyMuscleZone? openedZone;
+        BodyMuscleZone? openedZone;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: BodyRecoveryMapWidget(
-                report: report,
-                lowImpactMode: true,
-                onOpenMuscleExercises: (zone) => openedZone = zone,
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: BodyRecoveryMapWidget(
+                  report: report,
+                  lowImpactMode: true,
+                  onOpenMuscleExercises: (zone) => openedZone = zone,
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Mapa de recuperación muscular'), findsOneWidget);
+        expect(find.text('Mapa de recuperación muscular'), findsOneWidget);
 
-      // Tap Chest quick-status chip to open muscle recovery bottom sheet.
-      final chestPercent = report.stateFor(BodyMuscleZone.chest).recoveryPercent;
-      await tester.ensureVisible(find.text('Pecho $chestPercent%'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Pecho $chestPercent%'));
-      await tester.pumpAndSettle();
+        // Tap Chest quick-status chip to open muscle recovery bottom sheet.
+        final chestPercent = report
+            .stateFor(BodyMuscleZone.chest)
+            .recoveryPercent;
+        await tester.ensureVisible(find.text('Pecho $chestPercent%'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Pecho $chestPercent%'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('$chestPercent% recuperado'), findsOneWidget);
-      expect(find.text('3 series efectivas (últimos 7d)'), findsOneWidget);
-      expect(
-        find.text('Filtro de bajo impacto aplicado automáticamente'),
-        findsOneWidget,
-      );
+        expect(find.text('$chestPercent% recuperado'), findsOneWidget);
+        expect(find.text('3 series efectivas (últimos 7d)'), findsOneWidget);
+        expect(
+          find.text('Filtro de bajo impacto aplicado automáticamente'),
+          findsOneWidget,
+        );
 
-      await tester.tap(find.text('Ver ejercicios de Pecho'));
-      await tester.pumpAndSettle();
-      expect(openedZone, BodyMuscleZone.chest);
-    });
+        await tester.tap(find.text('Ver ejercicios de Pecho'));
+        await tester.pumpAndSettle();
+        expect(openedZone, BodyMuscleZone.chest);
+      },
+    );
 
-    testWidgets('ExerciseVisualGuideWidget renders offline vector guide with Pause and Speed controls', (
-      tester,
-    ) async {
-      final squat = initialExerciseSeed.firstWhere(
-        (e) => e.id == 'barbell_back_squat',
-      );
+    testWidgets(
+      'ExerciseVisualGuideWidget renders offline vector guide with Pause and Speed controls',
+      (tester) async {
+        final squat = initialExerciseSeed.firstWhere(
+          (e) => e.id == 'barbell_back_squat',
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ExerciseDetailSheet(exercise: squat),
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: ExerciseDetailSheet(exercise: squat)),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Offline vector guide'), findsOneWidget);
-      expect(find.text('Pause'), findsOneWidget);
-      expect(find.text('Speed 1x'), findsOneWidget);
+        expect(find.text('Offline vector guide'), findsOneWidget);
+        expect(find.text('Pause'), findsOneWidget);
+        expect(find.text('Speed 1x'), findsOneWidget);
 
-      // Toggle pause -> Resume.
-      await tester.tap(find.text('Pause'));
-      await tester.pumpAndSettle();
-      expect(find.text('Resume'), findsOneWidget);
+        // Toggle pause -> Resume.
+        await tester.tap(find.text('Pause'));
+        await tester.pumpAndSettle();
+        expect(find.text('Resume'), findsOneWidget);
 
-      // Toggle speed -> 0.5x.
-      await tester.tap(find.text('Speed 1x'));
-      await tester.pumpAndSettle();
-      expect(find.text('Speed 0.5x'), findsOneWidget);
-    });
+        // Toggle speed -> 0.5x.
+        await tester.tap(find.text('Speed 1x'));
+        await tester.pumpAndSettle();
+        expect(find.text('Speed 0.5x'), findsOneWidget);
+      },
+    );
   });
 }

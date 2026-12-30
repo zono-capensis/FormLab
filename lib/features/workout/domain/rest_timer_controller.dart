@@ -41,10 +41,7 @@ class RestTimerController extends ChangeNotifier {
   }
 
   /// Inicia o reinicia el descanso usando el timestamp objetivo de finalización.
-  void start({
-    required int seconds,
-    String? exerciseName,
-  }) {
+  void start({required int seconds, String? exerciseName}) {
     if (seconds <= 0) {
       skip();
       return;

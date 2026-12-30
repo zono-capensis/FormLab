@@ -18,12 +18,12 @@ enum GeneratorEquipmentOption {
     return switch (this) {
       GeneratorEquipmentOption.fullGym => EquipmentType.values.toSet(),
       GeneratorEquipmentOption.dumbbells => <EquipmentType>{
-          EquipmentType.dumbbells,
-        },
+        EquipmentType.dumbbells,
+      },
       GeneratorEquipmentOption.cables => <EquipmentType>{EquipmentType.cable},
       GeneratorEquipmentOption.bodyweight => <EquipmentType>{
-          EquipmentType.bodyweight,
-        },
+        EquipmentType.bodyweight,
+      },
       GeneratorEquipmentOption.bands => <EquipmentType>{EquipmentType.band},
     };
   }
@@ -97,36 +97,39 @@ class RoutineGeneratorService {
 
     // Filtra primero por entorno si fue seleccionado (ej. piscina, casa, parque).
     final environmentPool = _filterByEnvironment(catalog, config.environment);
-    final workingCatalog =
-        environmentPool.isNotEmpty ? environmentPool : catalog;
+    final workingCatalog = environmentPool.isNotEmpty
+        ? environmentPool
+        : catalog;
 
     final equipmentFiltered = config.environment == ExerciseEnvironment.pool
         ? workingCatalog
         : workingCatalog
-            .where((e) => allowedEquipment.contains(e.equipment))
-            .toList(growable: false);
+              .where((e) => allowedEquipment.contains(e.equipment))
+              .toList(growable: false);
 
     final effectiveJointSafe = config.effectiveJointSafeMode;
-    final strategy = config.recommendationStrategy ??
+    final strategy =
+        config.recommendationStrategy ??
         (effectiveJointSafe
             ? ExerciseRecommendationStrategy.lowImpactJointSafe
             : ExerciseRecommendationStrategy.standard);
 
     // En modo protección articular (alto % grasa/sobrepeso o preferencia manual),
     // prioriza ejercicios de bajo impacto, máquinas guiadas, poleas y piscina.
-    final basePrimary =
-        equipmentFiltered.isNotEmpty ? equipmentFiltered : workingCatalog;
+    final basePrimary = equipmentFiltered.isNotEmpty
+        ? equipmentFiltered
+        : workingCatalog;
     final jointSafePrimary = effectiveJointSafe
         ? basePrimary
-            .where(
-              (e) =>
-                  e.impactLevel == ImpactLevel.low && !e.hasHighKneeLoad,
-            )
-            .toList(growable: false)
+              .where(
+                (e) => e.impactLevel == ImpactLevel.low && !e.hasHighKneeLoad,
+              )
+              .toList(growable: false)
         : const <Exercise>[];
 
-    final primaryPool =
-        jointSafePrimary.isNotEmpty ? jointSafePrimary : basePrimary;
+    final primaryPool = jointSafePrimary.isNotEmpty
+        ? jointSafePrimary
+        : basePrimary;
     final secondaryPool = workingCatalog
         .where(
           (e) =>
@@ -208,10 +211,10 @@ class RoutineGeneratorService {
     final jointNote = effectiveJointSafe
         ? ' Prioriza bajo impacto y cuidado articular.'
         : strategy == ExerciseRecommendationStrategy.hypertrophyHeavyCompounds
-            ? ' Enfoque en compuestos pesados y sobrecarga progresiva.'
-            : strategy == ExerciseRecommendationStrategy.recompositionControlled
-                ? ' Compuestos controlados con descansos moderados (60–90 s).'
-                : '';
+        ? ' Enfoque en compuestos pesados y sobrecarga progresiva.'
+        : strategy == ExerciseRecommendationStrategy.recompositionControlled
+        ? ' Compuestos controlados con descansos moderados (60–90 s).'
+        : '';
 
     return Routine(
       name: '$splitLabel · ${config.goal.label}',
@@ -316,15 +319,17 @@ class RoutineGeneratorService {
 
     // 1. Intenta coincidencia exacta por patrón + músculo preferido.
     for (final pool in pools) {
-      final exact = pool.where((e) {
-        if (usedToday.contains(e.id)) {
-          return false;
-        }
-        final matchesPattern = slot.patterns.contains(e.movementPattern);
-        final matchesMuscle = slot.muscles.isEmpty ||
-            slot.muscles.contains(e.primaryMuscle);
-        return matchesPattern && matchesMuscle;
-      }).toList(growable: false);
+      final exact = pool
+          .where((e) {
+            if (usedToday.contains(e.id)) {
+              return false;
+            }
+            final matchesPattern = slot.patterns.contains(e.movementPattern);
+            final matchesMuscle =
+                slot.muscles.isEmpty || slot.muscles.contains(e.primaryMuscle);
+            return matchesPattern && matchesMuscle;
+          })
+          .toList(growable: false);
 
       if (exact.isNotEmpty) {
         return _selectBestCandidate(
@@ -343,10 +348,12 @@ class RoutineGeneratorService {
       if (slot.muscles.isEmpty) {
         continue;
       }
-      final byMuscle = pool.where((e) {
-        return !usedToday.contains(e.id) &&
-            slot.muscles.contains(e.primaryMuscle);
-      }).toList(growable: false);
+      final byMuscle = pool
+          .where((e) {
+            return !usedToday.contains(e.id) &&
+                slot.muscles.contains(e.primaryMuscle);
+          })
+          .toList(growable: false);
 
       if (byMuscle.isNotEmpty) {
         return _selectBestCandidate(
@@ -362,10 +369,12 @@ class RoutineGeneratorService {
 
     // 3. Fallback por patrón biomecánico.
     for (final pool in pools) {
-      final byPattern = pool.where((e) {
-        return !usedToday.contains(e.id) &&
-            slot.patterns.contains(e.movementPattern);
-      }).toList(growable: false);
+      final byPattern = pool
+          .where((e) {
+            return !usedToday.contains(e.id) &&
+                slot.patterns.contains(e.movementPattern);
+          })
+          .toList(growable: false);
 
       if (byPattern.isNotEmpty) {
         return _selectBestCandidate(
@@ -473,7 +482,8 @@ class RoutineGeneratorService {
     RoutineGoal goal,
     ExerciseRecommendationStrategy strategy,
   ) {
-    final isCompound = exercise.movementPattern != MovementPattern.isolation &&
+    final isCompound =
+        exercise.movementPattern != MovementPattern.isolation &&
         exercise.movementPattern != MovementPattern.core;
 
     var score = switch (goal) {
@@ -547,25 +557,25 @@ class RoutineGeneratorService {
     if (isCore) {
       return switch (goal) {
         RoutineGoal.strength => _SetPrescription(
-            sets: baseSets,
-            reps: '10-12',
-            restSeconds: 75,
-          ),
+          sets: baseSets,
+          reps: '10-12',
+          restSeconds: 75,
+        ),
         RoutineGoal.hypertrophy => _SetPrescription(
-            sets: baseSets,
-            reps: '12-15',
-            restSeconds: 60,
-          ),
+          sets: baseSets,
+          reps: '12-15',
+          restSeconds: 60,
+        ),
         RoutineGoal.recomposition => _SetPrescription(
-            sets: baseSets,
-            reps: '12-15',
-            restSeconds: 60,
-          ),
+          sets: baseSets,
+          reps: '12-15',
+          restSeconds: 60,
+        ),
         RoutineGoal.endurance => _SetPrescription(
-            sets: baseSets,
-            reps: '15-20',
-            restSeconds: 30,
-          ),
+          sets: baseSets,
+          reps: '15-20',
+          restSeconds: 30,
+        ),
       };
     }
 
@@ -588,25 +598,25 @@ class RoutineGeneratorService {
 
     return switch (goal) {
       RoutineGoal.strength => _SetPrescription(
-          sets: baseSets,
-          reps: isIsolation ? '6-8' : '4-6',
-          restSeconds: isIsolation ? 105 : 150,
-        ),
+        sets: baseSets,
+        reps: isIsolation ? '6-8' : '4-6',
+        restSeconds: isIsolation ? 105 : 150,
+      ),
       RoutineGoal.hypertrophy => _SetPrescription(
-          sets: baseSets,
-          reps: isIsolation ? '10-15' : '8-10',
-          restSeconds: isIsolation ? 75 : 105,
-        ),
+        sets: baseSets,
+        reps: isIsolation ? '10-15' : '8-10',
+        restSeconds: isIsolation ? 75 : 105,
+      ),
       RoutineGoal.recomposition => _SetPrescription(
-          sets: baseSets,
-          reps: isIsolation ? '12-15' : '8-12',
-          restSeconds: isIsolation ? 60 : 90,
-        ),
+        sets: baseSets,
+        reps: isIsolation ? '12-15' : '8-12',
+        restSeconds: isIsolation ? 60 : 90,
+      ),
       RoutineGoal.endurance => _SetPrescription(
-          sets: baseSets,
-          reps: '15-20',
-          restSeconds: 45,
-        ),
+        sets: baseSets,
+        reps: '15-20',
+        restSeconds: 45,
+      ),
     };
   }
 
@@ -702,7 +712,10 @@ class RoutineGeneratorService {
       muscles: <MuscleGroup>[MuscleGroup.biceps],
     ),
     _SlotSpec(
-      patterns: <MovementPattern>[MovementPattern.horizontalPush, MovementPattern.isolation],
+      patterns: <MovementPattern>[
+        MovementPattern.horizontalPush,
+        MovementPattern.isolation,
+      ],
       muscles: <MuscleGroup>[MuscleGroup.chest, MuscleGroup.triceps],
     ),
   ];
@@ -717,7 +730,10 @@ class RoutineGeneratorService {
       muscles: <MuscleGroup>[MuscleGroup.chest],
     ),
     _SlotSpec(
-      patterns: <MovementPattern>[MovementPattern.verticalPull, MovementPattern.horizontalPull],
+      patterns: <MovementPattern>[
+        MovementPattern.verticalPull,
+        MovementPattern.horizontalPull,
+      ],
       muscles: <MuscleGroup>[MuscleGroup.back],
     ),
     _SlotSpec(
@@ -725,11 +741,17 @@ class RoutineGeneratorService {
       muscles: <MuscleGroup>[MuscleGroup.core],
     ),
     _SlotSpec(
-      patterns: <MovementPattern>[MovementPattern.hipHinge, MovementPattern.isolation],
+      patterns: <MovementPattern>[
+        MovementPattern.hipHinge,
+        MovementPattern.isolation,
+      ],
       muscles: <MuscleGroup>[MuscleGroup.hamstringsGlutes],
     ),
     _SlotSpec(
-      patterns: <MovementPattern>[MovementPattern.horizontalPull, MovementPattern.isolation],
+      patterns: <MovementPattern>[
+        MovementPattern.horizontalPull,
+        MovementPattern.isolation,
+      ],
       muscles: <MuscleGroup>[MuscleGroup.shoulders],
     ),
     _SlotSpec(
@@ -764,7 +786,10 @@ class RoutineGeneratorService {
       muscles: <MuscleGroup>[MuscleGroup.triceps],
     ),
     _SlotSpec(
-      patterns: <MovementPattern>[MovementPattern.horizontalPull, MovementPattern.isolation],
+      patterns: <MovementPattern>[
+        MovementPattern.horizontalPull,
+        MovementPattern.isolation,
+      ],
       muscles: <MuscleGroup>[MuscleGroup.shoulders],
     ),
   ];
@@ -810,7 +835,10 @@ class RoutineGeneratorService {
       muscles: <MuscleGroup>[MuscleGroup.hamstringsGlutes],
     ),
     _SlotSpec(
-      patterns: <MovementPattern>[MovementPattern.kneeDominant, MovementPattern.isolation],
+      patterns: <MovementPattern>[
+        MovementPattern.kneeDominant,
+        MovementPattern.isolation,
+      ],
       muscles: <MuscleGroup>[MuscleGroup.quads],
     ),
     _SlotSpec(
@@ -818,7 +846,10 @@ class RoutineGeneratorService {
       muscles: <MuscleGroup>[MuscleGroup.core],
     ),
     _SlotSpec(
-      patterns: <MovementPattern>[MovementPattern.isolation, MovementPattern.hipHinge],
+      patterns: <MovementPattern>[
+        MovementPattern.isolation,
+        MovementPattern.hipHinge,
+      ],
       muscles: <MuscleGroup>[MuscleGroup.hamstringsGlutes],
     ),
     _SlotSpec(
@@ -841,7 +872,10 @@ class RoutineGeneratorService {
       muscles: <MuscleGroup>[MuscleGroup.quads],
     ),
     _SlotSpec(
-      patterns: <MovementPattern>[MovementPattern.hipHinge, MovementPattern.isolation],
+      patterns: <MovementPattern>[
+        MovementPattern.hipHinge,
+        MovementPattern.isolation,
+      ],
       muscles: <MuscleGroup>[MuscleGroup.hamstringsGlutes],
     ),
     _SlotSpec(
@@ -911,7 +945,10 @@ class RoutineGeneratorService {
       muscles: <MuscleGroup>[MuscleGroup.biceps],
     ),
     _SlotSpec(
-      patterns: <MovementPattern>[MovementPattern.horizontalPull, MovementPattern.verticalPull],
+      patterns: <MovementPattern>[
+        MovementPattern.horizontalPull,
+        MovementPattern.verticalPull,
+      ],
       muscles: <MuscleGroup>[MuscleGroup.back],
     ),
     _SlotSpec(
@@ -926,20 +963,14 @@ class RoutineGeneratorService {
 }
 
 class _DayTemplate {
-  const _DayTemplate({
-    required this.name,
-    required this.slots,
-  });
+  const _DayTemplate({required this.name, required this.slots});
 
   final String name;
   final List<_SlotSpec> slots;
 }
 
 class _SlotSpec {
-  const _SlotSpec({
-    required this.patterns,
-    required this.muscles,
-  });
+  const _SlotSpec({required this.patterns, required this.muscles});
 
   final List<MovementPattern> patterns;
   final List<MuscleGroup> muscles;

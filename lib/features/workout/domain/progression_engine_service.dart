@@ -86,10 +86,12 @@ class ProgressionEngineService {
 
     final latest = workingSessions.first;
     final lastWeightKg = _dominantWorkingWeight(latest);
-    final minRepsLatest =
-        latest.map((s) => s.reps).reduce((a, b) => a < b ? a : b);
-    final maxRepsLatest =
-        latest.map((s) => s.reps).reduce((a, b) => a > b ? a : b);
+    final minRepsLatest = latest
+        .map((s) => s.reps)
+        .reduce((a, b) => a < b ? a : b);
+    final maxRepsLatest = latest
+        .map((s) => s.reps)
+        .reduce((a, b) => a > b ? a : b);
 
     // 1. Semana de descarga del mesociclo: prioriza disipación de fatiga (-12.5% carga, -1/-2 series).
     if (isMesocycleDeloadWeek) {
@@ -157,8 +159,8 @@ class ProgressionEngineService {
     final nextTargetReps = minRepsLatest < repMin
         ? repMin
         : (minRepsLatest < repMax
-            ? minRepsLatest + 1
-            : (maxRepsLatest < repMax ? maxRepsLatest + 1 : repMax));
+              ? minRepsLatest + 1
+              : (maxRepsLatest < repMax ? maxRepsLatest + 1 : repMax));
 
     return ProgressionRecommendation(
       action: ProgressionAction.increaseReps,
@@ -218,7 +220,8 @@ class ProgressionEngineService {
     final currentTotalReps = session.fold<int>(0, (sum, s) => sum + s.reps);
     final baselineTotalReps = baseline.fold<int>(0, (sum, s) => sum + s.reps);
 
-    final progressed = currentMaxWeight > baselineMaxWeight ||
+    final progressed =
+        currentMaxWeight > baselineMaxWeight ||
         (currentMaxWeight == baselineMaxWeight &&
             currentTotalReps > baselineTotalReps);
     return !progressed;

@@ -20,7 +20,8 @@ abstract final class DatabaseTables {
   static const String prefValue = 'value';
   static const String prefUpdatedAt = 'updated_at';
 
-  static const String createUserPreferencesTable = '''
+  static const String createUserPreferencesTable =
+      '''
     CREATE TABLE $userPreferences (
       $prefKey TEXT PRIMARY KEY,
       $prefValue TEXT NOT NULL,
@@ -44,7 +45,8 @@ abstract final class DatabaseTables {
   static const String checkinCreatedAt = 'created_at';
   static const String checkinUpdatedAt = 'updated_at';
 
-  static const String createDailyCheckinsTable = '''
+  static const String createDailyCheckinsTable =
+      '''
     CREATE TABLE $dailyCheckins (
       $checkinId INTEGER PRIMARY KEY AUTOINCREMENT,
       $checkinDate TEXT NOT NULL UNIQUE,
@@ -69,7 +71,8 @@ abstract final class DatabaseTables {
     'ALTER TABLE $dailyCheckins ADD COLUMN $checkinReadinessScore INTEGER',
   ];
 
-  static const String createDailyCheckinsDateIndex = '''
+  static const String createDailyCheckinsDateIndex =
+      '''
     CREATE INDEX idx_daily_checkins_date
     ON $dailyCheckins ($checkinDate DESC)
   ''';
@@ -96,7 +99,8 @@ abstract final class DatabaseTables {
   static const String exerciseDescriptionEn = 'description_en';
   static const String exerciseIsCustom = 'is_custom';
 
-  static const String createExercisesTable = '''
+  static const String createExercisesTable =
+      '''
     CREATE TABLE IF NOT EXISTS $exercises (
       $exerciseId TEXT PRIMARY KEY,
       $exerciseName TEXT NOT NULL,
@@ -132,22 +136,26 @@ abstract final class DatabaseTables {
     'ALTER TABLE $exercises ADD COLUMN $exerciseDescriptionEn TEXT',
   ];
 
-  static const String createExercisesEnvironmentIndex = '''
+  static const String createExercisesEnvironmentIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_exercises_environment
     ON $exercises ($exerciseEnvironment)
   ''';
 
-  static const String createExercisesPrimaryMuscleIndex = '''
+  static const String createExercisesPrimaryMuscleIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_exercises_primary_muscle
     ON $exercises ($exercisePrimaryMuscle)
   ''';
 
-  static const String createExercisesEquipmentIndex = '''
+  static const String createExercisesEquipmentIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_exercises_equipment
     ON $exercises ($exerciseEquipment)
   ''';
 
-  static const String createExercisesPatternIndex = '''
+  static const String createExercisesPatternIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_exercises_movement_pattern
     ON $exercises ($exerciseMovementPattern)
   ''';
@@ -163,7 +171,8 @@ abstract final class DatabaseTables {
   static const String routineIsGenerated = 'is_generated';
   static const String routineCreatedAt = 'created_at';
 
-  static const String createRoutinesTable = '''
+  static const String createRoutinesTable =
+      '''
     CREATE TABLE IF NOT EXISTS $routines (
       $routineId INTEGER PRIMARY KEY AUTOINCREMENT,
       $routineName TEXT NOT NULL,
@@ -191,7 +200,8 @@ abstract final class DatabaseTables {
   static const String routineExerciseWeightIncrementKg = 'weight_increment_kg';
   static const String routineExerciseRestSeconds = 'rest_seconds';
 
-  static const String createRoutineExercisesTable = '''
+  static const String createRoutineExercisesTable =
+      '''
     CREATE TABLE IF NOT EXISTS $routineExercises (
       $routineExerciseId INTEGER PRIMARY KEY AUTOINCREMENT,
       $routineExerciseRoutineId INTEGER NOT NULL,
@@ -220,7 +230,8 @@ abstract final class DatabaseTables {
     'ALTER TABLE $routineExercises ADD COLUMN $routineExerciseWeightIncrementKg REAL',
   ];
 
-  static const String createRoutineExercisesLookupIndex = '''
+  static const String createRoutineExercisesLookupIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_routine_exercises_routine_day
     ON $routineExercises (
       $routineExerciseRoutineId,
@@ -241,7 +252,8 @@ abstract final class DatabaseTables {
   static const String workoutSessionEstimatedCalories = 'estimated_calories';
   static const String workoutSessionNotes = 'notes';
 
-  static const String createWorkoutSessionsTable = '''
+  static const String createWorkoutSessionsTable =
+      '''
     CREATE TABLE IF NOT EXISTS $workoutSessions (
       $workoutSessionId INTEGER PRIMARY KEY AUTOINCREMENT,
       $workoutSessionRoutineId INTEGER,
@@ -258,7 +270,8 @@ abstract final class DatabaseTables {
     )
   ''';
 
-  static const String createWorkoutSessionsEndedAtIndex = '''
+  static const String createWorkoutSessionsEndedAtIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_workout_sessions_ended_at
     ON $workoutSessions ($workoutSessionEndedAt DESC)
   ''';
@@ -278,7 +291,8 @@ abstract final class DatabaseTables {
   static const String workoutSetRir = 'rir';
   static const String workoutSetRpe = 'rpe';
 
-  static const String createWorkoutSetsTable = '''
+  static const String createWorkoutSetsTable =
+      '''
     CREATE TABLE IF NOT EXISTS $workoutSets (
       $workoutSetId INTEGER PRIMARY KEY AUTOINCREMENT,
       $workoutSetSessionId INTEGER NOT NULL,
@@ -311,7 +325,8 @@ abstract final class DatabaseTables {
     'ALTER TABLE $workoutSets ADD COLUMN $workoutSetRpe REAL',
   ];
 
-  static const String createWorkoutSetsSessionIndex = '''
+  static const String createWorkoutSetsSessionIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_workout_sets_session
     ON $workoutSets (
       $workoutSetSessionId,
@@ -320,7 +335,8 @@ abstract final class DatabaseTables {
     )
   ''';
 
-  static const String createWorkoutSetsExerciseHistoryIndex = '''
+  static const String createWorkoutSetsExerciseHistoryIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_workout_sets_exercise_history
     ON $workoutSets (
       $workoutSetExerciseId,
@@ -342,7 +358,8 @@ abstract final class DatabaseTables {
   static const String cardioNotes = 'notes';
   static const String cardioCreatedAt = 'created_at';
 
-  static const String createCardioSessionsTable = '''
+  static const String createCardioSessionsTable =
+      '''
     CREATE TABLE IF NOT EXISTS $cardioSessions (
       $cardioId INTEGER PRIMARY KEY AUTOINCREMENT,
       $cardioType TEXT NOT NULL,
@@ -357,7 +374,8 @@ abstract final class DatabaseTables {
     )
   ''';
 
-  static const String createCardioSessionsCreatedAtIndex = '''
+  static const String createCardioSessionsCreatedAtIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_cardio_sessions_created_at
     ON $cardioSessions ($cardioCreatedAt DESC)
   ''';
@@ -370,7 +388,8 @@ abstract final class DatabaseTables {
   static const String mobilityRoutineEstimatedMinutes = 'estimated_minutes';
   static const String mobilityRoutineDescription = 'description';
 
-  static const String createMobilityRoutinesTable = '''
+  static const String createMobilityRoutinesTable =
+      '''
     CREATE TABLE IF NOT EXISTS $mobilityRoutines (
       $mobilityRoutineId TEXT PRIMARY KEY,
       $mobilityRoutineName TEXT NOT NULL,
@@ -389,7 +408,8 @@ abstract final class DatabaseTables {
   static const String mobilityStepDurationSeconds = 'duration_seconds';
   static const String mobilityStepSideAware = 'side_aware';
 
-  static const String createMobilityStepsTable = '''
+  static const String createMobilityStepsTable =
+      '''
     CREATE TABLE IF NOT EXISTS $mobilitySteps (
       $mobilityStepId INTEGER PRIMARY KEY AUTOINCREMENT,
       $mobilityStepRoutineId TEXT NOT NULL,
@@ -404,7 +424,8 @@ abstract final class DatabaseTables {
     )
   ''';
 
-  static const String createMobilityStepsIndex = '''
+  static const String createMobilityStepsIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_mobility_steps_routine
     ON $mobilitySteps ($mobilityStepRoutineId, $mobilityStepOrderIndex)
   ''';
@@ -415,7 +436,8 @@ abstract final class DatabaseTables {
   static const String mobilityLogDurationSeconds = 'duration_seconds';
   static const String mobilityLogCompletedAt = 'completed_at';
 
-  static const String createMobilityLogsTable = '''
+  static const String createMobilityLogsTable =
+      '''
     CREATE TABLE IF NOT EXISTS $mobilityLogs (
       $mobilityLogId INTEGER PRIMARY KEY AUTOINCREMENT,
       $mobilityLogRoutineId TEXT NOT NULL,
@@ -427,7 +449,8 @@ abstract final class DatabaseTables {
     )
   ''';
 
-  static const String createMobilityLogsCompletedAtIndex = '''
+  static const String createMobilityLogsCompletedAtIndex =
+      '''
     CREATE INDEX IF NOT EXISTS idx_mobility_logs_completed_at
     ON $mobilityLogs ($mobilityLogCompletedAt DESC)
   ''';
@@ -443,7 +466,8 @@ abstract final class DatabaseTables {
   static const String mesocycleIsActive = 'is_active';
   static const String mesocycleNotes = 'notes';
 
-  static const String createMesocyclesTable = '''
+  static const String createMesocyclesTable =
+      '''
     CREATE TABLE IF NOT EXISTS $mesocycles (
       $mesocycleId INTEGER PRIMARY KEY AUTOINCREMENT,
       $mesocycleName TEXT NOT NULL,
@@ -466,7 +490,8 @@ abstract final class DatabaseTables {
   static const String draftNotes = 'notes';
   static const String draftPayloadJson = 'payload_json';
 
-  static const String createActiveWorkoutDraftsTable = '''
+  static const String createActiveWorkoutDraftsTable =
+      '''
     CREATE TABLE IF NOT EXISTS $activeWorkoutDrafts (
       $draftId INTEGER PRIMARY KEY CHECK ($draftId = 1),
       $draftRoutineId INTEGER,

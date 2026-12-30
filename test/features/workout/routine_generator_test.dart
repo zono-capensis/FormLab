@@ -7,44 +7,51 @@ import 'package:formlab/features/workout/domain/routine_generator_service.dart';
 void main() {
   const generator = RoutineGeneratorService();
 
-  test('selects correct split for 2, 3, 4 and 5 days without same-day duplicates', () {
-    for (final days in RoutineGeneratorService.supportedDays) {
-      final routine = generator.generate(
-        catalog: initialExerciseSeed,
-        config: RoutineGeneratorConfig(
-          daysPerWeek: days,
-          estimatedMinutes: 60,
-          goal: RoutineGoal.recomposition,
-          equipmentOptions: const <GeneratorEquipmentOption>{
-            GeneratorEquipmentOption.fullGym,
-          },
-        ),
-      );
+  test(
+    'selects correct split for 2, 3, 4 and 5 days without same-day duplicates',
+    () {
+      for (final days in RoutineGeneratorService.supportedDays) {
+        final routine = generator.generate(
+          catalog: initialExerciseSeed,
+          config: RoutineGeneratorConfig(
+            daysPerWeek: days,
+            estimatedMinutes: 60,
+            goal: RoutineGoal.recomposition,
+            equipmentOptions: const <GeneratorEquipmentOption>{
+              GeneratorEquipmentOption.fullGym,
+            },
+          ),
+        );
 
-      expect(routine.isGenerated, isTrue);
-      expect(routine.daysPerWeek, days);
-      expect(routine.days, hasLength(days));
+        expect(routine.isGenerated, isTrue);
+        expect(routine.daysPerWeek, days);
+        expect(routine.days, hasLength(days));
 
-      for (final day in routine.days) {
-        final ids = day.exercises.map((e) => e.exerciseId).toList();
-        expect(ids.toSet().length, ids.length, reason: 'No duplicates in ${day.dayName}');
-        expect(day.exercises.length, 6);
+        for (final day in routine.days) {
+          final ids = day.exercises.map((e) => e.exerciseId).toList();
+          expect(
+            ids.toSet().length,
+            ids.length,
+            reason: 'No duplicates in ${day.dayName}',
+          );
+          expect(day.exercises.length, 6);
+        }
+
+        if (days == 2 || days == 3) {
+          expect(routine.days.first.dayName, contains('Full Body'));
+        } else if (days == 4) {
+          expect(routine.days[0].dayName, 'Torso A');
+          expect(routine.days[1].dayName, 'Pierna A');
+          expect(routine.days[2].dayName, 'Torso B');
+          expect(routine.days[3].dayName, 'Pierna B');
+        } else {
+          expect(routine.days[0].dayName, contains('Push'));
+          expect(routine.days[1].dayName, contains('Pull'));
+          expect(routine.days[2].dayName, contains('Legs'));
+        }
       }
-
-      if (days == 2 || days == 3) {
-        expect(routine.days.first.dayName, contains('Full Body'));
-      } else if (days == 4) {
-        expect(routine.days[0].dayName, 'Torso A');
-        expect(routine.days[1].dayName, 'Pierna A');
-        expect(routine.days[2].dayName, 'Torso B');
-        expect(routine.days[3].dayName, 'Pierna B');
-      } else {
-        expect(routine.days[0].dayName, contains('Push'));
-        expect(routine.days[1].dayName, contains('Pull'));
-        expect(routine.days[2].dayName, contains('Legs'));
-      }
-    }
-  });
+    },
+  );
 
   test('adjusts exercise volume by session duration and reps/rest by goal', () {
     final shortStrength = generator.generate(
@@ -79,7 +86,10 @@ void main() {
     final hypertrophyCompound = longHypertrophy.days.first.exercises.first;
 
     expect(strengthCompound.targetReps, '4-6');
-    expect(strengthCompound.restSeconds, greaterThan(hypertrophyCompound.restSeconds));
+    expect(
+      strengthCompound.restSeconds,
+      greaterThan(hypertrophyCompound.restSeconds),
+    );
     expect(hypertrophyCompound.targetReps, '8-10');
   });
 

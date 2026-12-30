@@ -54,7 +54,9 @@ class Mesocycle {
       currentWeek: map[DatabaseTables.mesocycleCurrentWeek] as int,
       includeDeloadWeek:
           (map[DatabaseTables.mesocycleIncludeDeloadWeek] as int) == 1,
-      startDate: DateTime.parse(map[DatabaseTables.mesocycleStartDate] as String),
+      startDate: DateTime.parse(
+        map[DatabaseTables.mesocycleStartDate] as String,
+      ),
       isActive: (map[DatabaseTables.mesocycleIsActive] as int) == 1,
       notes: map[DatabaseTables.mesocycleNotes] as String?,
     );

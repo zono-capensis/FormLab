@@ -250,7 +250,10 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+                  borderSide: BorderSide(
+                    color: colorScheme.primary,
+                    width: 1.5,
+                  ),
                 ),
               ),
             ),
@@ -379,62 +382,62 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _exercises.isEmpty
-                    ? _EmptyCatalogState(onClearFilters: _clearFilters)
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                        itemCount: _exercises.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) {
-                          final exercise = _exercises[index];
-                          final card = ExerciseCard(
-                            exercise: exercise,
-                            onTap: () =>
-                                ExerciseDetailSheet.show(context, exercise),
-                          );
-                          if (!exercise.isCustom) {
-                            return card;
-                          }
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              card,
-                              Padding(
-                                padding: const EdgeInsets.only(top: 4),
-                                child: Row(
-                                  children: <Widget>[
-                                    StatusPill(
-                                      label: l10n.customExerciseBadge,
-                                      color: colorScheme.primary,
-                                      icon: Icons.star_outline_rounded,
-                                    ),
-                                    const Spacer(),
-                                    TextButton.icon(
-                                      onPressed: () =>
-                                          _openCreateOrEditCustomExercise(
-                                            initial: exercise,
-                                          ),
-                                      icon: const Icon(
-                                        Icons.edit_outlined,
-                                        size: 16,
-                                      ),
-                                      label: Text(l10n.commonEdit),
-                                    ),
-                                    TextButton.icon(
-                                      onPressed: () =>
-                                          _deleteCustomExercise(exercise),
-                                      icon: const Icon(
-                                        Icons.delete_outline_rounded,
-                                        size: 16,
-                                      ),
-                                      label: Text(l10n.commonDelete),
-                                    ),
-                                  ],
+                ? _EmptyCatalogState(onClearFilters: _clearFilters)
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    itemCount: _exercises.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final exercise = _exercises[index];
+                      final card = ExerciseCard(
+                        exercise: exercise,
+                        onTap: () =>
+                            ExerciseDetailSheet.show(context, exercise),
+                      );
+                      if (!exercise.isCustom) {
+                        return card;
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          card,
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Row(
+                              children: <Widget>[
+                                StatusPill(
+                                  label: l10n.customExerciseBadge,
+                                  color: colorScheme.primary,
+                                  icon: Icons.star_outline_rounded,
                                 ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+                                const Spacer(),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      _openCreateOrEditCustomExercise(
+                                        initial: exercise,
+                                      ),
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 16,
+                                  ),
+                                  label: Text(l10n.commonEdit),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      _deleteCustomExercise(exercise),
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 16,
+                                  ),
+                                  label: Text(l10n.commonDelete),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -443,10 +446,7 @@ class _ExerciseCatalogPageState extends State<ExerciseCatalogPage> {
 }
 
 class _FilterChipRow extends StatelessWidget {
-  const _FilterChipRow({
-    required this.label,
-    required this.chips,
-  });
+  const _FilterChipRow({required this.label, required this.chips});
 
   final String label;
   final List<Widget> chips;

@@ -683,5 +683,7 @@
   "settingsBackupRestorePreviewTitle": "Confirmar restauración",
   "settingsBackupRestorePreviewSummary": "Se encontraron {routines} rutinas, {sessions} sesiones ({sets} series), {checkins} check-ins, {mesocycles} mesociclos y {customExercises} ejercicios propios. Los registros existentes se conservan.",
   "settingsBackupRestoreConfirmBtn": "Restaurar y fusionar",
-  "settingsBackupRestoreSuccessMsg": "Respaldo restaurado: +{routines} rutinas, +{sessions} sesiones, +{customExercises} ejercicios propios."
+  "settingsBackupRestoreSuccessMsg": "Respaldo restaurado: +{routines} rutinas, +{sessions} sesiones, +{customExercises} ejercicios propios.",
+  "medicalDisclaimerTitle": "Aviso de salud y seguridad",
+  "medicalDisclaimerBody": "Las recomendaciones de entrenamiento, bajo impacto articular y del Coach IA son solo informativas y no sustituyen el diagnóstico ni la asesoría médica o fisioterapéutica profesional."
 }

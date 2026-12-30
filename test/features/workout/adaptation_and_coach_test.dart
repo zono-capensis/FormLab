@@ -65,42 +65,50 @@ Map<String, Object?> _okContentPayload(String text) => <String, Object?>{
 void main() {
   const service = ExerciseAdaptationService();
 
-  Exercise byId(String id) =>
-      initialExerciseSeed.firstWhere((e) => e.id == id);
+  Exercise byId(String id) => initialExerciseSeed.firstWhere((e) => e.id == id);
 
   group('ExerciseAdaptationService', () {
-    test('swaps for unavailable equipment preserving muscle and pattern first', () {
-      final bench = byId('barbell_bench_press');
-      final alts = service.findSwapAlternatives(
-        current: bench,
-        catalog: initialExerciseSeed,
-        reason: SwapReason.equipmentUnavailable,
-      );
+    test(
+      'swaps for unavailable equipment preserving muscle and pattern first',
+      () {
+        final bench = byId('barbell_bench_press');
+        final alts = service.findSwapAlternatives(
+          current: bench,
+          catalog: initialExerciseSeed,
+          reason: SwapReason.equipmentUnavailable,
+        );
 
-      expect(alts, isNotEmpty);
-      expect(
-        alts.every((s) => s.exercise.equipment != bench.equipment),
-        isTrue,
-      );
-      expect(alts.first.exercise.primaryMuscle, MuscleGroup.chest);
-      expect(alts.first.exercise.movementPattern, MovementPattern.horizontalPush);
-    });
+        expect(alts, isNotEmpty);
+        expect(
+          alts.every((s) => s.exercise.equipment != bench.equipment),
+          isTrue,
+        );
+        expect(alts.first.exercise.primaryMuscle, MuscleGroup.chest);
+        expect(
+          alts.first.exercise.movementPattern,
+          MovementPattern.horizontalPush,
+        );
+      },
+    );
 
-    test('swaps for lower fatigue selecting strictly lower fatigue when available', () {
-      final squat = byId('barbell_back_squat');
-      final alts = service.findSwapAlternatives(
-        current: squat,
-        catalog: initialExerciseSeed,
-        reason: SwapReason.lowerFatigue,
-      );
+    test(
+      'swaps for lower fatigue selecting strictly lower fatigue when available',
+      () {
+        final squat = byId('barbell_back_squat');
+        final alts = service.findSwapAlternatives(
+          current: squat,
+          catalog: initialExerciseSeed,
+          reason: SwapReason.lowerFatigue,
+        );
 
-      expect(alts, isNotEmpty);
-      expect(
-        alts.every((s) => s.exercise.fatigueLevel != FatigueLevel.high),
-        isTrue,
-      );
-      expect(alts.first.exercise.primaryMuscle, MuscleGroup.quads);
-    });
+        expect(alts, isNotEmpty);
+        expect(
+          alts.every((s) => s.exercise.fatigueLevel != FatigueLevel.high),
+          isTrue,
+        );
+        expect(alts.first.exercise.primaryMuscle, MuscleGroup.quads);
+      },
+    );
 
     test('swaps for joint-friendly tags (low_back_safe, wrist_friendly, knee_friendly)', () {
       final row = byId('barbell_bent_over_row');
@@ -147,74 +155,90 @@ void main() {
   });
 
   group('GeminiCoachService', () {
-    test('uses 25s chat timeout, 20s test timeout and sufficient maxOutputTokens', () {
-      final coach = GeminiCoachService(
-        settingsRepository: AiSettingsRepository(useInMemoryStore: true),
-      );
-      expect(coach.timeout, const Duration(seconds: 25));
-      expect(coach.testTimeout, const Duration(seconds: 20));
-      expect(GeminiCoachService.testMaxOutputTokens, greaterThanOrEqualTo(256));
-      expect(GeminiCoachService.chatMaxOutputTokens, greaterThanOrEqualTo(512));
-    });
+    test(
+      'uses 25s chat timeout, 20s test timeout and sufficient maxOutputTokens',
+      () {
+        final coach = GeminiCoachService(
+          settingsRepository: AiSettingsRepository(useInMemoryStore: true),
+        );
+        expect(coach.timeout, const Duration(seconds: 25));
+        expect(coach.testTimeout, const Duration(seconds: 20));
+        expect(
+          GeminiCoachService.testMaxOutputTokens,
+          greaterThanOrEqualTo(256),
+        );
+        expect(
+          GeminiCoachService.chatMaxOutputTokens,
+          greaterThanOrEqualTo(512),
+        );
+      },
+    );
 
-    test('extractVisibleText skips thought:true parts and joins all visible parts', () {
-      final raw = jsonEncode(<String, Object?>{
-        'candidates': <Object>[
-          <String, Object?>{
-            'content': <String, Object?>{
-              'parts': <Object>[
-                <String, Object?>{
-                  'thought': true,
-                  'text': 'Internal reasoning chain that should not be shown.',
-                },
-                <String, Object?>{'text': 'O'},
-                <String, Object?>{'text': 'K'},
-              ],
+    test(
+      'extractVisibleText skips thought:true parts and joins all visible parts',
+      () {
+        final raw = jsonEncode(<String, Object?>{
+          'candidates': <Object>[
+            <String, Object?>{
+              'content': <String, Object?>{
+                'parts': <Object>[
+                  <String, Object?>{
+                    'thought': true,
+                    'text':
+                        'Internal reasoning chain that should not be shown.',
+                  },
+                  <String, Object?>{'text': 'O'},
+                  <String, Object?>{'text': 'K'},
+                ],
+              },
             },
-          },
-        ],
-      });
+          ],
+        });
 
-      expect(GeminiCoachService.extractVisibleText(raw), 'OK');
+        expect(GeminiCoachService.extractVisibleText(raw), 'OK');
 
-      final thoughtOnly = jsonEncode(<String, Object?>{
-        'candidates': <Object>[
-          <String, Object?>{
-            'finishReason': 'MAX_TOKENS',
-            'content': <String, Object?>{
-              'parts': <Object>[
-                <String, Object?>{
-                  'thought': true,
-                  'text': 'Only thinking tokens were emitted.',
-                },
-              ],
+        final thoughtOnly = jsonEncode(<String, Object?>{
+          'candidates': <Object>[
+            <String, Object?>{
+              'finishReason': 'MAX_TOKENS',
+              'content': <String, Object?>{
+                'parts': <Object>[
+                  <String, Object?>{
+                    'thought': true,
+                    'text': 'Only thinking tokens were emitted.',
+                  },
+                ],
+              },
             },
-          },
-        ],
-      });
-      expect(GeminiCoachService.extractVisibleText(thoughtOnly), isNull);
-    });
+          ],
+        });
+        expect(GeminiCoachService.extractVisibleText(thoughtOnly), isNull);
+      },
+    );
 
-    test('falls back cleanly to offline engine when no API key is configured', () async {
-      final coach = GeminiCoachService(
-        settingsRepository: AiSettingsRepository(useInMemoryStore: true),
-      );
+    test(
+      'falls back cleanly to offline engine when no API key is configured',
+      () async {
+        final coach = GeminiCoachService(
+          settingsRepository: AiSettingsRepository(useInMemoryStore: true),
+        );
 
-      final advice = await coach.askSessionAdjustment(
-        userQuestion: 'Solo tengo 30 min hoy y me duele la espalda baja',
-        sessionTitle: 'Torso A',
-        currentExercises: <Exercise>[
-          byId('barbell_bench_press'),
-          byId('barbell_bent_over_row'),
-        ],
-        catalog: initialExerciseSeed,
-      );
+        final advice = await coach.askSessionAdjustment(
+          userQuestion: 'Solo tengo 30 min hoy y me duele la espalda baja',
+          sessionTitle: 'Torso A',
+          currentExercises: <Exercise>[
+            byId('barbell_bench_press'),
+            byId('barbell_bent_over_row'),
+          ],
+          catalog: initialExerciseSeed,
+        );
 
-      expect(advice.fromAi, isFalse);
-      expect(advice.sourceLabel, 'Motor Offline');
-      expect(advice.message, contains('3-4 ejercicios'));
-      expect(advice.suggestedSwaps, isNotEmpty);
-    });
+        expect(advice.fromAi, isFalse);
+        expect(advice.sourceLabel, 'Motor Offline');
+        expect(advice.message, contains('3-4 ejercicios'));
+        expect(advice.suggestedSwaps, isNotEmpty);
+      },
+    );
 
     test('listAvailableModels prioritizes ChefLab model (gemini-3.5-flash-lite) and sends API key only in header', () async {
       Uri? listUri;
@@ -242,15 +266,12 @@ void main() {
       expect(listUri.toString(), isNot(contains('key=')));
       expect(headerKey, 'test-key-xyz');
       final ids = discovery.models.map((m) => m.id).toList();
-      expect(
-        ids,
-        <String>[
-          'gemini-3.5-flash-lite',
-          'gemini-3-flash-lite',
-          'gemini-3-flash-preview',
-          'gemini-3-pro',
-        ],
-      );
+      expect(ids, <String>[
+        'gemini-3.5-flash-lite',
+        'gemini-3-flash-lite',
+        'gemini-3-flash-preview',
+        'gemini-3-pro',
+      ]);
       expect(ids, isNot(contains('text-embedding-004')));
       expect(ids, isNot(contains('imagen-3.0-generate-002')));
       expect(ids, isNot(contains('gemini-3-flash-tts')));
@@ -268,7 +289,8 @@ void main() {
         generateUri = request.url;
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         sentMaxOutputTokens =
-            (body['generationConfig'] as Map<String, dynamic>)['maxOutputTokens']
+            (body['generationConfig']
+                    as Map<String, dynamic>)['maxOutputTokens']
                 as int?;
         return http.Response(
           jsonEncode(
@@ -318,9 +340,12 @@ void main() {
         attemptedModels.add(request.url.path);
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         testMaxTokensSent =
-            (body['generationConfig'] as Map<String, dynamic>)['maxOutputTokens']
+            (body['generationConfig']
+                    as Map<String, dynamic>)['maxOutputTokens']
                 as int?;
-        if (request.url.path.contains('gemini-3.5-flash-lite:generateContent')) {
+        if (request.url.path.contains(
+          'gemini-3.5-flash-lite:generateContent',
+        )) {
           return http.Response(
             jsonEncode(<String, Object?>{
               'error': <String, Object?>{
@@ -334,7 +359,9 @@ void main() {
         if (request.url.path.contains('gemini-3-flash-lite:generateContent')) {
           throw TimeoutException('Simulated timeout');
         }
-        if (request.url.path.contains('gemini-3-flash-preview:generateContent')) {
+        if (request.url.path.contains(
+          'gemini-3-flash-preview:generateContent',
+        )) {
           // Thought-only response with no visible text part -> retries next model.
           return http.Response(
             jsonEncode(<String, Object?>{
@@ -343,10 +370,7 @@ void main() {
                   'finishReason': 'MAX_TOKENS',
                   'content': <String, Object?>{
                     'parts': <Object>[
-                      <String, Object?>{
-                        'thought': true,
-                        'text': 'thinking...',
-                      },
+                      <String, Object?>{'thought': true, 'text': 'thinking...'},
                     ],
                   },
                 },
@@ -387,87 +411,98 @@ void main() {
       expect(attemptedModels, hasLength(4));
     });
 
-    test('stops immediately on HTTP 401/403 and falls back offline in Coach', () async {
-      final mockClient = MockClient(
-        (_) async => http.Response(
-          jsonEncode(<String, Object?>{
-            'error': <String, Object?>{
-              'code': 401,
-              'message': 'Invalid API key',
-            },
-          }),
-          401,
-        ),
-      );
-
-      final coach = GeminiCoachService(
-        settingsRepository: AiSettingsRepository(
-          inMemoryApiKey: 'invalid-test-key',
-        ),
-        httpClient: mockClient,
-        retryBackoff: Duration.zero,
-      );
-
-      final advice = await coach.explainExerciseSwap(
-        original: byId('barbell_bench_press'),
-        replacement: byId('machine_chest_press'),
-        reason: SwapReason.lowerFatigue,
-      );
-
-      expect(advice.fromAi, isFalse);
-      expect(advice.statusNote, contains('API Key inválida'));
-      expect(advice.message, contains('Press de pecho en máquina convergente'));
-    });
-
-    test('distinguishes HTTP 400, 429 and 503 diagnostics in testConnection', () async {
-      Future<GeminiConnectionTestResult> runWithGenerateStatus(
-        int code,
-        String apiMessage,
-      ) {
-        final mockClient = MockClient((request) async {
-          if (request.method == 'GET') {
-            return http.Response(
-              jsonEncode(<String, Object?>{
-                'models': <Object>[
-                  <String, Object?>{
-                    'name': 'models/gemini-3.5-flash-lite',
-                    'displayName': 'Gemini 3.5 Flash Lite',
-                    'supportedGenerationMethods': <String>['generateContent'],
-                  },
-                ],
-              }),
-              200,
-            );
-          }
-          return http.Response(
+    test(
+      'stops immediately on HTTP 401/403 and falls back offline in Coach',
+      () async {
+        final mockClient = MockClient(
+          (_) async => http.Response(
             jsonEncode(<String, Object?>{
-              'error': <String, Object?>{'code': code, 'message': apiMessage},
+              'error': <String, Object?>{
+                'code': 401,
+                'message': 'Invalid API key',
+              },
             }),
-            code,
-          );
-        });
+            401,
+          ),
+        );
+
         final coach = GeminiCoachService(
-          settingsRepository: AiSettingsRepository(inMemoryApiKey: 'test-key'),
+          settingsRepository: AiSettingsRepository(
+            inMemoryApiKey: 'invalid-test-key',
+          ),
           httpClient: mockClient,
           retryBackoff: Duration.zero,
         );
-        return coach.testConnection();
-      }
 
-      final r400 = await runWithGenerateStatus(400, 'API key not valid.');
-      expect(r400.success, isFalse);
-      expect(r400.statusCode, 400);
-      expect(r400.errorReason, contains('API Key inválida'));
+        final advice = await coach.explainExerciseSwap(
+          original: byId('barbell_bench_press'),
+          replacement: byId('machine_chest_press'),
+          reason: SwapReason.lowerFatigue,
+        );
 
-      final r429 = await runWithGenerateStatus(429, 'Quota exceeded');
-      expect(r429.success, isFalse);
-      expect(r429.statusCode, 429);
-      expect(r429.errorReason, contains('cuota'));
+        expect(advice.fromAi, isFalse);
+        expect(advice.statusNote, contains('API Key inválida'));
+        expect(
+          advice.message,
+          contains('Press de pecho en máquina convergente'),
+        );
+      },
+    );
 
-      final r503 = await runWithGenerateStatus(503, 'Service unavailable');
-      expect(r503.success, isFalse);
-      expect(r503.statusCode, 503);
-      expect(r503.errorReason, contains('sobrecargado'));
-    });
+    test(
+      'distinguishes HTTP 400, 429 and 503 diagnostics in testConnection',
+      () async {
+        Future<GeminiConnectionTestResult> runWithGenerateStatus(
+          int code,
+          String apiMessage,
+        ) {
+          final mockClient = MockClient((request) async {
+            if (request.method == 'GET') {
+              return http.Response(
+                jsonEncode(<String, Object?>{
+                  'models': <Object>[
+                    <String, Object?>{
+                      'name': 'models/gemini-3.5-flash-lite',
+                      'displayName': 'Gemini 3.5 Flash Lite',
+                      'supportedGenerationMethods': <String>['generateContent'],
+                    },
+                  ],
+                }),
+                200,
+              );
+            }
+            return http.Response(
+              jsonEncode(<String, Object?>{
+                'error': <String, Object?>{'code': code, 'message': apiMessage},
+              }),
+              code,
+            );
+          });
+          final coach = GeminiCoachService(
+            settingsRepository: AiSettingsRepository(
+              inMemoryApiKey: 'test-key',
+            ),
+            httpClient: mockClient,
+            retryBackoff: Duration.zero,
+          );
+          return coach.testConnection();
+        }
+
+        final r400 = await runWithGenerateStatus(400, 'API key not valid.');
+        expect(r400.success, isFalse);
+        expect(r400.statusCode, 400);
+        expect(r400.errorReason, contains('API Key inválida'));
+
+        final r429 = await runWithGenerateStatus(429, 'Quota exceeded');
+        expect(r429.success, isFalse);
+        expect(r429.statusCode, 429);
+        expect(r429.errorReason, contains('cuota'));
+
+        final r503 = await runWithGenerateStatus(503, 'Service unavailable');
+        expect(r503.success, isFalse);
+        expect(r503.statusCode, 503);
+        expect(r503.errorReason, contains('sobrecargado'));
+      },
+    );
   });
 }

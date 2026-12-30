@@ -183,10 +183,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    current.displayName,
-                    style: theme.textTheme.titleMedium,
-                  ),
+                  Text(current.displayName, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 16),
                   Row(
                     children: <Widget>[
@@ -201,10 +198,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                             : null,
                         icon: const Icon(Icons.remove_circle_outline),
                       ),
-                      Text(
-                        '$sets',
-                        style: theme.textTheme.titleMedium,
-                      ),
+                      Text('$sets', style: theme.textTheme.titleMedium),
                       IconButton(
                         onPressed: sets < 10
                             ? () => setModalState(() => sets++)
@@ -333,11 +327,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
           ),
       ];
       builtDays.add(
-        RoutineDay(
-          dayIndex: d + 1,
-          dayName: dayName,
-          exercises: items,
-        ),
+        RoutineDay(dayIndex: d + 1, dayName: dayName, exercises: items),
       );
     }
 
@@ -365,10 +355,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
@@ -579,10 +566,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
                                     _currentDay.exercises.removeAt(index);
                                   });
                                 },
-                                icon: const Icon(
-                                  Icons.close_rounded,
-                                  size: 19,
-                                ),
+                                icon: const Icon(Icons.close_rounded, size: 19),
                               ),
                               ReorderableDragStartListener(
                                 index: index,
@@ -637,10 +621,7 @@ class _RoutineBuilderPageState extends State<RoutineBuilderPage> {
 }
 
 class _EditableDay {
-  _EditableDay({
-    required this.name,
-    required this.exercises,
-  });
+  _EditableDay({required this.name, required this.exercises});
 
   String name;
   final List<RoutineExercise> exercises;

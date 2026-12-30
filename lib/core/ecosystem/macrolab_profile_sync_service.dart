@@ -83,10 +83,9 @@ class MacroLabImportPreview {
 /// Servicio de sincronización biométrica **MacroLab → FormLab** vía JSON o Deep Link
 /// (`formlab://profile?weight=...&height=...&bf=...&goal=...`).
 class MacroLabProfileSyncService {
-  MacroLabProfileSyncService({
-    MethodChannel? deepLinkChannel,
-  }) : _deepLinkChannel =
-           deepLinkChannel ?? const MethodChannel(deepLinkChannelName);
+  MacroLabProfileSyncService({MethodChannel? deepLinkChannel})
+    : _deepLinkChannel =
+          deepLinkChannel ?? const MethodChannel(deepLinkChannelName);
 
   static const String deepLinkChannelName =
       'com.zonocapensis.formlab/deep_links';
@@ -128,14 +127,13 @@ class MacroLabProfileSyncService {
     final nestedProfile = map['profile'] is Map<String, dynamic>
         ? map['profile'] as Map<String, dynamic>
         : map['user'] is Map<String, dynamic>
-            ? map['user'] as Map<String, dynamic>
-            : null;
+        ? map['user'] as Map<String, dynamic>
+        : null;
     final data = nestedProfile ?? map;
 
-    final source =
-        (map['source'] as String?)?.trim().isNotEmpty == true
-            ? (map['source'] as String).trim()
-            : 'macrolab';
+    final source = (map['source'] as String?)?.trim().isNotEmpty == true
+        ? (map['source'] as String).trim()
+        : 'macrolab';
     final schemaVersion = _parseInt(map['schemaVersion']) ?? 1;
 
     final weight = _parsePositiveDouble(
@@ -191,8 +189,7 @@ class MacroLabProfileSyncService {
 
     // Acepta también un JSON legacy con `source: macrolab` aunque traiga campos
     // parciales, pero rechaza objetos completamente ajenos sin ningún campo útil.
-    if (!payload.hasAnyBiometricField &&
-        source.toLowerCase() != 'macrolab') {
+    if (!payload.hasAnyBiometricField && source.toLowerCase() != 'macrolab') {
       return null;
     }
     return payload;
@@ -285,7 +282,8 @@ class MacroLabProfileSyncService {
 
     final effectiveUpdatedAt =
         incomingUpdatedAt != null &&
-            (localUpdatedAt == null || incomingUpdatedAt.isAfter(localUpdatedAt))
+            (localUpdatedAt == null ||
+                incomingUpdatedAt.isAfter(localUpdatedAt))
         ? incomingUpdatedAt
         : syncTime;
 

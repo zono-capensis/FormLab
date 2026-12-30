@@ -16,9 +16,7 @@ void main() {
 
   group('MacroLab JSON export contract', () {
     test('always includes source="formlab", schemaVersion=1 and full schema keys on rest days', () async {
-      final service = EcosystemSyncService(
-        inMemoryHealthConnectEnabled: false,
-      );
+      final service = EcosystemSyncService(inMemoryHealthConnectEnabled: false);
 
       final export = await service.buildDailyExport(
         date: DateTime(2026, 12, 20, 10, 0),
@@ -53,9 +51,7 @@ void main() {
     });
 
     test('classifies tipoEntreno across fuerza, cardio, movilidad and fuerza_y_cardio while preserving contract metadata', () async {
-      final service = EcosystemSyncService(
-        inMemoryHealthConnectEnabled: false,
-      );
+      final service = EcosystemSyncService(inMemoryHealthConnectEnabled: false);
       final day = DateTime(2026, 12, 20, 9, 0);
 
       final strengthOnly = await service.buildDailyExport(
@@ -197,9 +193,7 @@ void main() {
 
   group('ChefLab Deep Link URI contract', () {
     test('formats cheflab://recipes URI with required query parameters and trims workout_type', () {
-      final service = EcosystemSyncService(
-        inMemoryHealthConnectEnabled: false,
-      );
+      final service = EcosystemSyncService(inMemoryHealthConnectEnabled: false);
 
       final uri = service.buildChefLabPostWorkoutUri(
         caloriesBurned: 420,
@@ -218,25 +212,28 @@ void main() {
       );
     });
 
-    test('falls back to 350 kcal and omits workout_type when blank or zero', () {
-      final service = EcosystemSyncService(
-        inMemoryHealthConnectEnabled: false,
-      );
+    test(
+      'falls back to 350 kcal and omits workout_type when blank or zero',
+      () {
+        final service = EcosystemSyncService(
+          inMemoryHealthConnectEnabled: false,
+        );
 
-      final uri = service.buildChefLabPostWorkoutUri(
-        caloriesBurned: 0,
-        workoutType: '   ',
-      );
+        final uri = service.buildChefLabPostWorkoutUri(
+          caloriesBurned: 0,
+          workoutType: '   ',
+        );
 
-      expect(uri.scheme, 'cheflab');
-      expect(uri.host, 'recipes');
-      expect(uri.queryParameters['kcal_burned'], '350');
-      expect(uri.queryParameters.containsKey('workout_type'), isFalse);
-      expect(
-        service.buildChefLabFallbackPrompt(caloriesBurned: -10),
-        'Receta alta en proteína para post-entreno (~350 kcal quemadas)',
-      );
-    });
+        expect(uri.scheme, 'cheflab');
+        expect(uri.host, 'recipes');
+        expect(uri.queryParameters['kcal_burned'], '350');
+        expect(uri.queryParameters.containsKey('workout_type'), isFalse);
+        expect(
+          service.buildChefLabFallbackPrompt(caloriesBurned: -10),
+          'Receta alta en proteína para post-entreno (~350 kcal quemadas)',
+        );
+      },
+    );
 
     test('reports launched=true on success and degrades gracefully when launcher throws', () async {
       Uri? launchedUri;

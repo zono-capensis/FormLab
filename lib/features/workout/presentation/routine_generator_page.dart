@@ -160,9 +160,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
         ? preview.name
         : _nameController.text.trim();
 
-    await _routineRepository.saveRoutine(
-      preview.copyWith(name: finalName),
-    );
+    await _routineRepository.saveRoutine(preview.copyWith(name: finalName));
     if (mounted) {
       Navigator.of(context).pop(true);
     }
@@ -250,10 +248,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                l10n.generatorTimeTitle,
-                style: theme.textTheme.titleSmall,
-              ),
+              Text(l10n.generatorTimeTitle, style: theme.textTheme.titleSmall),
               const SizedBox(height: 4),
               Text(
                 l10n.generatorTimeDesc,
@@ -284,10 +279,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                l10n.generatorGoalTitle,
-                style: theme.textTheme.titleSmall,
-              ),
+              Text(l10n.generatorGoalTitle, style: theme.textTheme.titleSmall),
               const SizedBox(height: 4),
               Text(
                 l10n.generatorGoalDesc,
@@ -536,10 +528,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
               const SizedBox(height: 12),
               Row(
                 children: <Widget>[
-                  Text(
-                    currentDay.dayName,
-                    style: theme.textTheme.titleMedium,
-                  ),
+                  Text(currentDay.dayName, style: theme.textTheme.titleMedium),
                   const Spacer(),
                   Text(
                     l10n.routineDetailDayMeta(
@@ -555,10 +544,7 @@ class _RoutineGeneratorPageState extends State<RoutineGeneratorPage> {
               const SizedBox(height: 10),
               for (var i = 0; i < currentDay.exercises.length; i++) ...<Widget>[
                 if (i > 0) const SizedBox(height: 10),
-                RoutineExerciseTile(
-                  item: currentDay.exercises[i],
-                  index: i,
-                ),
+                RoutineExerciseTile(item: currentDay.exercises[i], index: i),
               ],
             ],
           ),

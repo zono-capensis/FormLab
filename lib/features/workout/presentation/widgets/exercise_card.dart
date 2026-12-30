@@ -51,11 +51,7 @@ abstract final class ExerciseVisualHelpers {
 
 /// Tarjeta limpia de ejercicio para el explorador del catálogo.
 class ExerciseCard extends StatelessWidget {
-  const ExerciseCard({
-    super.key,
-    required this.exercise,
-    required this.onTap,
-  });
+  const ExerciseCard({super.key, required this.exercise, required this.onTap});
 
   final Exercise exercise;
   final VoidCallback onTap;
@@ -90,10 +86,11 @@ class ExerciseCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: (exercise.environment == ExerciseEnvironment.pool
-                          ? colorScheme.secondary
-                          : colorScheme.primary)
-                      .withValues(alpha: 0.12),
+                  color:
+                      (exercise.environment == ExerciseEnvironment.pool
+                              ? colorScheme.secondary
+                              : colorScheme.primary)
+                          .withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -166,10 +163,7 @@ class ExerciseCard extends StatelessWidget {
 }
 
 class _CompactMetaBadge extends StatelessWidget {
-  const _CompactMetaBadge({
-    required this.icon,
-    required this.label,
-  });
+  const _CompactMetaBadge({required this.icon, required this.label});
 
   final IconData icon;
   final String label;

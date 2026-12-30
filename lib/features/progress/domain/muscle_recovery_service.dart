@@ -136,7 +136,8 @@ class MuscleRecoveryService {
       }
       final hoursSince = referenceNow.difference(sessionEnd).inMinutes / 60.0;
       final in7Days = !sessionEnd.isBefore(sevenDaysAgo);
-      final inFatigueWindow = hoursSince >= 0 && hoursSince <= fatigueWindowHours;
+      final inFatigueWindow =
+          hoursSince >= 0 && hoursSince <= fatigueWindowHours;
 
       for (final set in session.sets) {
         // Regla crítica: las series warmup nunca suman fatiga ni series efectivas.
@@ -167,18 +168,19 @@ class MuscleRecoveryService {
           continue;
         }
 
-        final timeDecay =
-            (1.0 - (hoursSince / fatigueWindowHours)).clamp(0.0, 1.0);
+        final timeDecay = (1.0 - (hoursSince / fatigueWindowHours)).clamp(
+          0.0,
+          1.0,
+        );
         final effortMultiplier = _effortMultiplierFor(set);
-        final setFatigue =
-            baseFatiguePerSet * effortMultiplier * timeDecay;
+        final setFatigue = baseFatiguePerSet * effortMultiplier * timeDecay;
 
         for (final zone in primaryZones) {
           fatigueByZone[zone] = (fatigueByZone[zone] ?? 0.0) + setFatigue;
         }
         for (final zone in secondaryZones) {
-          fatigueByZone[zone] = (fatigueByZone[zone] ?? 0.0) +
-              setFatigue * secondaryMuscleFactor;
+          fatigueByZone[zone] =
+              (fatigueByZone[zone] ?? 0.0) + setFatigue * secondaryMuscleFactor;
         }
       }
     }
@@ -274,7 +276,9 @@ class MuscleRecoveryService {
       if (norm.contains('hombro') || norm.contains('deltoid')) {
         zones.add(BodyMuscleZone.shoulders);
       }
-      if (norm.contains('bícep') || norm.contains('bicep') || norm.contains('braquial')) {
+      if (norm.contains('bícep') ||
+          norm.contains('bicep') ||
+          norm.contains('braquial')) {
         zones.add(BodyMuscleZone.biceps);
       }
       if (norm.contains('trícep') || norm.contains('tricep')) {
@@ -283,7 +287,9 @@ class MuscleRecoveryService {
       if (norm.contains('antebrazo') || norm.contains('braquiorradial')) {
         zones.add(BodyMuscleZone.forearms);
       }
-      if (norm.contains('core') || norm.contains('oblicuo') || norm.contains('abdom')) {
+      if (norm.contains('core') ||
+          norm.contains('oblicuo') ||
+          norm.contains('abdom')) {
         zones.add(BodyMuscleZone.core);
       }
       if (norm.contains('cuádricep') || norm.contains('cuadricep')) {
@@ -336,7 +342,9 @@ class MuscleRecoveryService {
         zones.add(BodyMuscleZone.shoulders);
       } else if (norm.contains('cuádricep') || norm.contains('cuadricep')) {
         zones.add(BodyMuscleZone.quads);
-      } else if (norm.contains('femoral') || norm.contains('glúteo') || norm.contains('gluteo')) {
+      } else if (norm.contains('femoral') ||
+          norm.contains('glúteo') ||
+          norm.contains('gluteo')) {
         zones.add(BodyMuscleZone.hamstrings);
         zones.add(BodyMuscleZone.glutes);
       } else if (norm.contains('brazo') || norm.contains('muñeca')) {

@@ -120,10 +120,7 @@ class _BodyRecoveryMapWidgetState extends State<BodyRecoveryMapWidget> {
               Row(
                 children: <Widget>[
                   Expanded(
-                    child: Text(
-                      zoneLabel,
-                      style: theme.textTheme.titleLarge,
-                    ),
+                    child: Text(zoneLabel, style: theme.textTheme.titleLarge),
                   ),
                   StatusPill(
                     label: state.status.localizedLabel(l10n),
@@ -351,19 +348,21 @@ class _BodyRecoveryMapWidgetState extends State<BodyRecoveryMapWidget> {
           Wrap(
             spacing: 6,
             runSpacing: 6,
-            children: BodyMuscleZone.values.map((zone) {
-              final state = widget.report.stateFor(zone);
-              final accent = colorForStatus(state.status, colors);
-              return InkWell(
-                onTap: () => _handleZoneTap(zone),
-                borderRadius: BorderRadius.circular(999),
-                child: StatusPill(
-                  label:
-                      '${zone.localizedLabel(l10n)} ${state.recoveryPercent}%',
-                  color: accent,
-                ),
-              );
-            }).toList(growable: false),
+            children: BodyMuscleZone.values
+                .map((zone) {
+                  final state = widget.report.stateFor(zone);
+                  final accent = colorForStatus(state.status, colors);
+                  return InkWell(
+                    onTap: () => _handleZoneTap(zone),
+                    borderRadius: BorderRadius.circular(999),
+                    child: StatusPill(
+                      label:
+                          '${zone.localizedLabel(l10n)} ${state.recoveryPercent}%',
+                      color: accent,
+                    ),
+                  );
+                })
+                .toList(growable: false),
           ),
         ],
       ),
@@ -372,10 +371,7 @@ class _BodyRecoveryMapWidgetState extends State<BodyRecoveryMapWidget> {
 }
 
 class _LegendDot extends StatelessWidget {
-  const _LegendDot({
-    required this.color,
-    required this.label,
-  });
+  const _LegendDot({required this.color, required this.label});
 
   final Color color;
   final String label;
@@ -427,46 +423,112 @@ class _BodySilhouettePane extends StatelessWidget {
 
   static const List<_BodyZoneHitBox> _frontBoxes = <_BodyZoneHitBox>[
     // Shoulders
-    _BodyZoneHitBox(BodyMuscleZone.shoulders, Rect.fromLTWH(0.24, 0.16, 0.12, 0.085)),
-    _BodyZoneHitBox(BodyMuscleZone.shoulders, Rect.fromLTWH(0.64, 0.16, 0.12, 0.085)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.shoulders,
+      Rect.fromLTWH(0.24, 0.16, 0.12, 0.085),
+    ),
+    _BodyZoneHitBox(
+      BodyMuscleZone.shoulders,
+      Rect.fromLTWH(0.64, 0.16, 0.12, 0.085),
+    ),
     // Chest
-    _BodyZoneHitBox(BodyMuscleZone.chest, Rect.fromLTWH(0.36, 0.18, 0.28, 0.115)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.chest,
+      Rect.fromLTWH(0.36, 0.18, 0.28, 0.115),
+    ),
     // Biceps
-    _BodyZoneHitBox(BodyMuscleZone.biceps, Rect.fromLTWH(0.21, 0.25, 0.11, 0.13)),
-    _BodyZoneHitBox(BodyMuscleZone.biceps, Rect.fromLTWH(0.68, 0.25, 0.11, 0.13)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.biceps,
+      Rect.fromLTWH(0.21, 0.25, 0.11, 0.13),
+    ),
+    _BodyZoneHitBox(
+      BodyMuscleZone.biceps,
+      Rect.fromLTWH(0.68, 0.25, 0.11, 0.13),
+    ),
     // Forearms
-    _BodyZoneHitBox(BodyMuscleZone.forearms, Rect.fromLTWH(0.17, 0.39, 0.10, 0.13)),
-    _BodyZoneHitBox(BodyMuscleZone.forearms, Rect.fromLTWH(0.73, 0.39, 0.10, 0.13)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.forearms,
+      Rect.fromLTWH(0.17, 0.39, 0.10, 0.13),
+    ),
+    _BodyZoneHitBox(
+      BodyMuscleZone.forearms,
+      Rect.fromLTWH(0.73, 0.39, 0.10, 0.13),
+    ),
     // Core
     _BodyZoneHitBox(BodyMuscleZone.core, Rect.fromLTWH(0.39, 0.31, 0.22, 0.18)),
     // Quads
-    _BodyZoneHitBox(BodyMuscleZone.quads, Rect.fromLTWH(0.34, 0.52, 0.14, 0.22)),
-    _BodyZoneHitBox(BodyMuscleZone.quads, Rect.fromLTWH(0.52, 0.52, 0.14, 0.22)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.quads,
+      Rect.fromLTWH(0.34, 0.52, 0.14, 0.22),
+    ),
+    _BodyZoneHitBox(
+      BodyMuscleZone.quads,
+      Rect.fromLTWH(0.52, 0.52, 0.14, 0.22),
+    ),
     // Calves (lower legs)
-    _BodyZoneHitBox(BodyMuscleZone.calves, Rect.fromLTWH(0.35, 0.76, 0.12, 0.17)),
-    _BodyZoneHitBox(BodyMuscleZone.calves, Rect.fromLTWH(0.53, 0.76, 0.12, 0.17)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.calves,
+      Rect.fromLTWH(0.35, 0.76, 0.12, 0.17),
+    ),
+    _BodyZoneHitBox(
+      BodyMuscleZone.calves,
+      Rect.fromLTWH(0.53, 0.76, 0.12, 0.17),
+    ),
   ];
 
   static const List<_BodyZoneHitBox> _backBoxes = <_BodyZoneHitBox>[
     // Rear shoulders
-    _BodyZoneHitBox(BodyMuscleZone.shoulders, Rect.fromLTWH(0.24, 0.16, 0.12, 0.085)),
-    _BodyZoneHitBox(BodyMuscleZone.shoulders, Rect.fromLTWH(0.64, 0.16, 0.12, 0.085)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.shoulders,
+      Rect.fromLTWH(0.24, 0.16, 0.12, 0.085),
+    ),
+    _BodyZoneHitBox(
+      BodyMuscleZone.shoulders,
+      Rect.fromLTWH(0.64, 0.16, 0.12, 0.085),
+    ),
     // Back (traps, lats, mid/lower back)
     _BodyZoneHitBox(BodyMuscleZone.back, Rect.fromLTWH(0.35, 0.17, 0.30, 0.27)),
     // Triceps
-    _BodyZoneHitBox(BodyMuscleZone.triceps, Rect.fromLTWH(0.21, 0.25, 0.11, 0.13)),
-    _BodyZoneHitBox(BodyMuscleZone.triceps, Rect.fromLTWH(0.68, 0.25, 0.11, 0.13)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.triceps,
+      Rect.fromLTWH(0.21, 0.25, 0.11, 0.13),
+    ),
+    _BodyZoneHitBox(
+      BodyMuscleZone.triceps,
+      Rect.fromLTWH(0.68, 0.25, 0.11, 0.13),
+    ),
     // Forearms
-    _BodyZoneHitBox(BodyMuscleZone.forearms, Rect.fromLTWH(0.17, 0.39, 0.10, 0.13)),
-    _BodyZoneHitBox(BodyMuscleZone.forearms, Rect.fromLTWH(0.73, 0.39, 0.10, 0.13)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.forearms,
+      Rect.fromLTWH(0.17, 0.39, 0.10, 0.13),
+    ),
+    _BodyZoneHitBox(
+      BodyMuscleZone.forearms,
+      Rect.fromLTWH(0.73, 0.39, 0.10, 0.13),
+    ),
     // Glutes
-    _BodyZoneHitBox(BodyMuscleZone.glutes, Rect.fromLTWH(0.35, 0.45, 0.30, 0.115)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.glutes,
+      Rect.fromLTWH(0.35, 0.45, 0.30, 0.115),
+    ),
     // Hamstrings
-    _BodyZoneHitBox(BodyMuscleZone.hamstrings, Rect.fromLTWH(0.34, 0.58, 0.14, 0.17)),
-    _BodyZoneHitBox(BodyMuscleZone.hamstrings, Rect.fromLTWH(0.52, 0.58, 0.14, 0.17)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.hamstrings,
+      Rect.fromLTWH(0.34, 0.58, 0.14, 0.17),
+    ),
+    _BodyZoneHitBox(
+      BodyMuscleZone.hamstrings,
+      Rect.fromLTWH(0.52, 0.58, 0.14, 0.17),
+    ),
     // Calves
-    _BodyZoneHitBox(BodyMuscleZone.calves, Rect.fromLTWH(0.35, 0.77, 0.12, 0.16)),
-    _BodyZoneHitBox(BodyMuscleZone.calves, Rect.fromLTWH(0.53, 0.77, 0.12, 0.16)),
+    _BodyZoneHitBox(
+      BodyMuscleZone.calves,
+      Rect.fromLTWH(0.35, 0.77, 0.12, 0.16),
+    ),
+    _BodyZoneHitBox(
+      BodyMuscleZone.calves,
+      Rect.fromLTWH(0.53, 0.77, 0.12, 0.16),
+    ),
   ];
 
   List<_BodyZoneHitBox> get _boxes =>

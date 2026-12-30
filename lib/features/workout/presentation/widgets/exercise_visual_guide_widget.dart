@@ -18,10 +18,7 @@ enum _GuideArchetype { push, pull, squat, hinge, core, pool, isolation }
 /// de 2 fases (*Inicio → Ejecución*) basada en el patrón biomecánico con controles
 /// de Pausa/Reanudar y velocidad (`0.5x` / `1x`).
 class ExerciseVisualGuideWidget extends StatefulWidget {
-  const ExerciseVisualGuideWidget({
-    super.key,
-    required this.exercise,
-  });
+  const ExerciseVisualGuideWidget({super.key, required this.exercise});
 
   final Exercise exercise;
 
@@ -42,9 +39,8 @@ class _ExerciseVisualGuideWidgetState extends State<ExerciseVisualGuideWidget>
   static const int _basePhaseDurationMs = 900;
   static const Duration _phaseHoldDuration = Duration(milliseconds: 450);
 
-  Duration get _currentPhaseDuration => Duration(
-        milliseconds: (_basePhaseDurationMs / _speedMultiplier).round(),
-      );
+  Duration get _currentPhaseDuration =>
+      Duration(milliseconds: (_basePhaseDurationMs / _speedMultiplier).round());
 
   _GuideArchetype get _archetype {
     if (widget.exercise.environment == ExerciseEnvironment.pool) {
@@ -52,11 +48,9 @@ class _ExerciseVisualGuideWidgetState extends State<ExerciseVisualGuideWidget>
     }
     return switch (widget.exercise.movementPattern) {
       MovementPattern.horizontalPush ||
-      MovementPattern.verticalPush =>
-        _GuideArchetype.push,
+      MovementPattern.verticalPush => _GuideArchetype.push,
       MovementPattern.horizontalPull ||
-      MovementPattern.verticalPull =>
-        _GuideArchetype.pull,
+      MovementPattern.verticalPull => _GuideArchetype.pull,
       MovementPattern.kneeDominant => _GuideArchetype.squat,
       MovementPattern.hipHinge => _GuideArchetype.hinge,
       MovementPattern.core => _GuideArchetype.core,
@@ -320,11 +314,7 @@ class _ExerciseVisualGuideWidgetState extends State<ExerciseVisualGuideWidget>
                 highlighted: true,
               ),
               for (final muscle in widget.exercise.secondaryMuscles)
-                _GuideMuscleChip(
-                  prefix: '',
-                  label: muscle,
-                  highlighted: false,
-                ),
+                _GuideMuscleChip(prefix: '', label: muscle, highlighted: false),
             ],
           ),
         ],
@@ -437,7 +427,15 @@ class _BiomechanicalGuidePainter extends CustomPainter {
       case _GuideArchetype.pool:
         _paintPool(canvas, w, h, limbPaint, accentPaint, glowPaint);
       case _GuideArchetype.isolation:
-        _paintIsolation(canvas, w, h, floorY, limbPaint, accentPaint, glowPaint);
+        _paintIsolation(
+          canvas,
+          w,
+          h,
+          floorY,
+          limbPaint,
+          accentPaint,
+          glowPaint,
+        );
     }
   }
 

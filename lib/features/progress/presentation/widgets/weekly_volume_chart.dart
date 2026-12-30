@@ -201,9 +201,7 @@ class _WeeklyVolumeBarPainter extends CustomPainter {
             point.volumeKg,
             unit: weightUnit,
           ),
-          style: isPeak
-              ? valueStyle.copyWith(color: peakBarColor)
-              : valueStyle,
+          style: isPeak ? valueStyle.copyWith(color: peakBarColor) : valueStyle,
         ),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: slotWidth + 8);
@@ -240,10 +238,7 @@ class _WeeklyVolumeBarPainter extends CustomPainter {
 }
 
 class _ChartEmptyBox extends StatelessWidget {
-  const _ChartEmptyBox({
-    required this.icon,
-    required this.message,
-  });
+  const _ChartEmptyBox({required this.icon, required this.message});
 
   final IconData icon;
   final String message;

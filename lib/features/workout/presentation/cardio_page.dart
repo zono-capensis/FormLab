@@ -8,10 +8,7 @@ import '../domain/cardio_session.dart';
 
 /// Módulo de registro y seguimiento de cardio y caminadora (Fase 4).
 class CardioPage extends StatefulWidget {
-  const CardioPage({
-    super.key,
-    this.cardioRepository,
-  });
+  const CardioPage({super.key, this.cardioRepository});
 
   final CardioRepository? cardioRepository;
 
@@ -23,12 +20,15 @@ class _CardioPageState extends State<CardioPage> {
   late final CardioRepository _repository;
 
   CardioType _selectedType = CardioType.treadmill;
-  final TextEditingController _durationController =
-      TextEditingController(text: '30');
-  final TextEditingController _speedController =
-      TextEditingController(text: '5.5');
-  final TextEditingController _inclineController =
-      TextEditingController(text: '4.0');
+  final TextEditingController _durationController = TextEditingController(
+    text: '30',
+  );
+  final TextEditingController _speedController = TextEditingController(
+    text: '5.5',
+  );
+  final TextEditingController _inclineController = TextEditingController(
+    text: '4.0',
+  );
   final TextEditingController _distanceController = TextEditingController();
   final TextEditingController _stepsController = TextEditingController();
   final TextEditingController _caloriesController = TextEditingController();
@@ -132,7 +132,8 @@ class _CardioPageState extends State<CardioPage> {
       distance = double.parse((speed * (duration / 60.0)).toStringAsFixed(2));
     }
     final steps = _parseInt(_stepsController.text);
-    final calories = _parseInt(_caloriesController.text) ??
+    final calories =
+        _parseInt(_caloriesController.text) ??
         CardioCalorieEstimator.estimate(
           type: _selectedType,
           durationMinutes: duration,
@@ -214,9 +215,7 @@ class _CardioPageState extends State<CardioPage> {
     final colors = theme.extension<FormLabColors>()!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.cardioTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.cardioTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: <Widget>[
@@ -543,7 +542,8 @@ class _CardioHistoryCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (session.notes != null && session.notes!.isNotEmpty) ...<Widget>[
+                if (session.notes != null &&
+                    session.notes!.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 6),
                   Text(
                     session.notes!,

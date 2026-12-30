@@ -34,10 +34,10 @@ class HealthConnectBiometrics {
     var quality = hours >= 7.5
         ? 4
         : hours >= 6.5
-            ? 3
-            : hours >= 5.5
-                ? 2
-                : 1;
+        ? 3
+        : hours >= 5.5
+        ? 2
+        : 1;
     final restorativeMins = (deepSleepMinutes ?? 0) + (remSleepMinutes ?? 0);
     if (restorativeMins >= 150 && quality < 5) {
       quality += 1;
@@ -55,10 +55,7 @@ enum HealthConnectSyncStatus {
 }
 
 class HealthConnectSyncResult {
-  const HealthConnectSyncResult({
-    required this.status,
-    this.biometrics,
-  });
+  const HealthConnectSyncResult({required this.status, this.biometrics});
 
   final HealthConnectSyncStatus status;
   final HealthConnectBiometrics? biometrics;
@@ -79,9 +76,8 @@ typedef HealthBiometricsFetcher = Future<HealthConnectSyncResult> Function({
 /// explícito del usuario, degradando de forma segura al check-in manual si no
 /// está instalado o si se niegan permisos.
 class HealthConnectReadinessService {
-  HealthConnectReadinessService({
-    HealthBiometricsFetcher? fetcher,
-  }) : _fetcher = fetcher ?? _defaultHealthConnectFetcher;
+  HealthConnectReadinessService({HealthBiometricsFetcher? fetcher})
+    : _fetcher = fetcher ?? _defaultHealthConnectFetcher;
 
   final HealthBiometricsFetcher _fetcher;
 
@@ -140,10 +136,8 @@ class HealthConnectReadinessService {
         permissions: permissions,
       );
     } else {
-      authorized = (await health.hasPermissions(
-            _readTypes,
-            permissions: permissions,
-          )) ??
+      authorized =
+          (await health.hasPermissions(_readTypes, permissions: permissions)) ??
           false;
     }
 
@@ -175,15 +169,19 @@ class HealthConnectReadinessService {
     DateTime? latestHrvAt;
 
     for (final point in points) {
-      final durationMinutes =
-          point.dateTo.difference(point.dateFrom).inMinutes.toDouble();
+      final durationMinutes = point.dateTo
+          .difference(point.dateFrom)
+          .inMinutes
+          .toDouble();
       final numeric = point.value is NumericHealthValue
           ? (point.value as NumericHealthValue).numericValue.toDouble()
           : null;
 
       switch (point.type) {
         case HealthDataType.SLEEP_ASLEEP:
-          asleepMinutes += durationMinutes > 0 ? durationMinutes : (numeric ?? 0);
+          asleepMinutes += durationMinutes > 0
+              ? durationMinutes
+              : (numeric ?? 0);
         case HealthDataType.SLEEP_DEEP:
           deepMinutes += durationMinutes > 0 ? durationMinutes : (numeric ?? 0);
         case HealthDataType.SLEEP_REM:
@@ -205,8 +203,9 @@ class HealthConnectReadinessService {
       }
     }
 
-    final totalSleepMinutes =
-        asleepMinutes > 0 ? asleepMinutes : (deepMinutes + remMinutes);
+    final totalSleepMinutes = asleepMinutes > 0
+        ? asleepMinutes
+        : (deepMinutes + remMinutes);
     final sleepHours = totalSleepMinutes > 0
         ? double.parse((totalSleepMinutes / 60.0).toStringAsFixed(1))
         : null;

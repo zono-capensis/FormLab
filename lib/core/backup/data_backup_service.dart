@@ -12,6 +12,7 @@ import '../../features/workout/domain/mesocycle.dart';
 import '../../features/workout/domain/routine.dart';
 import '../../features/workout/domain/workout_session.dart';
 import '../database/app_database.dart';
+import '../database/database_tables.dart';
 import '../database/models/daily_checkin.dart';
 import '../logging/app_logger.dart';
 import '../units/weight_unit_formatter.dart';
@@ -21,6 +22,7 @@ import '../units/weight_unit_formatter.dart';
 /// Por seguridad, nunca incluye la API Key de Gemini.
 class FormLabBackupBundle {
   const FormLabBackupBundle({
+    this.backupVersion = currentBackupVersion,
     required this.schemaVersion,
     required this.exportedAt,
     required this.customExercises,
@@ -32,8 +34,13 @@ class FormLabBackupBundle {
   });
 
   static const String backupSource = 'formlab_backup';
+  static const int currentBackupVersion = 1;
+  static const int minSupportedBackupVersion = 1;
+  static const int maxSupportedBackupVersion = 1;
   static const int currentSchemaVersion = 1;
 
+  /// Versión del formato de respaldo JSON, independiente de la versión SQLite.
+  final int backupVersion;
   final int schemaVersion;
   final DateTime exportedAt;
   final List<Exercise> customExercises;
@@ -43,27 +50,31 @@ class FormLabBackupBundle {
   final List<DailyCheckin> dailyCheckins;
   final List<Mesocycle> mesocycles;
 
-  int get totalSetsCount => workoutSessions.fold<int>(
-        0,
-        (sum, s) => sum + s.sets.length,
-      );
+  int get totalSetsCount =>
+      workoutSessions.fold<int>(0, (sum, s) => sum + s.sets.length);
 
   Map<String, Object?> toJsonMap() {
     return <String, Object?>{
       'source': backupSource,
+      'backupVersion': backupVersion,
       'schemaVersion': schemaVersion,
       'exportedAt': exportedAt.toIso8601String(),
-      'customExercises':
-          customExercises.map(_exerciseToBackupJson).toList(growable: false),
+      'customExercises': customExercises
+          .map(_exerciseToBackupJson)
+          .toList(growable: false),
       'routines': routines.map(_routineToBackupJson).toList(growable: false),
-      'workoutSessions':
-          workoutSessions.map(_sessionToBackupJson).toList(growable: false),
-      'cardioSessions':
-          cardioSessions.map(_cardioToBackupJson).toList(growable: false),
-      'dailyCheckins':
-          dailyCheckins.map(_checkinToBackupJson).toList(growable: false),
-      'mesocycles':
-          mesocycles.map(_mesocycleToBackupJson).toList(growable: false),
+      'workoutSessions': workoutSessions
+          .map(_sessionToBackupJson)
+          .toList(growable: false),
+      'cardioSessions': cardioSessions
+          .map(_cardioToBackupJson)
+          .toList(growable: false),
+      'dailyCheckins': dailyCheckins
+          .map(_checkinToBackupJson)
+          .toList(growable: false),
+      'mesocycles': mesocycles
+          .map(_mesocycleToBackupJson)
+          .toList(growable: false),
     };
   }
 
@@ -224,9 +235,8 @@ class BackupRestoreResult {
 
 /// Servicio local de exportación JSON/CSV y restauración validada para FormLab.
 class DataBackupService {
-  DataBackupService({
-    AppDatabase? database,
-  }) : _database = database ?? AppDatabase.instance;
+  DataBackupService({AppDatabase? database})
+    : _database = database ?? AppDatabase.instance;
 
   final AppDatabase _database;
 
@@ -242,6 +252,7 @@ class DataBackupService {
     ]);
 
     return FormLabBackupBundle(
+      backupVersion: FormLabBackupBundle.currentBackupVersion,
       schemaVersion: FormLabBackupBundle.currentSchemaVersion,
       exportedAt: now ?? DateTime.now(),
       customExercises: results[0] as List<Exercise>,
@@ -269,7 +280,37 @@ class DataBackupService {
       if (decoded['source'] != FormLabBackupBundle.backupSource) {
         return null;
       }
-      final schemaVersion = (decoded['schemaVersion'] as num?)?.toInt() ?? 1;
+
+      final int backupVersion;
+      if (decoded.containsKey('backupVersion')) {
+        final rawBackupVersion = decoded['backupVersion'];
+        if (rawBackupVersion is! int) {
+          return null;
+        }
+        if (rawBackupVersion < FormLabBackupBundle.minSupportedBackupVersion ||
+            rawBackupVersion > FormLabBackupBundle.maxSupportedBackupVersion) {
+          return null;
+        }
+        backupVersion = rawBackupVersion;
+      } else {
+        // Compatibilidad retroactiva con respaldos v1.6/v1.7.0 que solo
+        // incluían `schemaVersion: 1` sin el campo `backupVersion`.
+        final rawLegacySchema = decoded['schemaVersion'];
+        if (rawLegacySchema is! int ||
+            rawLegacySchema != FormLabBackupBundle.currentSchemaVersion) {
+          return null;
+        }
+        backupVersion = FormLabBackupBundle.currentBackupVersion;
+      }
+
+      final rawSchemaVersion = decoded['schemaVersion'];
+      final schemaVersion = rawSchemaVersion is int
+          ? rawSchemaVersion
+          : FormLabBackupBundle.currentSchemaVersion;
+      if (schemaVersion < 1) {
+        return null;
+      }
+
       final exportedAt =
           DateTime.tryParse((decoded['exportedAt'] as String?) ?? '') ??
           DateTime.now();
@@ -317,6 +358,7 @@ class DataBackupService {
               .toList(growable: false);
 
       return FormLabBackupBundle(
+        backupVersion: backupVersion,
         schemaVersion: schemaVersion,
         exportedAt: exportedAt,
         customExercises: customExercises,
@@ -332,117 +374,174 @@ class DataBackupService {
     }
   }
 
-  /// Restaura y fusiona de forma segura el respaldo validado dentro de SQLite.
+  /// Restaura y fusiona de forma atómica el respaldo validado dentro de una
+  /// única transacción SQLite para evitar importaciones parciales.
   Future<BackupRestoreResult> restoreBackup(FormLabBackupBundle bundle) async {
-    var customCount = 0;
-    for (final exercise in bundle.customExercises) {
-      await _database.upsertExercise(exercise.copyWith(isCustom: true));
-      customCount++;
-    }
-
-    final existingExercises = await _database.getExercises();
-    final validExerciseIds = existingExercises.map((e) => e.id).toSet();
-
-    final existingRoutines = await _database.getRoutines();
-    final existingRoutineKeys = existingRoutines
-        .map((r) => '${r.name.trim().toLowerCase()}|${r.createdAt.toIso8601String()}')
-        .toSet();
-
-    var routinesCount = 0;
-    for (final routine in bundle.routines) {
-      final key =
-          '${routine.name.trim().toLowerCase()}|${routine.createdAt.toIso8601String()}';
-      if (existingRoutineKeys.contains(key)) {
-        continue;
+    return _database.runInTransaction((txn) async {
+      var customCount = 0;
+      for (final exercise in bundle.customExercises) {
+        await _database.upsertExerciseOn(
+          txn,
+          exercise.copyWith(isCustom: true),
+        );
+        customCount++;
       }
-      final validDays = routine.days
+
+      final exerciseRows = await txn.query(
+        DatabaseTables.exercises,
+        columns: const <String>[DatabaseTables.exerciseId],
+      );
+      final validExerciseIds = exerciseRows
+          .map((row) => row[DatabaseTables.exerciseId] as String)
+          .toSet();
+
+      final routineRows = await txn.query(
+        DatabaseTables.routines,
+        columns: const <String>[
+          DatabaseTables.routineName,
+          DatabaseTables.routineCreatedAt,
+        ],
+      );
+      final existingRoutineKeys = routineRows
           .map(
-            (day) => day.copyWith(
-              exercises: day.exercises
-                  .where((ex) => validExerciseIds.contains(ex.exerciseId))
-                  .toList(growable: false),
-            ),
+            (r) =>
+                '${(r[DatabaseTables.routineName] as String).trim().toLowerCase()}|'
+                '${DateTime.parse(r[DatabaseTables.routineCreatedAt] as String).toIso8601String()}',
           )
-          .where((day) => day.exercises.isNotEmpty)
-          .toList(growable: false);
-      if (validDays.isEmpty) {
-        continue;
+          .toSet();
+
+      var routinesCount = 0;
+      for (final routine in bundle.routines) {
+        final key =
+            '${routine.name.trim().toLowerCase()}|${routine.createdAt.toIso8601String()}';
+        if (existingRoutineKeys.contains(key)) {
+          continue;
+        }
+        final validDays = routine.days
+            .map(
+              (day) => day.copyWith(
+                exercises: day.exercises
+                    .where((ex) => validExerciseIds.contains(ex.exerciseId))
+                    .toList(growable: false),
+              ),
+            )
+            .where((day) => day.exercises.isNotEmpty)
+            .toList(growable: false);
+        if (validDays.isEmpty) {
+          continue;
+        }
+        await _database.saveRoutineOn(txn, routine.copyWith(days: validDays));
+        existingRoutineKeys.add(key);
+        routinesCount++;
       }
-      await _database.saveRoutine(routine.copyWith(days: validDays));
-      existingRoutineKeys.add(key);
-      routinesCount++;
-    }
 
-    final existingSessions = await _database.getRecentWorkoutSessions(
-      limit: 10000,
-    );
-    final existingSessionKeys = existingSessions
-        .map((s) => '${s.startedAt.toIso8601String()}|${s.routineDayName}')
-        .toSet();
+      final sessionRows = await txn.query(
+        DatabaseTables.workoutSessions,
+        columns: const <String>[
+          DatabaseTables.workoutSessionStartedAt,
+          DatabaseTables.workoutSessionRoutineDayName,
+        ],
+      );
+      final existingSessionKeys = sessionRows
+          .map(
+            (s) =>
+                '${DateTime.parse(s[DatabaseTables.workoutSessionStartedAt] as String).toIso8601String()}|'
+                '${s[DatabaseTables.workoutSessionRoutineDayName] as String}',
+          )
+          .toSet();
 
-    var sessionsCount = 0;
-    for (final session in bundle.workoutSessions) {
-      final key =
-          '${session.startedAt.toIso8601String()}|${session.routineDayName}';
-      if (existingSessionKeys.contains(key)) {
-        continue;
+      var sessionsCount = 0;
+      for (final session in bundle.workoutSessions) {
+        final key =
+            '${session.startedAt.toIso8601String()}|${session.routineDayName}';
+        if (existingSessionKeys.contains(key)) {
+          continue;
+        }
+        final validSets = session.sets
+            .where((s) => validExerciseIds.contains(s.exerciseId))
+            .toList(growable: false);
+        await _database.saveWorkoutSessionOn(txn, session, validSets);
+        existingSessionKeys.add(key);
+        sessionsCount++;
       }
-      final validSets = session.sets
-          .where((s) => validExerciseIds.contains(s.exerciseId))
-          .toList(growable: false);
-      await _database.saveWorkoutSession(session, validSets);
-      existingSessionKeys.add(key);
-      sessionsCount++;
-    }
 
-    final existingCardio = await _database.getRecentCardioSessions(limit: 10000);
-    final existingCardioKeys = existingCardio
-        .map((c) => '${c.createdAt.toIso8601String()}|${c.type.dbValue}')
-        .toSet();
+      final cardioRows = await txn.query(
+        DatabaseTables.cardioSessions,
+        columns: const <String>[
+          DatabaseTables.cardioCreatedAt,
+          DatabaseTables.cardioType,
+        ],
+      );
+      final existingCardioKeys = cardioRows
+          .map(
+            (c) =>
+                '${DateTime.parse(c[DatabaseTables.cardioCreatedAt] as String).toIso8601String()}|'
+                '${c[DatabaseTables.cardioType] as String}',
+          )
+          .toSet();
 
-    var cardioCount = 0;
-    for (final cardio in bundle.cardioSessions) {
-      final key =
-          '${cardio.createdAt.toIso8601String()}|${cardio.type.dbValue}';
-      if (existingCardioKeys.contains(key)) {
-        continue;
+      var cardioCount = 0;
+      for (final cardio in bundle.cardioSessions) {
+        final key =
+            '${cardio.createdAt.toIso8601String()}|${cardio.type.dbValue}';
+        if (existingCardioKeys.contains(key)) {
+          continue;
+        }
+        await _database.saveCardioSessionOn(txn, cardio);
+        existingCardioKeys.add(key);
+        cardioCount++;
       }
-      await _database.saveCardioSession(cardio);
-      existingCardioKeys.add(key);
-      cardioCount++;
-    }
 
-    var checkinsCount = 0;
-    for (final checkin in bundle.dailyCheckins) {
-      await _database.upsertDailyCheckin(checkin);
-      checkinsCount++;
-    }
-
-    final existingMesocycles = await _database.getMesocycles();
-    final existingMesoKeys = existingMesocycles
-        .map((m) => '${m.name.trim().toLowerCase()}|${m.startDate.toIso8601String()}')
-        .toSet();
-
-    var mesoCount = 0;
-    for (final meso in bundle.mesocycles) {
-      final key =
-          '${meso.name.trim().toLowerCase()}|${meso.startDate.toIso8601String()}';
-      if (existingMesoKeys.contains(key)) {
-        continue;
+      var checkinsCount = 0;
+      for (final checkin in bundle.dailyCheckins) {
+        final existing = await _database.getCheckinByDateOn(
+          txn,
+          checkin.checkinDate,
+        );
+        if (existing != null &&
+            !checkin.updatedAt.toUtc().isAfter(existing.updatedAt.toUtc())) {
+          continue;
+        }
+        await _database.upsertDailyCheckinOn(txn, checkin);
+        checkinsCount++;
       }
-      await _database.saveMesocycle(meso);
-      existingMesoKeys.add(key);
-      mesoCount++;
-    }
 
-    return BackupRestoreResult(
-      customExercisesRestored: customCount,
-      routinesRestored: routinesCount,
-      sessionsRestored: sessionsCount,
-      cardioRestored: cardioCount,
-      checkinsRestored: checkinsCount,
-      mesocyclesRestored: mesoCount,
-    );
+      final mesoRows = await txn.query(
+        DatabaseTables.mesocycles,
+        columns: const <String>[
+          DatabaseTables.mesocycleName,
+          DatabaseTables.mesocycleStartDate,
+        ],
+      );
+      final existingMesoKeys = mesoRows
+          .map(
+            (m) =>
+                '${(m[DatabaseTables.mesocycleName] as String).trim().toLowerCase()}|'
+                '${DateTime.parse(m[DatabaseTables.mesocycleStartDate] as String).toIso8601String()}',
+          )
+          .toSet();
+
+      var mesoCount = 0;
+      for (final meso in bundle.mesocycles) {
+        final key =
+            '${meso.name.trim().toLowerCase()}|${meso.startDate.toIso8601String()}';
+        if (existingMesoKeys.contains(key)) {
+          continue;
+        }
+        await _database.saveMesocycleOn(txn, meso);
+        existingMesoKeys.add(key);
+        mesoCount++;
+      }
+
+      return BackupRestoreResult(
+        customExercisesRestored: customCount,
+        routinesRestored: routinesCount,
+        sessionsRestored: sessionsCount,
+        cardioRestored: cardioCount,
+        checkinsRestored: checkinsCount,
+        mesocyclesRestored: mesoCount,
+      );
+    });
   }
 
   /// Genera un CSV limpio listo para Excel / Google Sheets con las series registradas.
@@ -650,14 +749,19 @@ class DataBackupService {
           ),
         );
       }
-      days.add(RoutineDay(dayIndex: dayIndex, dayName: dayName, exercises: exercises));
+      days.add(
+        RoutineDay(dayIndex: dayIndex, dayName: dayName, exercises: exercises),
+      );
     }
 
     return Routine(
       name: name,
       description: (map['description'] as String?) ?? '',
-      goal: RoutineGoal.fromDbValue((map['goal'] as String?) ?? 'recomposition'),
-      daysPerWeek: (map['daysPerWeek'] as num?)?.toInt() ?? days.length.clamp(1, 7),
+      goal: RoutineGoal.fromDbValue(
+        (map['goal'] as String?) ?? 'recomposition',
+      ),
+      daysPerWeek:
+          (map['daysPerWeek'] as num?)?.toInt() ?? days.length.clamp(1, 7),
       estimatedMinutes: (map['estimatedMinutes'] as num?)?.toInt() ?? 45,
       isGenerated: (map['isGenerated'] as bool?) ?? false,
       createdAt:
@@ -673,7 +777,8 @@ class DataBackupService {
       return null;
     }
     final startedAt =
-        DateTime.tryParse((map['startedAt'] as String?) ?? '') ?? DateTime.now();
+        DateTime.tryParse((map['startedAt'] as String?) ?? '') ??
+        DateTime.now();
     final endedAt =
         DateTime.tryParse((map['endedAt'] as String?) ?? '') ?? startedAt;
     final rawSets = (map['sets'] as List<dynamic>? ?? const <dynamic>[])
@@ -741,7 +846,8 @@ class DataBackupService {
       return null;
     }
     final createdAt =
-        DateTime.tryParse((map['createdAt'] as String?) ?? '') ?? DateTime.now();
+        DateTime.tryParse((map['createdAt'] as String?) ?? '') ??
+        DateTime.now();
     final updatedAt =
         DateTime.tryParse((map['updatedAt'] as String?) ?? '') ?? createdAt;
     return DailyCheckin(

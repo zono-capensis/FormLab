@@ -101,7 +101,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   bool _isLoadingHistory = true;
   bool _isSaving = false;
   bool _draftCleared = false;
-  WeightUnit _weightUnit = TrainingPreferencesRepository.weightUnitNotifier.value;
+  WeightUnit _weightUnit =
+      TrainingPreferencesRepository.weightUnitNotifier.value;
   bool _keepScreenAwake = true;
   bool _restNotifEnabled = true;
 
@@ -136,23 +137,21 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   }
 
   int get _completedSetsCount => _entries.fold<int>(
-        0,
-        (sum, entry) => sum + entry.sets.where((s) => s.isCompleted).length,
-      );
+    0,
+    (sum, entry) => sum + entry.sets.where((s) => s.isCompleted).length,
+  );
 
   double get _currentVolume => _entries.fold<double>(
-        0,
-        (sum, entry) =>
-            sum +
-            entry.sets
-                .where(
-                  (s) => s.isCompleted && s.setType.countsTowardAnalytics,
-                )
-                .fold<double>(
-                  0,
-                  (s, row) => s + row.weightKgFor(_weightUnit) * row.reps,
-                ),
-      );
+    0,
+    (sum, entry) =>
+        sum +
+        entry.sets
+            .where((s) => s.isCompleted && s.setType.countsTowardAnalytics)
+            .fold<double>(
+              0,
+              (s, row) => s + row.weightKgFor(_weightUnit) * row.reps,
+            ),
+  );
 
   @override
   void initState() {
@@ -172,8 +171,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
         widget.restNotificationService ?? RestTimerNotificationService();
     _clock = widget.clock ?? DateTime.now;
     _startedAt = widget.initialDraft?.startedAt ?? _clock();
-    _elapsedSeconds =
-        _clock().difference(_startedAt).inSeconds.clamp(0, 86400);
+    _elapsedSeconds = _clock().difference(_startedAt).inSeconds.clamp(0, 86400);
 
     _restTimer = RestTimerController(
       clock: _clock,
@@ -352,16 +350,17 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     _notesController.text = draft.notes ?? '';
     for (final item in draft.entries) {
       final sets = item.sets.map((s) {
-        final row = _EditableSetRow(
-          setNumber: s.setNumber,
-          defaultReps: s.defaultReps,
-          initialWeightText: s.weightText,
-          initialRepsText: s.repsText,
-        )
-          ..setType = s.setType
-          ..rir = s.rir
-          ..isCompleted = s.isCompleted
-          ..completedAt = s.completedAt;
+        final row =
+            _EditableSetRow(
+                setNumber: s.setNumber,
+                defaultReps: s.defaultReps,
+                initialWeightText: s.weightText,
+                initialRepsText: s.repsText,
+              )
+              ..setType = s.setType
+              ..rir = s.rir
+              ..isCompleted = s.isCompleted
+              ..completedAt = s.completedAt;
         _attachRowListeners(row);
         return row;
       }).toList();
@@ -463,11 +462,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     }
 
     final ids = _entries.map((e) => e.exerciseId);
-    final recentMap =
-        await _sessionRepository.getRecentCompletedSessionsForExercises(
-      ids,
-      limit: 3,
-    );
+    final recentMap = await _sessionRepository
+        .getRecentCompletedSessionsForExercises(ids, limit: 3);
     if (!mounted) {
       return;
     }
@@ -478,12 +474,14 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
       _userProfile = profile;
       _activeMesocycle = activeMesocycle;
       for (final entry in _entries) {
-        entry.exercise ??=
-            catalog.where((e) => e.id == entry.exerciseId).firstOrNull;
+        entry.exercise ??= catalog
+            .where((e) => e.id == entry.exerciseId)
+            .firstOrNull;
         final recentSessions =
             recentMap[entry.exerciseId] ?? const <List<WorkoutSet>>[];
-        final latestGhost =
-            recentSessions.isNotEmpty ? recentSessions.first : const <WorkoutSet>[];
+        final latestGhost = recentSessions.isNotEmpty
+            ? recentSessions.first
+            : const <WorkoutSet>[];
         entry.applyGhostHistory(latestGhost);
         entry.recommendation = widget.progressionEngine.evaluate(
           recentSessionsSets: recentSessions,
@@ -508,55 +506,54 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   }
 
   Future<void> _appendExerciseToSession(Exercise picked) async {
-    final recentSessions =
-        await _sessionRepository.getRecentCompletedSessionsForExercise(
-      picked.id,
-      limit: 3,
-    );
+    final recentSessions = await _sessionRepository
+        .getRecentCompletedSessionsForExercise(picked.id, limit: 3);
     if (!mounted) {
       return;
     }
 
-    final ghostSets =
-        recentSessions.isNotEmpty ? recentSessions.first : const <WorkoutSet>[];
+    final ghostSets = recentSessions.isNotEmpty
+        ? recentSessions.first
+        : const <WorkoutSet>[];
     final setCount = ghostSets.isNotEmpty ? ghostSets.length.clamp(1, 6) : 3;
     final targetRepsLabel = picked.movementPattern == MovementPattern.core
         ? '12-15'
         : '8-12';
     final parsedRange = RoutineExercise.parseRepRange(targetRepsLabel);
     final increment = RoutineExercise.defaultWeightIncrementFor(picked);
-    final entry = _ActiveExerciseEntry(
-      exerciseId: picked.id,
-      displayName: picked.name,
-      exercise: picked,
-      targetRepsLabel: targetRepsLabel,
-      targetRepMin: parsedRange.$1,
-      targetRepMax: parsedRange.$2,
-      weightIncrementKg: increment,
-      restSeconds: picked.fatigueLevel == FatigueLevel.high
-          ? 120
-          : picked.fatigueLevel == FatigueLevel.low
-              ? 60
-              : 90,
-      sets: List<_EditableSetRow>.generate(
-        setCount,
-        (index) {
-          final row = _EditableSetRow(setNumber: index + 1, defaultReps: 10);
-          _attachRowListeners(row);
-          return row;
-        },
-      ),
-    )
-      ..applyGhostHistory(ghostSets)
-      ..recommendation = widget.progressionEngine.evaluate(
-        recentSessionsSets: recentSessions,
-        targetRepMin: parsedRange.$1,
-        targetRepMax: parsedRange.$2,
-        weightIncrementKg: increment,
-        targetSets: setCount,
-        exercise: picked,
-        isMesocycleDeloadWeek: _activeMesocycle?.isDeloadWeek ?? false,
-      );
+    final entry =
+        _ActiveExerciseEntry(
+            exerciseId: picked.id,
+            displayName: picked.name,
+            exercise: picked,
+            targetRepsLabel: targetRepsLabel,
+            targetRepMin: parsedRange.$1,
+            targetRepMax: parsedRange.$2,
+            weightIncrementKg: increment,
+            restSeconds: picked.fatigueLevel == FatigueLevel.high
+                ? 120
+                : picked.fatigueLevel == FatigueLevel.low
+                ? 60
+                : 90,
+            sets: List<_EditableSetRow>.generate(setCount, (index) {
+              final row = _EditableSetRow(
+                setNumber: index + 1,
+                defaultReps: 10,
+              );
+              _attachRowListeners(row);
+              return row;
+            }),
+          )
+          ..applyGhostHistory(ghostSets)
+          ..recommendation = widget.progressionEngine.evaluate(
+            recentSessionsSets: recentSessions,
+            targetRepMin: parsedRange.$1,
+            targetRepMax: parsedRange.$2,
+            weightIncrementKg: increment,
+            targetSets: setCount,
+            exercise: picked,
+            isMesocycleDeloadWeek: _activeMesocycle?.isDeloadWeek ?? false,
+          );
 
     setState(() {
       _entries.add(entry);
@@ -579,7 +576,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
 
   Future<void> _swapExercise(int entryIndex) async {
     final currentEntry = _entries[entryIndex];
-    final currentExercise = currentEntry.exercise ??
+    final currentExercise =
+        currentEntry.exercise ??
         _catalog.where((e) => e.id == currentEntry.exerciseId).firstOrNull;
     if (currentExercise == null) {
       return;
@@ -604,17 +602,15 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     }
 
     final replacement = result.replacement;
-    final recentSessions =
-        await _sessionRepository.getRecentCompletedSessionsForExercise(
-      replacement.id,
-      limit: 3,
-    );
+    final recentSessions = await _sessionRepository
+        .getRecentCompletedSessionsForExercise(replacement.id, limit: 3);
     if (!mounted) {
       return;
     }
 
-    final ghostSets =
-        recentSessions.isNotEmpty ? recentSessions.first : const <WorkoutSet>[];
+    final ghostSets = recentSessions.isNotEmpty
+        ? recentSessions.first
+        : const <WorkoutSet>[];
 
     if (result.updateRoutine && canUpdateRoutine) {
       await _routineRepository.replaceRoutineExercise(
@@ -626,37 +622,37 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     }
 
     final increment = RoutineExercise.defaultWeightIncrementFor(replacement);
-    final replacementEntry = _ActiveExerciseEntry(
-      exerciseId: replacement.id,
-      displayName: replacement.name,
-      exercise: replacement,
-      targetRepsLabel: currentEntry.targetRepsLabel,
-      targetRepMin: currentEntry.targetRepMin,
-      targetRepMax: currentEntry.targetRepMax,
-      weightIncrementKg: increment,
-      restSeconds: currentEntry.restSeconds,
-      sets: List<_EditableSetRow>.generate(
-        currentEntry.sets.length,
-        (index) {
-          final row = _EditableSetRow(
-            setNumber: index + 1,
-            defaultReps: _parseTargetReps(currentEntry.targetRepsLabel),
+    final replacementEntry =
+        _ActiveExerciseEntry(
+            exerciseId: replacement.id,
+            displayName: replacement.name,
+            exercise: replacement,
+            targetRepsLabel: currentEntry.targetRepsLabel,
+            targetRepMin: currentEntry.targetRepMin,
+            targetRepMax: currentEntry.targetRepMax,
+            weightIncrementKg: increment,
+            restSeconds: currentEntry.restSeconds,
+            sets: List<_EditableSetRow>.generate(currentEntry.sets.length, (
+              index,
+            ) {
+              final row = _EditableSetRow(
+                setNumber: index + 1,
+                defaultReps: _parseTargetReps(currentEntry.targetRepsLabel),
+              );
+              _attachRowListeners(row);
+              return row;
+            }),
+          )
+          ..applyGhostHistory(ghostSets)
+          ..recommendation = widget.progressionEngine.evaluate(
+            recentSessionsSets: recentSessions,
+            targetRepMin: currentEntry.targetRepMin,
+            targetRepMax: currentEntry.targetRepMax,
+            weightIncrementKg: increment,
+            targetSets: currentEntry.sets.length,
+            exercise: replacement,
+            isMesocycleDeloadWeek: _activeMesocycle?.isDeloadWeek ?? false,
           );
-          _attachRowListeners(row);
-          return row;
-        },
-      ),
-    )
-      ..applyGhostHistory(ghostSets)
-      ..recommendation = widget.progressionEngine.evaluate(
-        recentSessionsSets: recentSessions,
-        targetRepMin: currentEntry.targetRepMin,
-        targetRepMax: currentEntry.targetRepMax,
-        weightIncrementKg: increment,
-        targetSets: currentEntry.sets.length,
-        exercise: replacement,
-        isMesocycleDeloadWeek: _activeMesocycle?.isDeloadWeek ?? false,
-      );
 
     if (!mounted) {
       return;
@@ -685,7 +681,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   List<Exercise> get _currentWorkedExercises {
     final list = <Exercise>[];
     for (final entry in _entries) {
-      final resolved = entry.exercise ??
+      final resolved =
+          entry.exercise ??
           _catalog.where((e) => e.id == entry.exerciseId).firstOrNull;
       if (resolved != null) {
         list.add(resolved);
@@ -705,7 +702,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
   }
 
   Future<void> _openPlateCalculator(_ActiveExerciseEntry entry) async {
-    final activeRow = entry.sets.where((r) => !r.isCompleted).firstOrNull ??
+    final activeRow =
+        entry.sets.where((r) => !r.isCompleted).firstOrNull ??
         entry.sets.lastOrNull;
     final rowKg = activeRow?.weightKgFor(_weightUnit) ?? 0.0;
     final initialWeight = rowKg > 0 ? rowKg : 60.0;
@@ -745,9 +743,11 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     setState(() {
       if (rec.recommendedSetsDelta < 0 && entry.sets.length > 1) {
         var toTrim = rec.recommendedSetsDelta.abs();
-        for (var i = entry.sets.length - 1;
-            i >= 0 && toTrim > 0 && entry.sets.length > 1;
-            i--) {
+        for (
+          var i = entry.sets.length - 1;
+          i >= 0 && toTrim > 0 && entry.sets.length > 1;
+          i--
+        ) {
           if (!entry.sets[i].isCompleted &&
               entry.sets[i].setType != WorkoutSetType.warmup) {
             final removed = entry.sets.removeAt(i);
@@ -1055,10 +1055,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
     unawaited(_setWakelock(false));
 
     final endedAt = _clock();
-    final durationSeconds = endedAt.difference(_startedAt).inSeconds.clamp(
-          1,
-          86400,
-        );
+    final durationSeconds = endedAt
+        .difference(_startedAt)
+        .inSeconds
+        .clamp(1, 86400);
     final totalVolume = completedSets.fold<double>(
       0,
       (sum, item) => sum + item.volume,
@@ -1295,16 +1295,17 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                             _applyProgressionRecommendation(_entries[i]),
                         onToggleSuperset: () =>
                             _cycleSupersetGroup(_entries[i]),
-                        onOpenPlateCalculator: _entries[i].exercise?.equipment ==
+                        onOpenPlateCalculator:
+                            _entries[i].exercise?.equipment ==
                                 EquipmentType.barbell
                             ? () => _openPlateCalculator(_entries[i])
                             : null,
                         onSwap: () => _swapExercise(i),
                         onOpenTechnique: _entries[i].exercise != null
                             ? () => ExerciseDetailSheet.show(
-                                  context,
-                                  _entries[i].exercise!,
-                                )
+                                context,
+                                _entries[i].exercise!,
+                              )
                             : null,
                       ),
                     ],
@@ -1332,9 +1333,9 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen>
                       title: l10n.activeWorkoutComplementaryTitle,
                       suggestions: widget.adaptationService
                           .suggestComplementaryExercises(
-                        workedExercises: _currentWorkedExercises,
-                        catalog: _catalog,
-                      ),
+                            workedExercises: _currentWorkedExercises,
+                            catalog: _catalog,
+                          ),
                       onAdd: (exercise) async {
                         await _appendExerciseToSession(exercise);
                         if (!context.mounted) {
@@ -1414,17 +1415,22 @@ class _ActiveExerciseCard extends StatelessWidget {
       weightUnit,
     );
     final raw = switch (rec.action) {
-      ProgressionAction.increaseWeight =>
-        l10n.progressionIncreaseWeightChip(weight, rec.recommendedReps),
-      ProgressionAction.increaseReps =>
-        l10n.progressionIncreaseRepsChip(weight),
-      ProgressionAction.miniDeload =>
-        l10n.progressionMiniDeloadChip(weight, rec.recommendedReps),
+      ProgressionAction.increaseWeight => l10n.progressionIncreaseWeightChip(
+        weight,
+        rec.recommendedReps,
+      ),
+      ProgressionAction.increaseReps => l10n.progressionIncreaseRepsChip(
+        weight,
+      ),
+      ProgressionAction.miniDeload => l10n.progressionMiniDeloadChip(
+        weight,
+        rec.recommendedReps,
+      ),
       ProgressionAction.mesocycleDeload => l10n.progressionMesocycleDeloadChip(
-          weight,
-          rec.recommendedReps,
-          rec.recommendedSetsDelta,
-        ),
+        weight,
+        rec.recommendedReps,
+        rec.recommendedSetsDelta,
+      ),
     };
     return weightUnit == WeightUnit.kg
         ? raw
@@ -1828,7 +1834,9 @@ class _SetInputRow extends StatelessWidget {
             flex: 2,
             child: TextField(
               controller: row.weightController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
@@ -1956,10 +1964,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
     return AlertDialog(
       title: Row(
         children: <Widget>[
-          Icon(
-            Icons.emoji_events_outlined,
-            color: colors.readinessGreen,
-          ),
+          Icon(Icons.emoji_events_outlined, color: colors.readinessGreen),
           const SizedBox(width: 10),
           Expanded(child: Text(l10n.activeWorkoutSummaryTitle)),
         ],
@@ -2038,10 +2043,7 @@ class _WorkoutSummaryDialog extends StatelessWidget {
 }
 
 class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({
-    required this.label,
-    required this.value,
-  });
+  const _SummaryMetric({required this.label, required this.value});
 
   final String label;
   final String value;

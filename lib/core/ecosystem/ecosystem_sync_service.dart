@@ -137,35 +137,24 @@ class EcosystemSyncService {
         .where((m) => DailyCheckin.formatIsoDate(m.completedAt) == isoDate)
         .toList(growable: false);
 
-    final strengthMinutes = (todayWorkouts.fold<int>(
-              0,
-              (sum, s) => sum + s.durationSeconds,
-            ) /
-            60)
-        .round();
+    final strengthMinutes =
+        (todayWorkouts.fold<int>(0, (sum, s) => sum + s.durationSeconds) / 60)
+            .round();
     final cardioMinutes = todayCardio.fold<int>(
       0,
       (sum, c) => sum + c.durationMinutes,
     );
-    final mobilityMinutes = (todayMobility.fold<int>(
-              0,
-              (sum, m) => sum + m.durationSeconds,
-            ) /
-            60)
-        .round();
+    final mobilityMinutes =
+        (todayMobility.fold<int>(0, (sum, m) => sum + m.durationSeconds) / 60)
+            .round();
 
     final totalVolume = todayWorkouts.fold<double>(
       0,
       (sum, s) => sum + s.totalVolume,
     );
-    final totalCalories = todayWorkouts.fold<int>(
-          0,
-          (sum, s) => sum + s.estimatedCalories,
-        ) +
-        todayCardio.fold<int>(
-          0,
-          (sum, c) => sum + c.estimatedCalories,
-        );
+    final totalCalories =
+        todayWorkouts.fold<int>(0, (sum, s) => sum + s.estimatedCalories) +
+        todayCardio.fold<int>(0, (sum, c) => sum + c.estimatedCalories);
 
     final String tipoEntreno;
     if (todayWorkouts.isNotEmpty && todayCardio.isNotEmpty) {

@@ -232,10 +232,11 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
                       if (_advice != null) ...<Widget>[
                         const SizedBox(height: 18),
                         SectionCard(
-                          borderColor: (_advice!.fromAi
-                                  ? colorScheme.primary
-                                  : colorScheme.secondary)
-                              .withValues(alpha: 0.45),
+                          borderColor:
+                              (_advice!.fromAi
+                                      ? colorScheme.primary
+                                      : colorScheme.secondary)
+                                  .withValues(alpha: 0.45),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
@@ -260,8 +261,8 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
                                       _advice!.modelUsed!,
                                       style: theme.textTheme.labelSmall
                                           ?.copyWith(
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
+                                            color: colorScheme.onSurfaceVariant,
+                                          ),
                                     ),
                                 ],
                               ),
@@ -285,6 +286,39 @@ class _AiCoachSheetState extends State<AiCoachSheet> {
                           ),
                         ),
                       ],
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerLowest,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: colorScheme.outlineVariant.withValues(
+                              alpha: 0.6,
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Icon(
+                              Icons.medical_information_outlined,
+                              size: 16,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                l10n.medicalDisclaimerBody,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),

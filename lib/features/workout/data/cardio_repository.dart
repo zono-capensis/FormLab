@@ -27,9 +27,7 @@ class CardioRepository {
 
   Future<List<CardioSession>> getRecentCardioSessions({int limit = 20}) async {
     if (_inMemorySessions != null) {
-      return List<CardioSession>.unmodifiable(
-        _inMemorySessions.take(limit),
-      );
+      return List<CardioSession>.unmodifiable(_inMemorySessions.take(limit));
     }
     try {
       return await _database.getRecentCardioSessions(limit: limit);

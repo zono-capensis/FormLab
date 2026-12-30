@@ -62,17 +62,16 @@ class MorningCheckinCard extends StatelessWidget {
                 label: isCompleted
                     ? l10n.checkinStatusCompleted
                     : l10n.checkinStatusPending,
-                color:
-                    isCompleted ? colors.readinessGreen : colorScheme.secondary,
+                color: isCompleted
+                    ? colors.readinessGreen
+                    : colorScheme.secondary,
               ),
             ],
           ),
           const SizedBox(height: 12),
           Text(
             isCompleted
-                ? l10n.checkinCompletedDesc(
-                    '${checkin!.sleepQuality ?? '-'}',
-                  )
+                ? l10n.checkinCompletedDesc('${checkin!.sleepQuality ?? '-'}')
                 : l10n.checkinPendingDesc,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,

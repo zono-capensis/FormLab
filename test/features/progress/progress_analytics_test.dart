@@ -18,113 +18,113 @@ void main() {
   final referenceNow = DateTime(2026, 12, 18, 18, 0);
 
   List<WorkoutSession> sampleWorkouts() => <WorkoutSession>[
-        WorkoutSession(
-          id: 1,
-          routineDayName: 'Torso A',
-          startedAt: DateTime(2026, 12, 10, 9, 0),
-          endedAt: DateTime(2026, 12, 10, 9, 50),
-          durationSeconds: 3000,
-          totalVolume: 1800,
-          estimatedCalories: 280,
-          sets: <WorkoutSet>[
-            WorkoutSet(
-              sessionId: 1,
-              exerciseId: 'barbell_bench_press',
-              setNumber: 1,
-              weightKg: 60,
-              reps: 10,
-              isCompleted: true,
-            ),
-            WorkoutSet(
-              sessionId: 1,
-              exerciseId: 'barbell_bench_press',
-              setNumber: 2,
-              weightKg: 60,
-              reps: 10,
-              isCompleted: true,
-            ),
-            WorkoutSet(
-              sessionId: 1,
-              exerciseId: 'lat_pulldown',
-              setNumber: 1,
-              weightKg: 50,
-              reps: 12,
-              isCompleted: true,
-            ),
-          ],
+    WorkoutSession(
+      id: 1,
+      routineDayName: 'Torso A',
+      startedAt: DateTime(2026, 12, 10, 9, 0),
+      endedAt: DateTime(2026, 12, 10, 9, 50),
+      durationSeconds: 3000,
+      totalVolume: 1800,
+      estimatedCalories: 280,
+      sets: <WorkoutSet>[
+        WorkoutSet(
+          sessionId: 1,
+          exerciseId: 'barbell_bench_press',
+          setNumber: 1,
+          weightKg: 60,
+          reps: 10,
+          isCompleted: true,
         ),
-        WorkoutSession(
-          id: 2,
-          routineDayName: 'Torso B',
-          startedAt: DateTime(2026, 12, 17, 9, 0),
-          endedAt: DateTime(2026, 12, 17, 9, 55),
-          durationSeconds: 3300,
-          totalVolume: 2400,
-          estimatedCalories: 310,
-          sets: <WorkoutSet>[
-            WorkoutSet(
-              sessionId: 2,
-              exerciseId: 'barbell_bench_press',
-              setNumber: 1,
-              weightKg: 75,
-              reps: 6,
-              isCompleted: true,
-            ),
-            WorkoutSet(
-              sessionId: 2,
-              exerciseId: 'barbell_bench_press',
-              setNumber: 2,
-              weightKg: 75,
-              reps: 6,
-              isCompleted: true,
-            ),
-            WorkoutSet(
-              sessionId: 2,
-              exerciseId: 'barbell_back_squat',
-              setNumber: 1,
-              weightKg: 100,
-              reps: 15,
-              isCompleted: true,
-            ),
-          ],
+        WorkoutSet(
+          sessionId: 1,
+          exerciseId: 'barbell_bench_press',
+          setNumber: 2,
+          weightKg: 60,
+          reps: 10,
+          isCompleted: true,
         ),
-      ];
+        WorkoutSet(
+          sessionId: 1,
+          exerciseId: 'lat_pulldown',
+          setNumber: 1,
+          weightKg: 50,
+          reps: 12,
+          isCompleted: true,
+        ),
+      ],
+    ),
+    WorkoutSession(
+      id: 2,
+      routineDayName: 'Torso B',
+      startedAt: DateTime(2026, 12, 17, 9, 0),
+      endedAt: DateTime(2026, 12, 17, 9, 55),
+      durationSeconds: 3300,
+      totalVolume: 2400,
+      estimatedCalories: 310,
+      sets: <WorkoutSet>[
+        WorkoutSet(
+          sessionId: 2,
+          exerciseId: 'barbell_bench_press',
+          setNumber: 1,
+          weightKg: 75,
+          reps: 6,
+          isCompleted: true,
+        ),
+        WorkoutSet(
+          sessionId: 2,
+          exerciseId: 'barbell_bench_press',
+          setNumber: 2,
+          weightKg: 75,
+          reps: 6,
+          isCompleted: true,
+        ),
+        WorkoutSet(
+          sessionId: 2,
+          exerciseId: 'barbell_back_squat',
+          setNumber: 1,
+          weightKg: 100,
+          reps: 15,
+          isCompleted: true,
+        ),
+      ],
+    ),
+  ];
 
   List<DailyCheckin> sampleCheckins() => <DailyCheckin>[
-        DailyCheckin(
-          checkinDate: '2026-12-10',
-          sleepHours: 5.5,
-          sleepQuality: 2,
-          energyLevel: 2,
-          stressLevel: 4,
-          readinessScore: 42,
-          readinessStatus: ReadinessLevel.low,
-          createdAt: DateTime(2026, 12, 10, 7, 0),
-          updatedAt: DateTime(2026, 12, 10, 7, 0),
-        ),
-        DailyCheckin(
-          checkinDate: '2026-12-17',
-          sleepHours: 8.0,
-          sleepQuality: 5,
-          energyLevel: 5,
-          stressLevel: 1,
-          readinessScore: 95,
-          readinessStatus: ReadinessLevel.optimal,
-          createdAt: DateTime(2026, 12, 17, 7, 0),
-          updatedAt: DateTime(2026, 12, 17, 7, 0),
-        ),
-        DailyCheckin(
-          checkinDate: '2026-12-18',
-          sleepHours: 7.5,
-          sleepQuality: 4,
-          energyLevel: 4,
-          stressLevel: 2,
-          readinessScore: 84,
-          readinessStatus: ReadinessLevel.optimal,
-          createdAt: DateTime(2026, 12, 18, 7, 0),
-          updatedAt: DateTime(2026, 12, 18, 7, 0),
-        ),
-      ];
+    DailyCheckin(
+      checkinDate: '2026-12-10',
+      sleepHours: 5.5,
+      sleepQuality: 2,
+      energyLevel: 2,
+      stressLevel: 4,
+      readinessScore: 42,
+      readinessStatus: ReadinessLevel.low,
+      createdAt: DateTime(2026, 12, 10, 7, 0),
+      updatedAt: DateTime(2026, 12, 10, 7, 0),
+    ),
+    DailyCheckin(
+      checkinDate: '2026-12-17',
+      sleepHours: 8.0,
+      sleepQuality: 5,
+      energyLevel: 5,
+      stressLevel: 1,
+      readinessScore: 95,
+      readinessStatus: ReadinessLevel.optimal,
+      createdAt: DateTime(2026, 12, 17, 7, 0),
+      updatedAt: DateTime(2026, 12, 17, 7, 0),
+    ),
+    DailyCheckin(
+      checkinDate: '2026-12-18',
+      sleepHours: 7.5,
+      sleepQuality: 4,
+      energyLevel: 4,
+      stressLevel: 2,
+      readinessScore: 84,
+      readinessStatus: ReadinessLevel.optimal,
+      createdAt: DateTime(2026, 12, 18, 7, 0),
+      updatedAt: DateTime(2026, 12, 18, 7, 0),
+    ),
+  ];
 
   group('ProgressAnalyticsService', () {
     test('calculates Epley 1RM safely', () {
@@ -178,14 +178,19 @@ void main() {
       // Consecutive days: Dec 18, Dec 17, Dec 16 => 3 days streak.
       expect(snapshot.summary.currentStreakDays, 3);
       expect(snapshot.weeklyVolume, hasLength(2));
-      expect(snapshot.muscleBreakdown.any((m) => m.muscle == MuscleGroup.chest), isTrue);
+      expect(
+        snapshot.muscleBreakdown.any((m) => m.muscle == MuscleGroup.chest),
+        isTrue,
+      );
 
       // Sleep / readiness correlation: optimal day avg 2400 vs low day avg 1800.
       expect(snapshot.sleepCorrelation.matchedSessionsCount, 2);
-      final optimalBucket = snapshot.sleepCorrelation.byReadiness
-          .firstWhere((b) => b.level == ReadinessLevel.optimal);
-      final lowBucket = snapshot.sleepCorrelation.byReadiness
-          .firstWhere((b) => b.level == ReadinessLevel.low);
+      final optimalBucket = snapshot.sleepCorrelation.byReadiness.firstWhere(
+        (b) => b.level == ReadinessLevel.optimal,
+      );
+      final lowBucket = snapshot.sleepCorrelation.byReadiness.firstWhere(
+        (b) => b.level == ReadinessLevel.low,
+      );
       expect(optimalBucket.averageVolumeKg, 2400);
       expect(lowBucket.averageVolumeKg, 1800);
 
@@ -223,7 +228,9 @@ void main() {
         locale: const Locale('es'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: ProgressPage(repository: repo, now: referenceNow)),
+        home: Scaffold(
+          body: ProgressPage(repository: repo, now: referenceNow),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -251,61 +258,64 @@ void main() {
     );
   });
 
-  testWidgets('ProgressPage renders KPIs, charts, PR badge and toggles correlation view', (
-    tester,
-  ) async {
-    final repo = ProgressRepository(
-      inMemoryWorkouts: sampleWorkouts(),
-      inMemoryCardio: <CardioSession>[
-        CardioSession(
-          type: CardioType.treadmill,
-          durationMinutes: 40,
-          estimatedCalories: 300,
-          createdAt: DateTime(2026, 12, 17, 17, 0),
+  testWidgets(
+    'ProgressPage renders KPIs, charts, PR badge and toggles correlation view',
+    (tester) async {
+      final repo = ProgressRepository(
+        inMemoryWorkouts: sampleWorkouts(),
+        inMemoryCardio: <CardioSession>[
+          CardioSession(
+            type: CardioType.treadmill,
+            durationMinutes: 40,
+            estimatedCalories: 300,
+            createdAt: DateTime(2026, 12, 17, 17, 0),
+          ),
+        ],
+        inMemoryCheckins: sampleCheckins(),
+        inMemoryMobilityLogs: const <MobilityLog>[],
+        inMemoryCatalog: initialExerciseSeed,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ProgressPage(repository: repo, now: referenceNow),
+          ),
         ),
-      ],
-      inMemoryCheckins: sampleCheckins(),
-      inMemoryMobilityLogs: const <MobilityLog>[],
-      inMemoryCatalog: initialExerciseSeed,
-    );
+      );
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark,
-        locale: const Locale('es'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: ProgressPage(repository: repo, now: referenceNow)),
-      ),
-    );
-    await tester.pumpAndSettle();
+      expect(find.text('4.2k kg'), findsOneWidget);
+      expect(find.text('40 min'), findsOneWidget);
 
-    expect(find.text('4.2k kg'), findsOneWidget);
-    expect(find.text('40 min'), findsOneWidget);
+      // Switch range filter to 7D (only session 2 with 2.4k kg).
+      await tester.tap(find.text('7D'));
+      await tester.pumpAndSettle();
+      expect(find.text('2.4k kg'), findsOneWidget);
 
-    // Switch range filter to 7D (only session 2 with 2.4k kg).
-    await tester.tap(find.text('7D'));
-    await tester.pumpAndSettle();
-    expect(find.text('2.4k kg'), findsOneWidget);
+      // Switch back to 30D and scroll to exercise progression PR & sleep card.
+      await tester.tap(find.text('30D'));
+      await tester.pumpAndSettle();
 
-    // Switch back to 30D and scroll to exercise progression PR & sleep card.
-    await tester.tap(find.text('30D'));
-    await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('PR 75 kg'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('PR 75 kg'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('PR 75 kg'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('PR 75 kg'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Por horas de sueño'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Por horas de sueño'));
-    await tester.pumpAndSettle();
-    expect(find.text('Sueño > 7.5 h'), findsOneWidget);
-  });
+      await tester.scrollUntilVisible(
+        find.text('Por horas de sueño'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Por horas de sueño'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sueño > 7.5 h'), findsOneWidget);
+    },
+  );
 }

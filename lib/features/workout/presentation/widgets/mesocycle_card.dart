@@ -85,18 +85,20 @@ class MesocycleCard extends StatelessWidget {
     final accentColor = !current.isActive
         ? colors.readinessNeutral
         : isDeload
-            ? colors.readinessYellow
-            : colorScheme.primary;
+        ? colors.readinessYellow
+        : colorScheme.primary;
 
     final phaseLabel = !current.isActive
         ? l10n.mesocyclePhasePaused
         : isDeload
-            ? l10n.mesocyclePhaseDeload
-            : l10n.mesocyclePhaseAccumulation;
+        ? l10n.mesocyclePhaseDeload
+        : l10n.mesocyclePhaseAccumulation;
 
     return SectionCard(
       padding: const EdgeInsets.all(14),
-      borderColor: isDeload ? colors.readinessYellow.withValues(alpha: 0.5) : null,
+      borderColor: isDeload
+          ? colors.readinessYellow.withValues(alpha: 0.5)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -118,10 +120,7 @@ class MesocycleCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              StatusPill(
-                label: phaseLabel,
-                color: accentColor,
-              ),
+              StatusPill(label: phaseLabel, color: accentColor),
               IconButton(
                 tooltip: l10n.commonEdit,
                 onPressed: onCreateOrEdit,
@@ -202,17 +201,11 @@ class MesocycleCard extends StatelessWidget {
 
 /// Diálogo ligero para crear o editar un mesociclo (4, 5 o 6 semanas + descarga).
 class MesocycleConfigDialog extends StatefulWidget {
-  const MesocycleConfigDialog({
-    super.key,
-    this.initial,
-  });
+  const MesocycleConfigDialog({super.key, this.initial});
 
   final Mesocycle? initial;
 
-  static Future<Mesocycle?> show(
-    BuildContext context, {
-    Mesocycle? initial,
-  }) {
+  static Future<Mesocycle?> show(BuildContext context, {Mesocycle? initial}) {
     return showDialog<Mesocycle>(
       context: context,
       builder: (_) => MesocycleConfigDialog(initial: initial),
@@ -276,10 +269,7 @@ class _MesocycleConfigDialogState extends State<MesocycleConfigDialog> {
               ),
             ),
             const SizedBox(height: 14),
-            Text(
-              l10n.mesocycleWeeksLabel,
-              style: theme.textTheme.labelMedium,
-            ),
+            Text(l10n.mesocycleWeeksLabel, style: theme.textTheme.labelMedium),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,

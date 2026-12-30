@@ -56,7 +56,8 @@ class ReadinessCalculatorService {
       hrvRmssdMs: hrvRmssdMs,
     );
 
-    final rawScore = hoursScore +
+    final rawScore =
+        hoursScore +
         qualityScore +
         energyScore +
         stressScore -
@@ -139,7 +140,9 @@ class ReadinessCalculatorService {
     if (normalized.any((m) => m.contains('muñeca') || m.contains('brazo'))) {
       return 'wrists_forearms_care';
     }
-    if (normalized.any((m) => m.contains('cuádriceps') || m.contains('femoral'))) {
+    if (normalized.any(
+      (m) => m.contains('cuádriceps') || m.contains('femoral'),
+    )) {
       return 'hips_flexors_mobility';
     }
     if (level == ReadinessLevel.optimal) {

@@ -2394,4 +2394,11 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return 'Respaldo restaurado: +$routines rutinas, +$sessions sesiones, +$customExercises ejercicios propios.';
   }
+
+  @override
+  String get medicalDisclaimerTitle => 'Aviso de salud y seguridad';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'Las recomendaciones de entrenamiento, bajo impacto articular y del Coach IA son solo informativas y no sustituyen el diagnóstico ni la asesoría médica o fisioterapéutica profesional.';
 }

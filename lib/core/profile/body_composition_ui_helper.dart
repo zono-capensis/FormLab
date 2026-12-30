@@ -231,8 +231,7 @@ class _MacroLabImportDialogState extends State<_MacroLabImportDialog> {
               controller: _controller,
               maxLines: 5,
               decoration: InputDecoration(
-                hintText:
-                    '{"source":"macrolab","bodyWeightKg":82,"heightCm":176,"bodyFatPercent":22,"goal":"recomposition"}',
+                hintText: '{"source":"macrolab","bodyWeightKg":82,"heightCm":176,"bodyFatPercent":22,"goal":"recomposition"}',
                 errorText: _errorText,
                 border: const OutlineInputBorder(),
                 isDense: true,
@@ -335,7 +334,8 @@ class BodyCompositionBanner extends StatelessWidget {
                     height: 1.35,
                   ),
                 ),
-                if (showDetails && assessment.isHighBmiMuscularOverride) ...<Widget>[
+                if (showDetails &&
+                    assessment.isHighBmiMuscularOverride) ...<Widget>[
                   const SizedBox(height: 4),
                   Text(
                     l10n.profileHighBmiMuscularNote,

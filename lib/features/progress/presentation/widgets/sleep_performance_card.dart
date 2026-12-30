@@ -8,10 +8,7 @@ import '../../../../core/widgets/section_card.dart';
 import '../../domain/progress_analytics.dart';
 import 'weekly_volume_chart.dart';
 
-enum _CorrelationView {
-  byReadiness,
-  bySleep,
-}
+enum _CorrelationView { byReadiness, bySleep }
 
 /// Tarjeta comparativa de Sueño / Readiness diario frente al volumen levantado.
 class SleepPerformanceCard extends StatefulWidget {
@@ -226,9 +223,7 @@ class _CorrelationBarRow extends StatelessWidget {
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             const SizedBox(width: 8),
-            Expanded(
-              child: Text(label, style: theme.textTheme.labelLarge),
-            ),
+            Expanded(child: Text(label, style: theme.textTheme.labelLarge)),
             Text(
               sessionsCount > 0
                   ? l10n

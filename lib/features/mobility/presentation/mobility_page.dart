@@ -10,10 +10,7 @@ import 'mobility_player_screen.dart';
 
 /// Pestaña **Movilidad**: micro-rutinas posturales guiadas y recordatorio local.
 class MobilityPage extends StatefulWidget {
-  const MobilityPage({
-    super.key,
-    this.repository,
-  });
+  const MobilityPage({super.key, this.repository});
 
   final MobilityRepository? repository;
 
@@ -70,10 +67,8 @@ class _MobilityPageState extends State<MobilityPage> {
   Future<void> _startRoutine(MobilityRoutine routine) async {
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => MobilityPlayerScreen(
-          routine: routine,
-          repository: _repository,
-        ),
+        builder: (_) =>
+            MobilityPlayerScreen(routine: routine, repository: _repository),
       ),
     );
     if (completed == true) {
@@ -197,10 +192,7 @@ class _MobilityPageState extends State<MobilityPage> {
                   ),
                 ),
               ),
-              Switch(
-                value: _reminder.enabled,
-                onChanged: _toggleReminder,
-              ),
+              Switch(value: _reminder.enabled, onChanged: _toggleReminder),
             ],
           ),
         ),

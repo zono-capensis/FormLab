@@ -6,10 +6,7 @@ import '../../domain/exercise.dart';
 
 /// Formulario compacto para crear o editar un ejercicio personalizado (`isCustom = true`).
 class CustomExerciseFormSheet extends StatefulWidget {
-  const CustomExerciseFormSheet({
-    super.key,
-    this.initialExercise,
-  });
+  const CustomExerciseFormSheet({super.key, this.initialExercise});
 
   final Exercise? initialExercise;
 
@@ -113,10 +110,9 @@ class _CustomExerciseFormSheetState extends State<CustomExerciseFormSheet> {
     final result = Exercise(
       id: id,
       name: trimmedName,
-      description:
-          initial?.description.isNotEmpty == true
-              ? initial!.description
-              : '${_primaryMuscle.label} · ${_equipment.label} · ${_environment.label}',
+      description: initial?.description.isNotEmpty == true
+          ? initial!.description
+          : '${_primaryMuscle.label} · ${_equipment.label} · ${_environment.label}',
       primaryMuscle: _primaryMuscle,
       secondaryMuscles: _secondaryMuscles
           .where((m) => m != _primaryMuscle)
@@ -126,17 +122,15 @@ class _CustomExerciseFormSheetState extends State<CustomExerciseFormSheet> {
       equipment: _equipment,
       fatigueLevel: fatigue,
       jointFriendlyTags: jointFriendly,
-      postureCues:
-          initial?.postureCues.isNotEmpty == true
-              ? initial!.postureCues
-              : const <String>[
-                  'Mantén el tronco estable y controla el tempo en todo el recorrido.',
-                  'Evita compensaciones bruscas y respira de forma controlada.',
-                ],
-      commonMistake:
-          initial?.commonMistake.isNotEmpty == true
-              ? initial!.commonMistake
-              : 'Usar demasiado impulso perdiendo control técnico.',
+      postureCues: initial?.postureCues.isNotEmpty == true
+          ? initial!.postureCues
+          : const <String>[
+              'Mantén el tronco estable y controla el tempo en todo el recorrido.',
+              'Evita compensaciones bruscas y respira de forma controlada.',
+            ],
+      commonMistake: initial?.commonMistake.isNotEmpty == true
+          ? initial!.commonMistake
+          : 'Usar demasiado impulso perdiendo control técnico.',
       impactLevel: _impactLevel,
       jointLoadTags: jointLoad,
       environment: _environment,

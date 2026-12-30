@@ -208,128 +208,131 @@ void main() {
   });
 
   group('Active workout draft auto-save & WorkoutPage resume banner UI', () {
-    testWidgets('persists completed set as draft, shows resume banner, restores set and clears draft on finish', (
-      tester,
-    ) async {
-      final bench = initialExerciseSeed.firstWhere(
-        (e) => e.id == 'barbell_bench_press',
-      );
-      final day = RoutineDay(
-        dayIndex: 1,
-        dayName: 'Torso A',
-        exercises: <RoutineExercise>[
-          RoutineExercise(
-            routineId: 1,
-            dayIndex: 1,
-            dayName: 'Torso A',
-            exerciseId: bench.id,
-            orderIndex: 0,
-            targetSets: 2,
-            targetReps: '8-10',
-            restSeconds: 60,
-            exercise: bench,
-          ),
-        ],
-      );
-      final routine = Routine(
-        id: 1,
-        name: 'Fuerza Base',
-        description: 'Plan prueba',
-        goal: RoutineGoal.hypertrophy,
-        daysPerWeek: 4,
-        estimatedMinutes: 45,
-        isGenerated: false,
-        createdAt: DateTime.utc(2026, 12, 27),
-        days: <RoutineDay>[day],
-      );
-
-      final sessionRepo = WorkoutSessionRepository(
-        inMemorySessions: <WorkoutSession>[],
-      );
-      final exerciseRepo = ExerciseRepository(
-        fallbackExercises: initialExerciseSeed,
-      );
-      final routineRepo = RoutineRepository(
-        inMemoryRoutines: <Routine>[routine],
-      );
-      final profileRepo = UserProfileRepository(
-        inMemoryProfile: const UserBodyProfile(),
-      );
-
-      // 1. Start session, complete a set, simulate OS killing app without finishing.
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: ActiveWorkoutScreen(
-            routine: routine,
-            routineDay: day,
-            sessionRepository: sessionRepo,
-            exerciseRepository: exerciseRepo,
-            routineRepository: routineRepo,
-            userProfileRepository: profileRepo,
-            mesocycleRepository: MesocycleRepository(
-              inMemoryMesocycles: const [],
+    testWidgets(
+      'persists completed set as draft, shows resume banner, restores set and clears draft on finish',
+      (tester) async {
+        final bench = initialExerciseSeed.firstWhere(
+          (e) => e.id == 'barbell_bench_press',
+        );
+        final day = RoutineDay(
+          dayIndex: 1,
+          dayName: 'Torso A',
+          exercises: <RoutineExercise>[
+            RoutineExercise(
+              routineId: 1,
+              dayIndex: 1,
+              dayName: 'Torso A',
+              exerciseId: bench.id,
+              orderIndex: 0,
+              targetSets: 2,
+              targetReps: '8-10',
+              restSeconds: 60,
+              exercise: bench,
             ),
-            coachService: GeminiCoachService(
-              settingsRepository: AiSettingsRepository(useInMemoryStore: true),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+          ],
+        );
+        final routine = Routine(
+          id: 1,
+          name: 'Fuerza Base',
+          description: 'Plan prueba',
+          goal: RoutineGoal.hypertrophy,
+          daysPerWeek: 4,
+          estimatedMinutes: 45,
+          isGenerated: false,
+          createdAt: DateTime.utc(2026, 12, 27),
+          days: <RoutineDay>[day],
+        );
 
-      await tester.tap(find.byTooltip('Completar serie').first);
-      await tester.pump(const Duration(milliseconds: 300));
+        final sessionRepo = WorkoutSessionRepository(
+          inMemorySessions: <WorkoutSession>[],
+        );
+        final exerciseRepo = ExerciseRepository(
+          fallbackExercises: initialExerciseSeed,
+        );
+        final routineRepo = RoutineRepository(
+          inMemoryRoutines: <Routine>[routine],
+        );
+        final profileRepo = UserProfileRepository(
+          inMemoryProfile: const UserBodyProfile(),
+        );
 
-      final savedDraft = await sessionRepo.getActiveDraft();
-      expect(savedDraft, isNotNull);
-      expect(savedDraft!.routineDayName, 'Torso A');
-      expect(savedDraft.completedSetsCount, 1);
-
-      // 2. Re-open WorkoutPage and verify unfinished session banner appears.
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: WorkoutPage(
+        // 1. Start session, complete a set, simulate OS killing app without finishing.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ActiveWorkoutScreen(
+              routine: routine,
+              routineDay: day,
+              sessionRepository: sessionRepo,
               exerciseRepository: exerciseRepo,
               routineRepository: routineRepo,
-              sessionRepository: sessionRepo,
-              cardioRepository: CardioRepository(
-                inMemorySessions: <CardioSession>[],
-              ),
+              userProfileRepository: profileRepo,
               mesocycleRepository: MesocycleRepository(
                 inMemoryMesocycles: const [],
               ),
-              userProfileRepository: profileRepo,
+              coachService: GeminiCoachService(
+                settingsRepository: AiSettingsRepository(
+                  useInMemoryStore: true,
+                ),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Tienes una sesión sin finalizar'), findsOneWidget);
-      expect(find.text('Reanudar'), findsOneWidget);
-      expect(find.text('Descartar'), findsOneWidget);
+        await tester.tap(find.byTooltip('Completar serie').first);
+        await tester.pump(const Duration(milliseconds: 300));
 
-      // 3. Tap Resume -> restores completed set and finishes cleanly, clearing draft.
-      await tester.tap(find.text('Reanudar'));
-      await tester.pumpAndSettle();
-      expect(find.text('Torso A'), findsOneWidget);
+        final savedDraft = await sessionRepo.getActiveDraft();
+        expect(savedDraft, isNotNull);
+        expect(savedDraft!.routineDayName, 'Torso A');
+        expect(savedDraft.completedSetsCount, 1);
 
-      await tester.tap(find.text('Terminar'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Continuar'));
-      await tester.pumpAndSettle();
+        // 2. Re-open WorkoutPage and verify unfinished session banner appears.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: WorkoutPage(
+                exerciseRepository: exerciseRepo,
+                routineRepository: routineRepo,
+                sessionRepository: sessionRepo,
+                cardioRepository: CardioRepository(
+                  inMemorySessions: <CardioSession>[],
+                ),
+                mesocycleRepository: MesocycleRepository(
+                  inMemoryMesocycles: const [],
+                ),
+                userProfileRepository: profileRepo,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(await sessionRepo.getActiveDraft(), isNull);
-      expect(await sessionRepo.getRecentSessions(), hasLength(1));
-    });
+        expect(find.text('Tienes una sesión sin finalizar'), findsOneWidget);
+        expect(find.text('Reanudar'), findsOneWidget);
+        expect(find.text('Descartar'), findsOneWidget);
+
+        // 3. Tap Resume -> restores completed set and finishes cleanly, clearing draft.
+        await tester.tap(find.text('Reanudar'));
+        await tester.pumpAndSettle();
+        expect(find.text('Torso A'), findsOneWidget);
+
+        await tester.tap(find.text('Terminar'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Continuar'));
+        await tester.pumpAndSettle();
+
+        expect(await sessionRepo.getActiveDraft(), isNull);
+        expect(await sessionRepo.getRecentSessions(), hasLength(1));
+      },
+    );
   });
 }

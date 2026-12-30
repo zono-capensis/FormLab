@@ -22,18 +22,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('ThemeController system default & persistence', () {
-    test('defaults to ThemeMode.system and persists changes in SharedPreferences', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final controller = ThemeController();
-      expect(controller.themeMode, ThemeMode.system);
+    test(
+      'defaults to ThemeMode.system and persists changes in SharedPreferences',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final controller = ThemeController();
+        expect(controller.themeMode, ThemeMode.system);
 
-      await controller.setThemeMode(ThemeMode.dark);
-      expect(controller.themeMode, ThemeMode.dark);
+        await controller.setThemeMode(ThemeMode.dark);
+        expect(controller.themeMode, ThemeMode.dark);
 
-      final reloaded = ThemeController();
-      await reloaded.loadSavedTheme();
-      expect(reloaded.themeMode, ThemeMode.dark);
-    });
+        final reloaded = ThemeController();
+        await reloaded.loadSavedTheme();
+        expect(reloaded.themeMode, ThemeMode.dark);
+      },
+    );
   });
 
   group('HealthConnectReadinessService & ReadinessCalculatorService', () {
@@ -60,80 +63,89 @@ void main() {
       expect(result.biometrics!.inferredSleepQuality, 5);
     });
 
-    test('degrades cleanly to unavailable when platform fetcher throws', () async {
-      final service = HealthConnectReadinessService(
-        fetcher: ({required requestPermissions, required now}) {
-          throw StateError('Health Connect not installed');
-        },
-      );
+    test(
+      'degrades cleanly to unavailable when platform fetcher throws',
+      () async {
+        final service = HealthConnectReadinessService(
+          fetcher: ({required requestPermissions, required now}) {
+            throw StateError('Health Connect not installed');
+          },
+        );
 
-      final result = await service.fetchLatestBiometrics(
-        requestPermissions: true,
-      );
-      expect(result.isSynced, isFalse);
-      expect(result.status, HealthConnectSyncStatus.unavailable);
-    });
+        final result = await service.fetchLatestBiometrics(
+          requestPermissions: true,
+        );
+        expect(result.isSynced, isFalse);
+        expect(result.status, HealthConnectSyncStatus.unavailable);
+      },
+    );
 
-    test('ReadinessCalculatorService adjusts score with RHR and HRV biometrics', () {
-      const calculator = ReadinessCalculatorService();
-      final baseline = calculator.calculate(
-        sleepHours: 7.0,
-        sleepQuality: 3,
-        energyLevel: 3,
-        stressLevel: 3,
-      );
-      final recoveredBiometrics = calculator.calculate(
-        sleepHours: 7.0,
-        sleepQuality: 3,
-        energyLevel: 3,
-        stressLevel: 3,
-        restingHeartRateBpm: 52,
-        hrvRmssdMs: 75,
-      );
-      final fatiguedBiometrics = calculator.calculate(
-        sleepHours: 7.0,
-        sleepQuality: 3,
-        energyLevel: 3,
-        stressLevel: 3,
-        restingHeartRateBpm: 76,
-        hrvRmssdMs: 28,
-      );
+    test(
+      'ReadinessCalculatorService adjusts score with RHR and HRV biometrics',
+      () {
+        const calculator = ReadinessCalculatorService();
+        final baseline = calculator.calculate(
+          sleepHours: 7.0,
+          sleepQuality: 3,
+          energyLevel: 3,
+          stressLevel: 3,
+        );
+        final recoveredBiometrics = calculator.calculate(
+          sleepHours: 7.0,
+          sleepQuality: 3,
+          energyLevel: 3,
+          stressLevel: 3,
+          restingHeartRateBpm: 52,
+          hrvRmssdMs: 75,
+        );
+        final fatiguedBiometrics = calculator.calculate(
+          sleepHours: 7.0,
+          sleepQuality: 3,
+          energyLevel: 3,
+          stressLevel: 3,
+          restingHeartRateBpm: 76,
+          hrvRmssdMs: 28,
+        );
 
-      expect(recoveredBiometrics.score, greaterThan(baseline.score));
-      expect(fatiguedBiometrics.score, lessThan(baseline.score));
-    });
+        expect(recoveredBiometrics.score, greaterThan(baseline.score));
+        expect(fatiguedBiometrics.score, lessThan(baseline.score));
+      },
+    );
   });
 
   group('WearSyncPayload & WearOsSyncService', () {
-    test('serializes and deserializes WearSyncPayload with schema contract', () {
-      final payload = WearSyncPayload(
-        sessionTitle: 'Torso A',
-        currentExerciseIndex: 0,
-        updatedAt: DateTime.utc(2026, 12, 23, 8, 30),
-        exercises: const <WearExerciseItem>[
-          WearExerciseItem(
-            exerciseId: 'barbell_bench_press',
-            name: 'Press de banca',
-            targetSets: 4,
-            completedSets: 1,
-            targetReps: '8-10',
-            weightKg: 60,
-            restSeconds: 90,
-          ),
-        ],
-      );
+    test(
+      'serializes and deserializes WearSyncPayload with schema contract',
+      () {
+        final payload = WearSyncPayload(
+          sessionTitle: 'Torso A',
+          currentExerciseIndex: 0,
+          updatedAt: DateTime.utc(2026, 12, 23, 8, 30),
+          exercises: const <WearExerciseItem>[
+            WearExerciseItem(
+              exerciseId: 'barbell_bench_press',
+              name: 'Press de banca',
+              targetSets: 4,
+              completedSets: 1,
+              targetReps: '8-10',
+              weightKg: 60,
+              restSeconds: 90,
+            ),
+          ],
+        );
 
-      final rawJson = payload.toJsonString();
-      final map = jsonDecode(rawJson) as Map<String, dynamic>;
-      expect(map['source'], 'formlab');
-      expect(map['schemaVersion'], 1);
+        final rawJson = payload.toJsonString();
+        final map = jsonDecode(rawJson) as Map<String, dynamic>;
+        expect(map['source'], 'formlab');
+        expect(map['schemaVersion'], 1);
 
-      final parsed = WearSyncPayload.fromJsonString(rawJson);
-      expect(parsed.sessionTitle, 'Torso A');
-      expect(parsed.exercises, hasLength(1));
-      expect(parsed.exercises.first.weightKg, 60);
-      expect(parsed.exercises.first.completedSets, 1);
-    });
+        final parsed = WearSyncPayload.fromJsonString(rawJson);
+        expect(parsed.sessionTitle, 'Torso A');
+        expect(parsed.exercises, hasLength(1));
+        expect(parsed.exercises.first.weightKg, 60);
+        expect(parsed.exercises.first.completedSets, 1);
+      },
+    );
 
     test('WearOsSyncService parses watch completed-set events and degrades gracefully', () async {
       final service = WearOsSyncService();
@@ -194,9 +206,7 @@ void main() {
 
       final finishEvent = service.parseWatchEvent(
         path: WearOsSyncService.pathWatchEvent,
-        rawJson: jsonEncode(<String, Object?>{
-          'action': 'finish_session',
-        }),
+        rawJson: jsonEncode(<String, Object?>{'action': 'finish_session'}),
       );
       expect(finishEvent?.action, WearWatchAction.finishSession);
     });

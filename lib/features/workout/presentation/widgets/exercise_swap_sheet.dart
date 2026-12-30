@@ -205,7 +205,11 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: <Widget>[
-                    for (var i = 0; i < SwapReason.values.length; i++) ...<Widget>[
+                    for (
+                      var i = 0;
+                      i < SwapReason.values.length;
+                      i++
+                    ) ...<Widget>[
                       if (i > 0) const SizedBox(width: 8),
                       ChoiceChip(
                         label: Text(SwapReason.values[i].localizedLabel(l10n)),
@@ -318,9 +322,9 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                           final candidate = suggestion.exercise;
                           final fatigueColor =
                               ExerciseVisualHelpers.colorForFatigue(
-                            candidate.fatigueLevel,
-                            colors,
-                          );
+                                candidate.fatigueLevel,
+                                colors,
+                              );
                           final isExplained =
                               _explainedExerciseId == candidate.id;
 
@@ -337,21 +341,21 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: <Widget>[
-                                      Text(
-                                        candidate.localizedName(
-                                          Localizations.localeOf(context)
-                                              .languageCode,
-                                        ),
-                                        style: theme.textTheme.titleSmall,
-                                      ),
+                                          Text(
+                                            candidate.localizedName(
+                                              Localizations.localeOf(context)
+                                                  .languageCode,
+                                            ),
+                                            style: theme.textTheme.titleSmall,
+                                          ),
                                           const SizedBox(height: 4),
                                           Text(
                                             suggestion.reasonSummary,
                                             style: theme.textTheme.bodySmall
                                                 ?.copyWith(
-                                              color:
-                                                  colorScheme.onSurfaceVariant,
-                                            ),
+                                                  color: colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
                                           ),
                                         ],
                                       ),
@@ -375,18 +379,20 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                   runSpacing: 6,
                                   children: <Widget>[
                                     StatusPill(
-                                      label:
-                                          candidate.equipment.localizedLabel(l10n),
+                                      label: candidate.equipment.localizedLabel(
+                                        l10n,
+                                      ),
                                       color: colorScheme.secondary,
                                       icon:
                                           ExerciseVisualHelpers.iconForEquipment(
-                                        candidate.equipment,
-                                      ),
+                                            candidate.equipment,
+                                          ),
                                     ),
                                     StatusPill(
                                       label: l10n.exerciseFatigueBadge(
-                                        candidate.fatigueLevel
-                                            .localizedLabel(l10n),
+                                        candidate.fatigueLevel.localizedLabel(
+                                          l10n,
+                                        ),
                                       ),
                                       color: fatigueColor,
                                       icon: Icons.bolt_rounded,
@@ -396,10 +402,11 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                           _selectedReason.jointTag,
                                         ))
                                       StatusPill(
-                                        label: LocalizedTagHelpers.jointTagLabel(
-                                          _selectedReason.jointTag!,
-                                          l10n,
-                                        ),
+                                        label:
+                                            LocalizedTagHelpers.jointTagLabel(
+                                              _selectedReason.jointTag!,
+                                              l10n,
+                                            ),
                                         color: colors.readinessGreen,
                                         icon: Icons.verified_user_outlined,
                                       ),
@@ -420,7 +427,8 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: <Widget>[
-                                              if (_explanation != null) ...<Widget>[
+                                              if (_explanation !=
+                                                  null) ...<Widget>[
                                                 Wrap(
                                                   spacing: 8,
                                                   runSpacing: 4,
@@ -430,14 +438,15 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                                     StatusPill(
                                                       label: _explanation!
                                                           .sourceLabel,
-                                                      color: _explanation!.fromAi
+                                                      color:
+                                                          _explanation!.fromAi
                                                           ? colorScheme.primary
                                                           : colorScheme
-                                                              .secondary,
+                                                                .secondary,
                                                       icon: _explanation!.fromAi
                                                           ? Icons.auto_awesome
                                                           : Icons
-                                                              .offline_bolt_outlined,
+                                                                .offline_bolt_outlined,
                                                     ),
                                                     if (_explanation!.fromAi &&
                                                         _explanation!
@@ -449,12 +458,13 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                                       Text(
                                                         _explanation!
                                                             .modelUsed!,
-                                                        style: theme.textTheme
+                                                        style: theme
+                                                            .textTheme
                                                             .labelSmall
                                                             ?.copyWith(
-                                                          color: colorScheme
-                                                              .onSurfaceVariant,
-                                                        ),
+                                                              color: colorScheme
+                                                                  .onSurfaceVariant,
+                                                            ),
                                                       ),
                                                   ],
                                                 ),
@@ -462,7 +472,8 @@ class _ExerciseSwapSheetState extends State<ExerciseSwapSheet> {
                                                 Text(
                                                   _explanation!.message,
                                                   style: theme
-                                                      .textTheme.bodySmall
+                                                      .textTheme
+                                                      .bodySmall
                                                       ?.copyWith(height: 1.4),
                                                 ),
                                               ],

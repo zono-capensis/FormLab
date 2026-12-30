@@ -118,7 +118,11 @@ void main() {
       expect(updated!.name, 'Fuerza Actualizada');
       expect(
         updated.days[0].exercises.map((e) => e.exerciseId).toList(),
-        <String>['incline_dumbbell_press', 'barbell_bent_over_row', 'cable_face_pull'],
+        <String>[
+          'incline_dumbbell_press',
+          'barbell_bent_over_row',
+          'cable_face_pull',
+        ],
       );
 
       await repo.deleteRoutine(savedId);
@@ -196,7 +200,11 @@ void main() {
       expect(recentTopOne.first.totalVolume, 1920);
 
       final ghostByExercise = await repo.getLastCompletedSetsForExercises(
-        <String>['barbell_bench_press', 'barbell_bent_over_row', 'barbell_back_squat'],
+        <String>[
+          'barbell_bench_press',
+          'barbell_bent_over_row',
+          'barbell_back_squat',
+        ],
       );
 
       expect(ghostByExercise['barbell_bench_press'], hasLength(1));

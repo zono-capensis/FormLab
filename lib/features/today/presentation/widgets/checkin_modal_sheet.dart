@@ -60,8 +60,8 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
     final bio = widget.healthBiometrics;
     final rawSleep = initial?.sleepHours ?? bio?.sleepHours ?? 7.5;
     _sleepHours = ((rawSleep * 2).round() / 2).clamp(3.5, 11.0);
-    _sleepQuality =
-        (initial?.sleepQuality ?? bio?.inferredSleepQuality ?? 4).clamp(1, 5);
+    _sleepQuality = (initial?.sleepQuality ?? bio?.inferredSleepQuality ?? 4)
+        .clamp(1, 5);
     _energyLevel = (initial?.energyLevel ?? 4).clamp(1, 5);
     _stressLevel = (initial?.stressLevel ?? 2).clamp(1, 5);
     _soreMuscles = Set<String>.from(initial?.soreMuscles ?? const <String>[]);
@@ -75,14 +75,14 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
   }
 
   ReadinessAssessment get _preview => widget.calculator.calculate(
-        sleepHours: _sleepHours,
-        sleepQuality: _sleepQuality,
-        energyLevel: _energyLevel,
-        stressLevel: _stressLevel,
-        soreMuscles: _soreMuscles.toList(growable: false),
-        restingHeartRateBpm: widget.healthBiometrics?.restingHeartRateBpm,
-        hrvRmssdMs: widget.healthBiometrics?.hrvRmssdMs,
-      );
+    sleepHours: _sleepHours,
+    sleepQuality: _sleepQuality,
+    energyLevel: _energyLevel,
+    stressLevel: _stressLevel,
+    soreMuscles: _soreMuscles.toList(growable: false),
+    restingHeartRateBpm: widget.healthBiometrics?.restingHeartRateBpm,
+    hrvRmssdMs: widget.healthBiometrics?.hrvRmssdMs,
+  );
 
   void _save() {
     final now = widget.now ?? DateTime.now();
@@ -196,8 +196,9 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                           widget.healthBiometrics!.hasUsefulData) ...<Widget>[
                         SectionCard(
                           padding: const EdgeInsets.all(12),
-                          borderColor:
-                              colors.readinessGreen.withValues(alpha: 0.45),
+                          borderColor: colors.readinessGreen.withValues(
+                            alpha: 0.45,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
@@ -212,7 +213,8 @@ class _CheckinModalSheetState extends State<CheckinModalSheet> {
                                   widget.healthBiometrics!.sleepHours != null
                                       ? '${widget.healthBiometrics!.sleepHours!.toStringAsFixed(1)}h'
                                       : '--',
-                                  widget.healthBiometrics!
+                                  widget
+                                              .healthBiometrics!
                                               .restingHeartRateBpm !=
                                           null
                                       ? '${widget.healthBiometrics!.restingHeartRateBpm!.round()} bpm'

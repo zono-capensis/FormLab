@@ -152,12 +152,11 @@ class _TodayPageState extends State<TodayPage> {
   }
 
   Future<void> _openTodayWorkout() async {
-    final isLowReadiness =
-        _todayCheckin?.readinessStatus == ReadinessLevel.low;
+    final isLowReadiness = _todayCheckin?.readinessStatus == ReadinessLevel.low;
     if (isLowReadiness) {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (_) => const CardioPage()),
-      );
+      await Navigator.of(
+        context,
+      ).push<void>(MaterialPageRoute<void>(builder: (_) => const CardioPage()));
       return;
     }
 
@@ -179,9 +178,8 @@ class _TodayPageState extends State<TodayPage> {
 
     final created = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => RoutineGeneratorPage(
-          routineRepository: _routineRepository,
-        ),
+        builder: (_) =>
+            RoutineGeneratorPage(routineRepository: _routineRepository),
       ),
     );
     if (created == true) {
@@ -231,8 +229,7 @@ class _TodayPageState extends State<TodayPage> {
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
 
-    final isLowReadiness =
-        _todayCheckin?.readinessStatus == ReadinessLevel.low;
+    final isLowReadiness = _todayCheckin?.readinessStatus == ReadinessLevel.low;
     final routine = _primaryRoutine;
     final suggestedDay = _suggestedRoutineDay;
     final recommendedMobility = _recommendedMobility;
@@ -242,10 +239,7 @@ class _TodayPageState extends State<TodayPage> {
       children: <Widget>[
         _DailyGreetingBanner(theme: theme),
         const SizedBox(height: 16),
-        ReadinessCard.fromCheckin(
-          _todayCheckin,
-          calculator: widget.calculator,
-        ),
+        ReadinessCard.fromCheckin(_todayCheckin, calculator: widget.calculator),
         const SizedBox(height: 16),
         MorningCheckinCard(
           checkin: _todayCheckin,
@@ -256,10 +250,9 @@ class _TodayPageState extends State<TodayPage> {
         SectionHeader(title: l10n.todayQuickActionsHeader),
         const SizedBox(height: 10),
         SectionCard(
-          borderColor: (isLowReadiness
-                  ? colors.cardioAccent
-                  : colorScheme.primary)
-              .withValues(alpha: 0.45),
+          borderColor:
+              (isLowReadiness ? colors.cardioAccent : colorScheme.primary)
+                  .withValues(alpha: 0.45),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -269,10 +262,11 @@ class _TodayPageState extends State<TodayPage> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: (isLowReadiness
-                              ? colors.cardioAccent
-                              : colorScheme.primary)
-                          .withValues(alpha: 0.14),
+                      color:
+                          (isLowReadiness
+                                  ? colors.cardioAccent
+                                  : colorScheme.primary)
+                              .withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
@@ -294,8 +288,8 @@ class _TodayPageState extends State<TodayPage> {
                           isLowReadiness
                               ? l10n.todayCardioRecommendedTitle
                               : routine != null
-                                  ? '${routine.name} · ${suggestedDay?.dayName ?? ''}'
-                                  : l10n.todayConfigureRoutineTitle,
+                              ? '${routine.name} · ${suggestedDay?.dayName ?? ''}'
+                              : l10n.todayConfigureRoutineTitle,
                           style: theme.textTheme.titleSmall,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -305,11 +299,11 @@ class _TodayPageState extends State<TodayPage> {
                           isLowReadiness
                               ? l10n.todayCardioRecommendedDesc
                               : routine != null
-                                  ? l10n.todayRoutineSummary(
-                                      suggestedDay?.exercises.length ?? 0,
-                                      routine.estimatedMinutes,
-                                    )
-                                  : l10n.todayConfigureRoutineDesc,
+                              ? l10n.todayRoutineSummary(
+                                  suggestedDay?.exercises.length ?? 0,
+                                  routine.estimatedMinutes,
+                                )
+                              : l10n.todayConfigureRoutineDesc,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -329,16 +323,16 @@ class _TodayPageState extends State<TodayPage> {
                         isLowReadiness
                             ? Icons.directions_run_rounded
                             : routine != null
-                                ? Icons.play_arrow_rounded
-                                : Icons.auto_awesome_outlined,
+                            ? Icons.play_arrow_rounded
+                            : Icons.auto_awesome_outlined,
                         size: 18,
                       ),
                       label: Text(
                         isLowReadiness
                             ? l10n.todayCardioRecommendedBtn
                             : routine != null
-                                ? l10n.todayStartSessionBtn
-                                : l10n.todayGenerateOfflineBtn,
+                            ? l10n.todayStartSessionBtn
+                            : l10n.todayGenerateOfflineBtn,
                       ),
                     ),
                   ),
@@ -497,10 +491,7 @@ class _DailyGreetingBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                l10n.todayHeadline,
-                style: theme.textTheme.headlineSmall,
-              ),
+              Text(l10n.todayHeadline, style: theme.textTheme.headlineSmall),
             ],
           ),
         ),

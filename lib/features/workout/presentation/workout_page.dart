@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
+import '../../../core/preferences/training_preferences_repository.dart';
 import '../../../core/profile/body_composition_ui_helper.dart';
 import '../../../core/profile/user_body_profile.dart';
 import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/units/weight_unit_formatter.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/cardio_repository.dart';
 import '../data/exercise_repository.dart';
@@ -346,10 +348,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
   }
 
   void _openCatalog({MuscleGroup? muscle}) {
-    Navigator.of(context).pushNamed(
-      AppRoutes.exerciseCatalog,
-      arguments: muscle,
-    );
+    Navigator.of(context)
+        .pushNamed(AppRoutes.exerciseCatalog, arguments: muscle);
   }
 
   @override
@@ -371,10 +371,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          l10n.workoutHeadline,
-          style: theme.textTheme.headlineSmall,
-        ),
+        Text(l10n.workoutHeadline, style: theme.textTheme.headlineSmall),
         if (_activeDraft != null) ...<Widget>[
           const SizedBox(height: 12),
           SectionCard(
@@ -527,7 +524,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
                   routine: _routines[i],
                   onTap: () => _openRoutineDetail(_routines[i]),
                   onRename: () => _renameRoutine(_routines[i]),
-                  onEdit: () => _openManualBuilder(initialRoutine: _routines[i]),
+                  onEdit: () =>
+                      _openManualBuilder(initialRoutine: _routines[i]),
                   onDelete: () => _deleteRoutine(_routines[i]),
                 ),
               ],
@@ -583,55 +581,62 @@ class _RecentWorkoutRow extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final colors = theme.extension<FormLabColors>()!;
     final minutes = (session.durationSeconds / 60).ceil();
-    final volumeLabel = session.totalVolume == session.totalVolume.roundToDouble()
-        ? '${session.totalVolume.toInt()} kg'
-        : '${session.totalVolume.toStringAsFixed(1)} kg';
 
-    return SectionCard(
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: colors.readinessGreen.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.check_circle_outline_rounded,
-              color: colors.readinessGreen,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  session.routineDayName,
-                  style: theme.textTheme.titleSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+    return ValueListenableBuilder<WeightUnit>(
+      valueListenable: TrainingPreferencesRepository.weightUnitNotifier,
+      builder: (context, weightUnit, _) {
+        final volumeLabel = WeightUnitFormatter.formatVolume(
+          session.totalVolume,
+          weightUnit,
+        );
+
+        return SectionCard(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: colors.readinessGreen.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.workoutRecentSessionMeta(
-                    session.completedSetsCount,
-                    volumeLabel,
-                    minutes,
-                    session.estimatedCalories,
-                  ),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                child: Icon(
+                  Icons.check_circle_outline_rounded,
+                  color: colors.readinessGreen,
+                  size: 20,
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      session.routineDayName,
+                      style: theme.textTheme.titleSmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.workoutRecentSessionMeta(
+                        session.completedSetsCount,
+                        volumeLabel,
+                        minutes,
+                        session.estimatedCalories,
+                      ),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

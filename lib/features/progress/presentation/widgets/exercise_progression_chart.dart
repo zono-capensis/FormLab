@@ -9,10 +9,7 @@ import '../../../../core/widgets/section_card.dart';
 import '../../../workout/domain/exercise.dart';
 import '../../domain/progress_analytics.dart';
 
-enum _ExerciseChartMetric {
-  estimated1Rm,
-  maxWeight,
-}
+enum _ExerciseChartMetric { estimated1Rm, maxWeight }
 
 /// Tarjeta de progresión por ejercicio con selector, insignia PR y curva `CustomPaint`.
 class ExerciseProgressionCard extends StatefulWidget {
@@ -110,22 +107,26 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
                 borderSide: BorderSide(color: colorScheme.outlineVariant),
               ),
             ),
-            items: ordered.map((exercise) {
-              final count = widget.exerciseHistoryCounts[exercise.id] ?? 0;
-              final suffix = count > 0 ? ' ($count)' : '';
-              return DropdownMenuItem<String>(
-                value: exercise.id,
-                child: Text(
-                  '${exercise.name}$suffix',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              );
-            }).toList(growable: false),
+            items: ordered
+                .map((exercise) {
+                  final count = widget.exerciseHistoryCounts[exercise.id] ?? 0;
+                  final suffix = count > 0 ? ' ($count)' : '';
+                  return DropdownMenuItem<String>(
+                    value: exercise.id,
+                    child: Text(
+                      '${exercise.name}$suffix',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                })
+                .toList(growable: false),
             onChanged: (selectedId) {
               if (selectedId == null) {
                 return;
               }
-              final found = ordered.where((e) => e.id == selectedId).firstOrNull;
+              final found = ordered
+                  .where((e) => e.id == selectedId)
+                  .firstOrNull;
               if (found != null) {
                 widget.onSelectExercise(found);
               }
@@ -226,8 +227,7 @@ class _ExerciseProgressionCardState extends State<ExerciseProgressionCard> {
                 painter: _ExerciseLineChartPainter(
                   points: points,
                   weightUnit: widget.weightUnit,
-                  useEstimated1Rm:
-                      _metric == _ExerciseChartMetric.estimated1Rm,
+                  useEstimated1Rm: _metric == _ExerciseChartMetric.estimated1Rm,
                   lineColor: colorScheme.secondary,
                   peakColor: colors.readinessGreen,
                   gridColor: colorScheme.outlineVariant.withValues(alpha: 0.5),
@@ -293,7 +293,9 @@ class _ExerciseLineChartPainter extends CustomPainter {
     final minVal = values.reduce(math.min);
     final maxVal = values.reduce(math.max);
     final span = maxVal - minVal;
-    final yMin = span > 0 ? math.max(0.0, minVal - span * 0.2) : math.max(0.0, minVal - 5);
+    final yMin = span > 0
+        ? math.max(0.0, minVal - span * 0.2)
+        : math.max(0.0, minVal - 5);
     final yMax = span > 0 ? maxVal + span * 0.15 : maxVal + 5;
     final safeRange = math.max(1.0, yMax - yMin);
 
@@ -327,16 +329,17 @@ class _ExerciseLineChartPainter extends CustomPainter {
       ..close();
 
     final areaPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: <Color>[
-          lineColor.withValues(alpha: 0.28),
-          lineColor.withValues(alpha: 0.02),
-        ],
-      ).createShader(
-        Rect.fromLTWH(leftPadding, topPadding, chartWidth, chartHeight),
-      );
+      ..shader =
+          LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              lineColor.withValues(alpha: 0.28),
+              lineColor.withValues(alpha: 0.02),
+            ],
+          ).createShader(
+            Rect.fromLTWH(leftPadding, topPadding, chartWidth, chartHeight),
+          );
     canvas.drawPath(areaPath, areaPaint);
 
     // Línea principal de progresión.
@@ -361,7 +364,8 @@ class _ExerciseLineChartPainter extends CustomPainter {
 
       canvas.drawCircle(offset, isPeak ? 5.2 : 4.0, Paint()..color = dotColor);
 
-      final showValue = points.length <= 6 || i == 0 || i == points.length - 1 || isPeak;
+      final showValue =
+          points.length <= 6 || i == 0 || i == points.length - 1 || isPeak;
       if (showValue) {
         final formatted = val == val.roundToDouble()
             ? '${val.toInt()}'
@@ -373,12 +377,12 @@ class _ExerciseLineChartPainter extends CustomPainter {
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        final dx = (offset.dx - vp.width / 2)
-            .clamp(0.0, size.width - vp.width);
+        final dx = (offset.dx - vp.width / 2).clamp(0.0, size.width - vp.width);
         vp.paint(canvas, Offset(dx, math.max(0, offset.dy - 17)));
       }
 
-      final showLabel = points.length <= 5 ||
+      final showLabel =
+          points.length <= 5 ||
           i == 0 ||
           i == points.length - 1 ||
           i == points.length ~/ 2;
@@ -387,8 +391,7 @@ class _ExerciseLineChartPainter extends CustomPainter {
           text: TextSpan(text: points[i].label, style: labelStyle),
           textDirection: TextDirection.ltr,
         )..layout();
-        final dx = (offset.dx - lp.width / 2)
-            .clamp(0.0, size.width - lp.width);
+        final dx = (offset.dx - lp.width / 2).clamp(0.0, size.width - lp.width);
         lp.paint(canvas, Offset(dx, size.height - bottomPadding + 8));
       }
     }

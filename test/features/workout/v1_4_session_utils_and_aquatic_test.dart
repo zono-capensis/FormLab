@@ -147,7 +147,10 @@ void main() {
       expect(report.personalRecord!.maxWeightKg, 80);
       expect(
         report.personalRecord!.bestEstimated1RmKg,
-        closeTo(ProgressAnalyticsService.estimateOneRepMax(weightKg: 80, reps: 5), 0.01),
+        closeTo(
+          ProgressAnalyticsService.estimateOneRepMax(weightKg: 80, reps: 5),
+          0.01,
+        ),
       );
     });
 
@@ -199,31 +202,34 @@ void main() {
   });
 
   group('Body profile, joint-safe filtering and aquatic pool catalog', () {
-    test('UserBodyProfile computes BMI and triggers joint protection at BMI >= 30', () async {
-      final db = AppDatabase.forTesting(
-        databaseFactory: databaseFactoryFfi,
-        path: inMemoryDatabasePath,
-      );
-      addTearDown(db.close);
+    test(
+      'UserBodyProfile computes BMI and triggers joint protection at BMI >= 30',
+      () async {
+        final db = AppDatabase.forTesting(
+          databaseFactory: databaseFactoryFfi,
+          path: inMemoryDatabasePath,
+        );
+        addTearDown(db.close);
 
-      final repo = UserProfileRepository(database: db);
-      const highBmiProfile = UserBodyProfile(
-        bodyWeightKg: 98,
-        heightCm: 175,
-        preferJointSafeExercises: false,
-      );
+        final repo = UserProfileRepository(database: db);
+        const highBmiProfile = UserBodyProfile(
+          bodyWeightKg: 98,
+          heightCm: 175,
+          preferJointSafeExercises: false,
+        );
 
-      expect(highBmiProfile.bmi, closeTo(32.0, 0.1));
-      expect(highBmiProfile.isHighBmi, isTrue);
-      expect(highBmiProfile.shouldProtectJoints, isTrue);
+        expect(highBmiProfile.bmi, closeTo(32.0, 0.1));
+        expect(highBmiProfile.isHighBmi, isTrue);
+        expect(highBmiProfile.shouldProtectJoints, isTrue);
 
-      await repo.saveProfile(highBmiProfile);
-      final reloaded = await repo.getProfile();
-      expect(reloaded.bodyWeightKg, 98.0);
-      expect(reloaded.heightCm, 175.0);
-      expect(reloaded.isHighBmi, isTrue);
-      expect(reloaded.shouldProtectJoints, isTrue);
-    });
+        await repo.saveProfile(highBmiProfile);
+        final reloaded = await repo.getProfile();
+        expect(reloaded.bodyWeightKg, 98.0);
+        expect(reloaded.heightCm, 175.0);
+        expect(reloaded.isHighBmi, isTrue);
+        expect(reloaded.shouldProtectJoints, isTrue);
+      },
+    );
 
     test('includes bilingual aquatic pool exercises and generates pool / joint-safe routines', () {
       final poolExercises = initialExerciseSeed
@@ -310,103 +316,108 @@ void main() {
   });
 
   group('ActiveWorkoutScreen v1.4 UI & Pool Catalog filter', () {
-    testWidgets('opens plate calculator, taps inline ghost pill and marks warmup set', (
-      tester,
-    ) async {
-      final bench = initialExerciseSeed.firstWhere(
-        (e) => e.id == 'barbell_bench_press',
-      );
-      final day = RoutineDay(
-        dayIndex: 1,
-        dayName: 'Torso A',
-        exercises: <RoutineExercise>[
-          RoutineExercise(
-            routineId: 1,
-            dayIndex: 1,
-            dayName: 'Torso A',
-            exerciseId: bench.id,
-            orderIndex: 0,
-            targetSets: 2,
-            targetReps: '8-10',
-            restSeconds: 90,
-            exercise: bench,
-          ),
-        ],
-      );
-      final priorSession = WorkoutSession(
-        id: 1,
-        routineDayName: 'Torso A',
-        startedAt: DateTime(2026, 12, 18, 9, 0),
-        endedAt: DateTime(2026, 12, 18, 9, 45),
-        durationSeconds: 2700,
-        totalVolume: 600,
-        estimatedCalories: 220,
-        sets: <WorkoutSet>[
-          WorkoutSet(
-            sessionId: 1,
-            exerciseId: bench.id,
-            setNumber: 1,
-            weightKg: 60,
-            reps: 10,
-            isCompleted: true,
-          ),
-        ],
-      );
+    testWidgets(
+      'opens plate calculator, taps inline ghost pill and marks warmup set',
+      (tester) async {
+        final bench = initialExerciseSeed.firstWhere(
+          (e) => e.id == 'barbell_bench_press',
+        );
+        final day = RoutineDay(
+          dayIndex: 1,
+          dayName: 'Torso A',
+          exercises: <RoutineExercise>[
+            RoutineExercise(
+              routineId: 1,
+              dayIndex: 1,
+              dayName: 'Torso A',
+              exerciseId: bench.id,
+              orderIndex: 0,
+              targetSets: 2,
+              targetReps: '8-10',
+              restSeconds: 90,
+              exercise: bench,
+            ),
+          ],
+        );
+        final priorSession = WorkoutSession(
+          id: 1,
+          routineDayName: 'Torso A',
+          startedAt: DateTime(2026, 12, 18, 9, 0),
+          endedAt: DateTime(2026, 12, 18, 9, 45),
+          durationSeconds: 2700,
+          totalVolume: 600,
+          estimatedCalories: 220,
+          sets: <WorkoutSet>[
+            WorkoutSet(
+              sessionId: 1,
+              exerciseId: bench.id,
+              setNumber: 1,
+              weightKg: 60,
+              reps: 10,
+              isCompleted: true,
+            ),
+          ],
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: ActiveWorkoutScreen(
-            routineDay: day,
-            exerciseRepository: ExerciseRepository(
-              fallbackExercises: initialExerciseSeed,
-            ),
-            routineRepository: RoutineRepository(inMemoryRoutines: <Routine>[]),
-            sessionRepository: WorkoutSessionRepository(
-              inMemorySessions: <WorkoutSession>[priorSession],
-            ),
-            userProfileRepository: UserProfileRepository(
-              inMemoryProfile: const UserBodyProfile(
-                bodyWeightKg: 80,
-                heightCm: 175,
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ActiveWorkoutScreen(
+              routineDay: day,
+              exerciseRepository: ExerciseRepository(
+                fallbackExercises: initialExerciseSeed,
+              ),
+              routineRepository: RoutineRepository(
+                inMemoryRoutines: <Routine>[],
+              ),
+              sessionRepository: WorkoutSessionRepository(
+                inMemorySessions: <WorkoutSession>[priorSession],
+              ),
+              userProfileRepository: UserProfileRepository(
+                inMemoryProfile: const UserBodyProfile(
+                  bodyWeightKg: 80,
+                  heightCm: 175,
+                ),
+              ),
+              coachService: GeminiCoachService(
+                settingsRepository: AiSettingsRepository(
+                  useInMemoryStore: true,
+                ),
               ),
             ),
-            coachService: GeminiCoachService(
-              settingsRepository: AiSettingsRepository(useInMemoryStore: true),
-            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Inline previous-session value is shown and tappable.
-      expect(find.text('Últ: 60 kg × 10'), findsWidgets);
-      await tester.tap(find.text('Últ: 60 kg × 10').first);
-      await tester.pumpAndSettle();
+        // Inline previous-session value is shown and tappable.
+        expect(find.text('Últ: 60 kg × 10'), findsWidgets);
+        await tester.tap(find.text('Últ: 60 kg × 10').first);
+        await tester.pumpAndSettle();
 
-      // Open Plate Calculator on barbell exercise and apply 60 kg.
-      await tester.tap(find.byTooltip('Calculadora de discos'));
-      await tester.pumpAndSettle();
-      expect(find.text('Calculadora de discos'), findsOneWidget);
-      expect(find.text('1 × 20 kg'), findsOneWidget);
+        // Open Plate Calculator on barbell exercise and apply 60 kg.
+        await tester.tap(find.byTooltip('Calculadora de discos'));
+        await tester.pumpAndSettle();
+        expect(find.text('Calculadora de discos'), findsOneWidget);
+        expect(find.text('1 × 20 kg'), findsOneWidget);
 
-      await tester.tap(find.text('Aplicar 60 kg a la serie'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Aplicar 60 kg a la serie'));
+        await tester.pumpAndSettle();
 
-      // Mark set 1 as Warm-up (W) and complete it -> live volume remains 0 kg.
-      await tester.tap(find.text('1').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Calentamiento'));
-      await tester.pumpAndSettle();
-      expect(find.text('W'), findsOneWidget);
+        // Mark set 1 as Warm-up (W) and complete it -> live volume remains 0 kg.
+        await tester.tap(find.text('1').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Calentamiento'));
+        await tester.pumpAndSettle();
+        expect(find.text('W'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Completar serie').first);
-      await tester.pumpAndSettle();
-      expect(find.text('1 series · 0 kg'), findsOneWidget);
-    });
+        await tester.tap(find.byTooltip('Completar serie').first);
+        await tester.pumpAndSettle();
+        expect(find.text('1 series · 0 kg'), findsOneWidget);
+      },
+    );
 
     testWidgets('ExerciseCatalogPage filters aquatic Pool exercises', (
       tester,

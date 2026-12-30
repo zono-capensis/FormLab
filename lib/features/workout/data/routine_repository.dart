@@ -5,13 +5,11 @@ import '../domain/routine.dart';
 
 /// Repositorio offline-first para persistir y consultar rutinas en SQLite.
 class RoutineRepository {
-  RoutineRepository({
-    AppDatabase? database,
-    List<Routine>? inMemoryRoutines,
-  }) : _database = database ?? AppDatabase.instance,
-       _inMemoryRoutines = inMemoryRoutines != null
-           ? List<Routine>.from(inMemoryRoutines)
-           : null;
+  RoutineRepository({AppDatabase? database, List<Routine>? inMemoryRoutines})
+    : _database = database ?? AppDatabase.instance,
+      _inMemoryRoutines = inMemoryRoutines != null
+          ? List<Routine>.from(inMemoryRoutines)
+          : null;
 
   final AppDatabase _database;
   final List<Routine>? _inMemoryRoutines;
@@ -97,21 +95,25 @@ class RoutineRepository {
         return;
       }
       final routine = _inMemoryRoutines[idx];
-      final updatedDays = routine.days.map((day) {
-        if (day.dayIndex != dayIndex) {
-          return day;
-        }
-        final updatedItems = day.exercises.map((item) {
-          if (item.exerciseId != oldExerciseId) {
-            return item;
-          }
-          return item.copyWith(
-            exerciseId: newExercise.id,
-            exercise: newExercise,
-          );
-        }).toList(growable: false);
-        return day.copyWith(exercises: updatedItems);
-      }).toList(growable: false);
+      final updatedDays = routine.days
+          .map((day) {
+            if (day.dayIndex != dayIndex) {
+              return day;
+            }
+            final updatedItems = day.exercises
+                .map((item) {
+                  if (item.exerciseId != oldExerciseId) {
+                    return item;
+                  }
+                  return item.copyWith(
+                    exerciseId: newExercise.id,
+                    exercise: newExercise,
+                  );
+                })
+                .toList(growable: false);
+            return day.copyWith(exercises: updatedItems);
+          })
+          .toList(growable: false);
       _inMemoryRoutines[idx] = routine.copyWith(days: updatedDays);
       return;
     }
@@ -138,26 +140,28 @@ class RoutineRepository {
         return;
       }
       final routine = _inMemoryRoutines[idx];
-      final updatedDays = routine.days.map((day) {
-        if (day.dayIndex != dayIndex) {
-          return day;
-        }
-        final updatedItems = <RoutineExercise>[
-          ...day.exercises,
-          RoutineExercise(
-            routineId: routineId,
-            dayIndex: dayIndex,
-            dayName: dayName,
-            exerciseId: exercise.id,
-            orderIndex: day.exercises.length,
-            targetSets: targetSets,
-            targetReps: targetReps,
-            restSeconds: restSeconds,
-            exercise: exercise,
-          ),
-        ];
-        return day.copyWith(exercises: updatedItems);
-      }).toList(growable: false);
+      final updatedDays = routine.days
+          .map((day) {
+            if (day.dayIndex != dayIndex) {
+              return day;
+            }
+            final updatedItems = <RoutineExercise>[
+              ...day.exercises,
+              RoutineExercise(
+                routineId: routineId,
+                dayIndex: dayIndex,
+                dayName: dayName,
+                exerciseId: exercise.id,
+                orderIndex: day.exercises.length,
+                targetSets: targetSets,
+                targetReps: targetReps,
+                restSeconds: restSeconds,
+                exercise: exercise,
+              ),
+            ];
+            return day.copyWith(exercises: updatedItems);
+          })
+          .toList(growable: false);
       _inMemoryRoutines[idx] = routine.copyWith(days: updatedDays);
       return;
     }

@@ -77,16 +77,16 @@ class WearSyncPayload {
       'currentExerciseIndex': currentExerciseIndex,
       'isFinished': isFinished,
       'updatedAt': updatedAt.toIso8601String(),
-      'exercises':
-          exercises.map((e) => e.toJsonMap()).toList(growable: false),
+      'exercises': exercises.map((e) => e.toJsonMap()).toList(growable: false),
     };
   }
 
   String toJsonString() => jsonEncode(toJsonMap());
 
   factory WearSyncPayload.fromJsonMap(Map<String, dynamic> map) {
-    final rawExercises = (map['exercises'] as List<dynamic>? ?? const <dynamic>[])
-        .cast<Map<String, dynamic>>();
+    final rawExercises =
+        (map['exercises'] as List<dynamic>? ?? const <dynamic>[])
+            .cast<Map<String, dynamic>>();
     return WearSyncPayload(
       sessionTitle: map['sessionTitle'] as String,
       currentExerciseIndex: (map['currentExerciseIndex'] as num).toInt(),
@@ -99,9 +99,7 @@ class WearSyncPayload {
   }
 
   factory WearSyncPayload.fromJsonString(String raw) {
-    return WearSyncPayload.fromJsonMap(
-      jsonDecode(raw) as Map<String, dynamic>,
-    );
+    return WearSyncPayload.fromJsonMap(jsonDecode(raw) as Map<String, dynamic>);
   }
 }
 
@@ -183,9 +181,8 @@ class WearWatchEvent {
 /// Servicio puente en la app del teléfono para sincronizar con el reloj Wear OS
 /// mediante `MethodChannel` (respaldado en nativo por Wear Data Layer API).
 class WearOsSyncService {
-  WearOsSyncService({
-    MethodChannel? channel,
-  }) : _channel = channel ?? const MethodChannel(channelName);
+  WearOsSyncService({MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel(channelName);
 
   static const String channelName = 'com.zonocapensis.formlab/wear_sync';
   static const String pathActiveWorkout = '/formlab/active_workout';

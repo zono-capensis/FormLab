@@ -11,10 +11,7 @@ import 'exercise_visual_guide_widget.dart';
 
 /// Panel deslizable de postura, técnica y metadatos del ejercicio.
 class ExerciseDetailSheet extends StatelessWidget {
-  const ExerciseDetailSheet({
-    super.key,
-    required this.exercise,
-  });
+  const ExerciseDetailSheet({super.key, required this.exercise});
 
   final Exercise exercise;
 
@@ -39,10 +36,7 @@ class ExerciseDetailSheet extends StatelessWidget {
     var launched = false;
     if (uri != null) {
       try {
-        launched = await launchUrl(
-          uri,
-          mode: LaunchMode.externalApplication,
-        );
+        launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
       } catch (_) {
         launched = false;
       }
@@ -53,10 +47,7 @@ class ExerciseDetailSheet extends StatelessWidget {
     }
   }
 
-  Future<void> _showVideoLinkFallbackDialog(
-    BuildContext context,
-    String url,
-  ) {
+  Future<void> _showVideoLinkFallbackDialog(BuildContext context, String url) {
     final l10n = context.l10n;
     return showDialog<void>(
       context: context,
@@ -72,8 +63,8 @@ class ExerciseDetailSheet extends StatelessWidget {
               SelectableText(
                 url,
                 style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(dialogContext).colorScheme.primary,
-                    ),
+                  color: Theme.of(dialogContext).colorScheme.primary,
+                ),
               ),
             ],
           ),
@@ -221,8 +212,8 @@ class ExerciseDetailSheet extends StatelessWidget {
                           color: exercise.impactLevel == ImpactLevel.low
                               ? colors.readinessGreen
                               : exercise.impactLevel == ImpactLevel.medium
-                                  ? colors.readinessYellow
-                                  : colors.readinessRed,
+                              ? colors.readinessYellow
+                              : colors.readinessRed,
                           icon: Icons.health_and_safety_outlined,
                         ),
                         StatusPill(
@@ -264,7 +255,11 @@ class ExerciseDetailSheet extends StatelessWidget {
                     SectionCard(
                       child: Column(
                         children: <Widget>[
-                          for (var i = 0; i < exercise.postureCues.length; i++) ...<Widget>[
+                          for (
+                            var i = 0;
+                            i < exercise.postureCues.length;
+                            i++
+                          ) ...<Widget>[
                             if (i > 0) const Divider(height: 20),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,11 +396,7 @@ class _CommonMistakeBox extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(
-            Icons.warning_amber_rounded,
-            color: tint,
-            size: 22,
-          ),
+          Icon(Icons.warning_amber_rounded, color: tint, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -418,9 +409,7 @@ class _CommonMistakeBox extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   mistake,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    height: 1.4,
-                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
                 ),
               ],
             ),

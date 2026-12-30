@@ -334,7 +334,8 @@ class Exercise {
       ),
       nameEn: map[DatabaseTables.exerciseNameEn] as String?,
       descriptionEn: map[DatabaseTables.exerciseDescriptionEn] as String?,
-      isCustom: ((map[DatabaseTables.exerciseIsCustom] as num?)?.toInt() ?? 0) == 1,
+      isCustom:
+          ((map[DatabaseTables.exerciseIsCustom] as num?)?.toInt() ?? 0) == 1,
     );
   }
 

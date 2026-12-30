@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/logging/app_logger.dart';
+import '../../../core/preferences/training_preferences_repository.dart';
 import '../../../core/profile/user_body_profile.dart';
 import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/units/weight_unit_formatter.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/cardio_repository.dart';
 import '../data/exercise_repository.dart';
@@ -56,6 +58,8 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
 
   List<Exercise> _catalog = const <Exercise>[];
   UserBodyProfile _userProfile = const UserBodyProfile();
+  WeightUnit _weightUnit =
+      TrainingPreferencesRepository.weightUnitNotifier.value;
   bool _isProcessing = false;
   bool _isSaving = false;
   bool _showManualPaste = false;
@@ -73,17 +77,46 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
     _userProfileRepository =
         widget.userProfileRepository ?? UserProfileRepository();
     _scannerService = widget.scannerService ?? PhotoRoutineScannerService();
+    TrainingPreferencesRepository.weightUnitNotifier.addListener(
+      _onWeightUnitChanged,
+    );
     _loadContext();
   }
 
   @override
   void dispose() {
+    TrainingPreferencesRepository.weightUnitNotifier.removeListener(
+      _onWeightUnitChanged,
+    );
     _manualTextController.dispose();
     _routineNameController.dispose();
     for (final item in _reviewItems) {
       item.dispose();
     }
     super.dispose();
+  }
+
+  void _onWeightUnitChanged() {
+    final nextUnit = TrainingPreferencesRepository.weightUnitNotifier.value;
+    if (nextUnit == _weightUnit) {
+      return;
+    }
+    final previousUnit = _weightUnit;
+    for (final item in _reviewItems) {
+      final parsedDisplay = double.tryParse(
+        item.weightController.text.trim().replaceAll(',', '.'),
+      );
+      if (parsedDisplay != null) {
+        final kg = WeightUnitFormatter.displayToKg(parsedDisplay, previousUnit);
+        item.weightController.text = WeightUnitFormatter.formatNumber(
+          kg,
+          nextUnit,
+        );
+      }
+    }
+    if (mounted) {
+      setState(() => _weightUnit = nextUnit);
+    }
   }
 
   Future<void> _loadContext() async {
@@ -211,7 +244,10 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
     _reviewItems
       ..clear()
       ..addAll(
-        result.exerciseMatches.map(_ReviewableScannedItem.fromMatch),
+        result.exerciseMatches.map(
+          (match) =>
+              _ReviewableScannedItem.fromMatch(match, weightUnit: _weightUnit),
+        ),
       );
 
     final envLabel = result.detectedEnvironment.localizedLabel(context.l10n);
@@ -246,7 +282,7 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
     }
     final selected = _reviewItems
         .where((item) => item.included)
-        .map((item) => item.toMatch())
+        .map((item) => item.toMatch(weightUnit: _weightUnit))
         .toList(growable: false);
     if (selected.isEmpty) {
       return;
@@ -308,8 +344,8 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
               ),
             )
           : isReviewStep
-              ? _buildReviewStep(context)
-              : _buildCaptureStep(context),
+          ? _buildReviewStep(context)
+          : _buildCaptureStep(context),
     );
   }
 
@@ -332,10 +368,7 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                l10n.scannerIntroTitle,
-                style: theme.textTheme.titleMedium,
-              ),
+              Text(l10n.scannerIntroTitle, style: theme.textTheme.titleMedium),
               const SizedBox(height: 6),
               Text(
                 l10n.scannerIntroDesc,
@@ -557,6 +590,7 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
                   _ScannedExerciseReviewCard(
                     item: _reviewItems[i],
                     langCode: langCode,
+                    weightUnit: _weightUnit,
                     onToggleIncluded: (val) {
                       setState(() => _reviewItems[i].included = val);
                     },
@@ -595,8 +629,9 @@ class _PhotoScannerScreenState extends State<PhotoScannerScreen> {
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed:
-                      selectedCount == 0 || _isSaving ? null : _createRoutine,
+                  onPressed: selectedCount == 0 || _isSaving
+                      ? null
+                      : _createRoutine,
                   icon: const Icon(Icons.bookmark_added_outlined, size: 18),
                   label: Text(
                     '${l10n.scannerCreateRoutineBtn} ($selectedCount)',
@@ -614,6 +649,7 @@ class _ScannedExerciseReviewCard extends StatelessWidget {
   const _ScannedExerciseReviewCard({
     required this.item,
     required this.langCode,
+    required this.weightUnit,
     required this.onToggleIncluded,
     required this.onChangeExercise,
     required this.onInspectTechnique,
@@ -623,6 +659,7 @@ class _ScannedExerciseReviewCard extends StatelessWidget {
 
   final _ReviewableScannedItem item;
   final String langCode;
+  final WeightUnit weightUnit;
   final ValueChanged<bool> onToggleIncluded;
   final VoidCallback onChangeExercise;
   final VoidCallback onInspectTechnique;
@@ -733,13 +770,14 @@ class _ScannedExerciseReviewCard extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: item.weightController,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   textAlign: TextAlign.center,
                   decoration: InputDecoration(
                     isDense: true,
                     labelText: l10n.scannerDefaultWeightLabel,
-                    suffixText: 'kg',
+                    suffixText: weightUnit.label,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 8,
@@ -765,22 +803,25 @@ class _ReviewableScannedItem {
     required this.targetSets,
     required String targetReps,
     required double defaultWeightKg,
+    required WeightUnit weightUnit,
     required this.confidence,
     required this.adjustedForJointSafety,
   }) : repsController = TextEditingController(text: targetReps),
        weightController = TextEditingController(
-         text: defaultWeightKg == defaultWeightKg.roundToDouble()
-             ? defaultWeightKg.toInt().toString()
-             : defaultWeightKg.toStringAsFixed(1),
+         text: WeightUnitFormatter.formatNumber(defaultWeightKg, weightUnit),
        );
 
-  factory _ReviewableScannedItem.fromMatch(ScannedExerciseMatch match) {
+  factory _ReviewableScannedItem.fromMatch(
+    ScannedExerciseMatch match, {
+    required WeightUnit weightUnit,
+  }) {
     return _ReviewableScannedItem(
       detectedLabel: match.detectedLabel,
       exercise: match.exercise,
       targetSets: match.targetSets,
       targetReps: match.targetReps,
       defaultWeightKg: match.defaultWeightKg,
+      weightUnit: weightUnit,
       confidence: match.confidence,
       adjustedForJointSafety: match.adjustedForJointSafety,
     );
@@ -795,20 +836,20 @@ class _ReviewableScannedItem {
   final TextEditingController repsController;
   final TextEditingController weightController;
 
-  ScannedExerciseMatch toMatch() {
+  ScannedExerciseMatch toMatch({required WeightUnit weightUnit}) {
     final reps = repsController.text.trim().isEmpty
         ? '10-12'
         : repsController.text.trim();
-    final weight = double.tryParse(
-          weightController.text.trim().replaceAll(',', '.'),
-        ) ??
+    final parsedDisplay =
+        double.tryParse(weightController.text.trim().replaceAll(',', '.')) ??
         0.0;
+    final weightKg = WeightUnitFormatter.displayToKg(parsedDisplay, weightUnit);
     return ScannedExerciseMatch(
       detectedLabel: detectedLabel,
       exercise: exercise,
       targetSets: targetSets,
       targetReps: reps,
-      defaultWeightKg: weight,
+      defaultWeightKg: weightKg,
       confidence: confidence,
       adjustedForJointSafety: adjustedForJointSafety,
     );

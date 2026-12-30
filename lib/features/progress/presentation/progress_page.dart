@@ -126,14 +126,16 @@ class _ProgressPageState extends State<ProgressPage> {
       now: widget.now,
     );
 
-    final activeExercise = _selectedExercise ??
+    final activeExercise =
+        _selectedExercise ??
         _pickInitialExercise(_dataset.catalog, snapshot.exerciseHistoryCounts);
-    final exerciseReport = _repository.analyticsService.buildExerciseProgression(
-      exercise: activeExercise,
-      workoutSessions: _dataset.workoutSessions,
-      range: _selectedRange,
-      now: widget.now,
-    );
+    final exerciseReport = _repository.analyticsService
+        .buildExerciseProgression(
+          exercise: activeExercise,
+          workoutSessions: _dataset.workoutSessions,
+          range: _selectedRange,
+          now: widget.now,
+        );
 
     final recoveryReport = widget.recoveryService.calculate(
       workoutSessions: _dataset.workoutSessions,
@@ -346,10 +348,7 @@ class _KpiTile extends StatelessWidget {
 }
 
 class _ConsistencyStripCard extends StatelessWidget {
-  const _ConsistencyStripCard({
-    required this.last7,
-    required this.last30,
-  });
+  const _ConsistencyStripCard({required this.last7, required this.last30});
 
   final ConsistencySummary last7;
   final ConsistencySummary last30;
@@ -366,7 +365,10 @@ class _ConsistencyStripCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(l10n.progressConsistencyTitle, style: theme.textTheme.titleSmall),
+          Text(
+            l10n.progressConsistencyTitle,
+            style: theme.textTheme.titleSmall,
+          ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,

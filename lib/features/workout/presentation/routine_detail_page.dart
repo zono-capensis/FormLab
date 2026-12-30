@@ -207,7 +207,8 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
   List<Exercise> _resolvedExercisesForDay(RoutineDay day) {
     final list = <Exercise>[];
     for (final item in day.exercises) {
-      final resolved = item.exercise ??
+      final resolved =
+          item.exercise ??
           _catalog.where((e) => e.id == item.exerciseId).firstOrNull;
       if (resolved != null) {
         list.add(resolved);
@@ -429,12 +430,13 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                for (var i = 0; i < currentDay.exercises.length; i++) ...<Widget>[
+                for (
+                  var i = 0;
+                  i < currentDay.exercises.length;
+                  i++
+                ) ...<Widget>[
                   if (i > 0) const SizedBox(height: 10),
-                  RoutineExerciseTile(
-                    item: currentDay.exercises[i],
-                    index: i,
-                  ),
+                  RoutineExerciseTile(item: currentDay.exercises[i], index: i),
                 ],
                 const SizedBox(height: 14),
                 SizedBox(
@@ -450,9 +452,9 @@ class _RoutineDetailPageState extends State<RoutineDetailPage> {
                   ComplementarySuggestionsCard(
                     suggestions: widget.adaptationService
                         .suggestComplementaryExercises(
-                      workedExercises: _resolvedExercisesForDay(currentDay),
-                      catalog: _catalog,
-                    ),
+                          workedExercises: _resolvedExercisesForDay(currentDay),
+                          catalog: _catalog,
+                        ),
                     onAdd: (exercise) =>
                         _addComplementaryToDay(currentDay, exercise),
                   ),

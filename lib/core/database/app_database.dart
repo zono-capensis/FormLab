@@ -19,10 +19,7 @@ import 'models/daily_checkin.dart';
 /// Gestiona el ciclo de vida de la base de datos, migraciones, carga semilla
 /// automática del catálogo de ejercicios y operaciones CRUD tipadas.
 class AppDatabase {
-  AppDatabase._internal({
-    this._databaseFactory,
-    this._databasePathOverride,
-  });
+  AppDatabase._internal({this._databaseFactory, this._databasePathOverride});
 
   /// Instancia compartida para la ejecución normal de la aplicación.
   static final AppDatabase instance = AppDatabase._internal();
@@ -55,9 +52,18 @@ class AppDatabase {
     return _database!;
   }
 
+  /// Ejecuta [action] dentro de una única transacción atómica de SQLite.
+  Future<T> runInTransaction<T>(
+    Future<T> Function(Transaction txn) action,
+  ) async {
+    final db = await database;
+    return db.transaction(action);
+  }
+
   Future<Database> _openDatabase() async {
     final factory = _databaseFactory ?? databaseFactory;
-    final dbPath = _databasePathOverride ??
+    final dbPath =
+        _databasePathOverride ??
         p.join(await factory.getDatabasesPath(), DatabaseTables.databaseName);
 
     return factory.openDatabase(
@@ -98,46 +104,45 @@ class AppDatabase {
     }
     if (oldVersion < 5) {
       for (final statement in DatabaseTables.migrateDailyCheckinsToV5) {
-        try {
-          await db.execute(statement);
-        } catch (e, st) {
-          logAppError('AppDatabase.migrateV5', e, st);
-        }
+        await _executeAddColumnMigration(
+          db,
+          statement,
+          context: 'AppDatabase.migrateV5',
+        );
       }
       await _createMobilitySchema(db);
     }
     if (oldVersion < 6) {
       for (final statement in DatabaseTables.migrateExercisesToV6) {
-        try {
-          await db.execute(statement);
-        } catch (e, st) {
-          logAppError('AppDatabase.migrateExercisesV6', e, st);
-        }
+        await _executeAddColumnMigration(
+          db,
+          statement,
+          context: 'AppDatabase.migrateExercisesV6',
+        );
       }
       await db.execute(DatabaseTables.createExercisesEnvironmentIndex);
       for (final statement in DatabaseTables.migrateWorkoutSetsToV6) {
-        try {
-          await db.execute(statement);
-        } catch (e, st) {
-          logAppError('AppDatabase.migrateWorkoutSetsV6', e, st);
-        }
+        await _executeAddColumnMigration(
+          db,
+          statement,
+          context: 'AppDatabase.migrateWorkoutSetsV6',
+        );
       }
-      await _syncSeedExercisesMetadata(db);
     }
     if (oldVersion < 7) {
       for (final statement in DatabaseTables.migrateRoutineExercisesToV7) {
-        try {
-          await db.execute(statement);
-        } catch (e, st) {
-          logAppError('AppDatabase.migrateRoutineExercisesV7', e, st);
-        }
+        await _executeAddColumnMigration(
+          db,
+          statement,
+          context: 'AppDatabase.migrateRoutineExercisesV7',
+        );
       }
       for (final statement in DatabaseTables.migrateWorkoutSetsToV7) {
-        try {
-          await db.execute(statement);
-        } catch (e, st) {
-          logAppError('AppDatabase.migrateWorkoutSetsV7', e, st);
-        }
+        await _executeAddColumnMigration(
+          db,
+          statement,
+          context: 'AppDatabase.migrateWorkoutSetsV7',
+        );
       }
       await db.execute(DatabaseTables.createMesocyclesTable);
     }
@@ -146,13 +151,42 @@ class AppDatabase {
     }
     if (oldVersion < 9) {
       for (final statement in DatabaseTables.migrateExercisesToV9) {
-        try {
-          await db.execute(statement);
-        } catch (e, st) {
-          logAppError('AppDatabase.migrateExercisesV9', e, st);
-        }
+        await _executeAddColumnMigration(
+          db,
+          statement,
+          context: 'AppDatabase.migrateExercisesV9',
+        );
       }
     }
+    if (oldVersion < 6) {
+      // Ejecutar tras completar todas las migraciones de columnas en `exercises`
+      // (incluida `is_custom` de v9) para que `Exercise.toMap()` coincida con el esquema.
+      await _syncSeedExercisesMetadata(db);
+    }
+  }
+
+  Future<void> _executeAddColumnMigration(
+    Database db,
+    String statement, {
+    required String context,
+  }) async {
+    try {
+      await db.execute(statement);
+    } catch (e, st) {
+      if (_isDuplicateColumnError(e)) {
+        logAppError('$context (duplicate column skipped)', e, st);
+        return;
+      }
+      logAppError(context, e, st);
+      rethrow;
+    }
+  }
+
+  static bool _isDuplicateColumnError(Object error) {
+    if (error is! DatabaseException) {
+      return false;
+    }
+    return error.toString().toLowerCase().contains('duplicate column name');
   }
 
   Future<void> _onOpen(Database db) async {
@@ -193,7 +227,8 @@ class AppDatabase {
   }
 
   Future<void> _seedMobilityIfEmpty(Database db) async {
-    final count = Sqflite.firstIntValue(
+    final count =
+        Sqflite.firstIntValue(
           await db.rawQuery(
             'SELECT COUNT(*) FROM ${DatabaseTables.mobilityRoutines}',
           ),
@@ -280,15 +315,11 @@ class AppDatabase {
 
   Future<void> setPreference(String key, String value) async {
     final db = await database;
-    await db.insert(
-      DatabaseTables.userPreferences,
-      <String, Object?>{
-        DatabaseTables.prefKey: key,
-        DatabaseTables.prefValue: value,
-        DatabaseTables.prefUpdatedAt: DateTime.now().toIso8601String(),
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert(DatabaseTables.userPreferences, <String, Object?>{
+      DatabaseTables.prefKey: key,
+      DatabaseTables.prefValue: value,
+      DatabaseTables.prefUpdatedAt: DateTime.now().toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> removePreference(String key) async {
@@ -306,7 +337,14 @@ class AppDatabase {
 
   Future<DailyCheckin?> getCheckinByDate(String isoDate) async {
     final db = await database;
-    final rows = await db.query(
+    return getCheckinByDateOn(db, isoDate);
+  }
+
+  Future<DailyCheckin?> getCheckinByDateOn(
+    DatabaseExecutor executor,
+    String isoDate,
+  ) async {
+    final rows = await executor.query(
       DatabaseTables.dailyCheckins,
       where: '${DatabaseTables.checkinDate} = ?',
       whereArgs: <Object>[isoDate],
@@ -330,7 +368,14 @@ class AppDatabase {
 
   Future<int> upsertDailyCheckin(DailyCheckin checkin) async {
     final db = await database;
-    return db.insert(
+    return upsertDailyCheckinOn(db, checkin);
+  }
+
+  Future<int> upsertDailyCheckinOn(
+    DatabaseExecutor executor,
+    DailyCheckin checkin,
+  ) {
+    return executor.insert(
       DatabaseTables.dailyCheckins,
       checkin.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
@@ -389,24 +434,29 @@ class AppDatabase {
   Future<int> countExercises() async {
     final db = await database;
     return Sqflite.firstIntValue(
-          await db.rawQuery(
-            'SELECT COUNT(*) FROM ${DatabaseTables.exercises}',
-          ),
+          await db.rawQuery('SELECT COUNT(*) FROM ${DatabaseTables.exercises}'),
         ) ??
         0;
   }
 
   Future<void> upsertExercise(Exercise exercise) async {
     final db = await database;
+    await upsertExerciseOn(db, exercise);
+  }
+
+  Future<void> upsertExerciseOn(
+    DatabaseExecutor executor,
+    Exercise exercise,
+  ) async {
     final map = exercise.toMap();
-    final updated = await db.update(
+    final updated = await executor.update(
       DatabaseTables.exercises,
       map,
       where: '${DatabaseTables.exerciseId} = ?',
       whereArgs: <Object>[exercise.id],
     );
     if (updated == 0) {
-      await db.insert(DatabaseTables.exercises, map);
+      await executor.insert(DatabaseTables.exercises, map);
     }
   }
 
@@ -445,7 +495,8 @@ class AppDatabase {
     final db = await database;
     final routineRows = await db.query(
       DatabaseTables.routines,
-      orderBy: '${DatabaseTables.routineCreatedAt} DESC, ${DatabaseTables.routineId} DESC',
+      orderBy:
+          '${DatabaseTables.routineCreatedAt} DESC, ${DatabaseTables.routineId} DESC',
     );
     if (routineRows.isEmpty) {
       return const <Routine>[];
@@ -463,21 +514,22 @@ class AppDatabase {
     final byRoutineId = <int, List<RoutineExercise>>{};
     for (final row in exerciseRows) {
       final exId = row[DatabaseTables.routineExerciseExerciseId] as String;
-      final item = RoutineExercise.fromMap(
-        row,
-        exercise: exercisesMap[exId],
-      );
+      final item = RoutineExercise.fromMap(row, exercise: exercisesMap[exId]);
       final routineId = item.routineId;
       if (routineId != null) {
         byRoutineId.putIfAbsent(routineId, () => <RoutineExercise>[]).add(item);
       }
     }
 
-    return routineRows.map((row) {
-      final id = row[DatabaseTables.routineId] as int;
-      final days = _groupRoutineDays(byRoutineId[id] ?? const <RoutineExercise>[]);
-      return Routine.fromMap(row, days: days);
-    }).toList(growable: false);
+    return routineRows
+        .map((row) {
+          final id = row[DatabaseTables.routineId] as int;
+          final days = _groupRoutineDays(
+            byRoutineId[id] ?? const <RoutineExercise>[],
+          );
+          return Routine.fromMap(row, days: days);
+        })
+        .toList(growable: false);
   }
 
   Future<Routine?> getRoutineById(int id) async {
@@ -507,65 +559,66 @@ class AppDatabase {
           (row) => RoutineExercise.fromMap(
             row,
             exercise:
-                exercisesMap[row[DatabaseTables.routineExerciseExerciseId] as String],
+                exercisesMap[row[DatabaseTables.routineExerciseExerciseId]
+                    as String],
           ),
         )
         .toList(growable: false);
 
-    return Routine.fromMap(
-      routineRows.first,
-      days: _groupRoutineDays(items),
-    );
+    return Routine.fromMap(routineRows.first, days: _groupRoutineDays(items));
   }
 
   /// Inserta o actualiza una rutina completa con sus días y ejercicios en una transacción.
   Future<int> saveRoutine(Routine routine) async {
     final db = await database;
-    return db.transaction((txn) async {
-      final int routineId;
-      if (routine.id == null) {
-        routineId = await txn.insert(
-          DatabaseTables.routines,
-          routine.toMap(),
-        );
-      } else {
-        routineId = routine.id!;
-        await txn.update(
-          DatabaseTables.routines,
-          routine.toMap(),
-          where: '${DatabaseTables.routineId} = ?',
-          whereArgs: <Object>[routineId],
-        );
-        await txn.delete(
-          DatabaseTables.routineExercises,
-          where: '${DatabaseTables.routineExerciseRoutineId} = ?',
-          whereArgs: <Object>[routineId],
-        );
-      }
+    return db.transaction((txn) => saveRoutineOn(txn, routine));
+  }
 
-      final batch = txn.batch();
-      for (var d = 0; d < routine.days.length; d++) {
-        final day = routine.days[d];
-        final dayIndex = d + 1;
-        final dayName = day.dayName.trim().isEmpty
-            ? 'Día $dayIndex'
-            : day.dayName.trim();
-        for (var i = 0; i < day.exercises.length; i++) {
-          final item = day.exercises[i].copyWith(
-            id: null,
-            routineId: routineId,
-            dayIndex: dayIndex,
-            dayName: dayName,
-            orderIndex: i,
-          );
-          final map = item.toMap(overrideRoutineId: routineId)
-            ..remove(DatabaseTables.routineExerciseId);
-          batch.insert(DatabaseTables.routineExercises, map);
-        }
+  /// Inserta o actualiza una rutina dentro de un [DatabaseExecutor] existente.
+  Future<int> saveRoutineOn(DatabaseExecutor executor, Routine routine) async {
+    final int routineId;
+    if (routine.id == null) {
+      routineId = await executor.insert(
+        DatabaseTables.routines,
+        routine.toMap(),
+      );
+    } else {
+      routineId = routine.id!;
+      await executor.update(
+        DatabaseTables.routines,
+        routine.toMap(),
+        where: '${DatabaseTables.routineId} = ?',
+        whereArgs: <Object>[routineId],
+      );
+      await executor.delete(
+        DatabaseTables.routineExercises,
+        where: '${DatabaseTables.routineExerciseRoutineId} = ?',
+        whereArgs: <Object>[routineId],
+      );
+    }
+
+    final batch = executor.batch();
+    for (var d = 0; d < routine.days.length; d++) {
+      final day = routine.days[d];
+      final dayIndex = d + 1;
+      final dayName = day.dayName.trim().isEmpty
+          ? 'Día $dayIndex'
+          : day.dayName.trim();
+      for (var i = 0; i < day.exercises.length; i++) {
+        final item = day.exercises[i].copyWith(
+          id: null,
+          routineId: routineId,
+          dayIndex: dayIndex,
+          dayName: dayName,
+          orderIndex: i,
+        );
+        final map = item.toMap(overrideRoutineId: routineId)
+          ..remove(DatabaseTables.routineExerciseId);
+        batch.insert(DatabaseTables.routineExercises, map);
       }
-      await batch.commit(noResult: true);
-      return routineId;
-    });
+    }
+    await batch.commit(noResult: true);
+    return routineId;
   }
 
   Future<void> renameRoutine(int id, String newName) async {
@@ -620,19 +673,16 @@ class AppDatabase {
       <Object>[routineId, dayIndex],
     );
     final nextOrder = ((rows.first['max_order'] as num?)?.toInt() ?? -1) + 1;
-    await db.insert(
-      DatabaseTables.routineExercises,
-      <String, Object?>{
-        DatabaseTables.routineExerciseRoutineId: routineId,
-        DatabaseTables.routineExerciseDayIndex: dayIndex,
-        DatabaseTables.routineExerciseDayName: dayName,
-        DatabaseTables.routineExerciseExerciseId: exerciseId,
-        DatabaseTables.routineExerciseOrderIndex: nextOrder,
-        DatabaseTables.routineExerciseTargetSets: targetSets,
-        DatabaseTables.routineExerciseTargetReps: targetReps,
-        DatabaseTables.routineExerciseRestSeconds: restSeconds,
-      },
-    );
+    await db.insert(DatabaseTables.routineExercises, <String, Object?>{
+      DatabaseTables.routineExerciseRoutineId: routineId,
+      DatabaseTables.routineExerciseDayIndex: dayIndex,
+      DatabaseTables.routineExerciseDayName: dayName,
+      DatabaseTables.routineExerciseExerciseId: exerciseId,
+      DatabaseTables.routineExerciseOrderIndex: nextOrder,
+      DatabaseTables.routineExerciseTargetSets: targetSets,
+      DatabaseTables.routineExerciseTargetReps: targetReps,
+      DatabaseTables.routineExerciseRestSeconds: restSeconds,
+    });
   }
 
   Future<void> deleteRoutine(int id) async {
@@ -661,15 +711,17 @@ class AppDatabase {
       grouped.putIfAbsent(item.dayIndex, () => <RoutineExercise>[]).add(item);
     }
     final sortedKeys = grouped.keys.toList()..sort();
-    return sortedKeys.map((dayIndex) {
-      final dayItems = grouped[dayIndex]!
-        ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
-      return RoutineDay(
-        dayIndex: dayIndex,
-        dayName: dayItems.first.dayName,
-        exercises: List<RoutineExercise>.unmodifiable(dayItems),
-      );
-    }).toList(growable: false);
+    return sortedKeys
+        .map((dayIndex) {
+          final dayItems = grouped[dayIndex]!
+            ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
+          return RoutineDay(
+            dayIndex: dayIndex,
+            dayName: dayItems.first.dayName,
+            exercises: List<RoutineExercise>.unmodifiable(dayItems),
+          );
+        })
+        .toList(growable: false);
   }
 
   // ---------------------------------------------------------------------------
@@ -682,26 +734,32 @@ class AppDatabase {
     List<WorkoutSet> sets,
   ) async {
     final db = await database;
-    return db.transaction((txn) async {
-      final sessionMap = session.toMap()
-        ..remove(DatabaseTables.workoutSessionId);
-      final sessionId = await txn.insert(
-        DatabaseTables.workoutSessions,
-        sessionMap,
-      );
+    return db.transaction((txn) => saveWorkoutSessionOn(txn, session, sets));
+  }
 
-      if (sets.isNotEmpty) {
-        final batch = txn.batch();
-        for (final set in sets) {
-          final setMap = set.toMap(overrideSessionId: sessionId)
-            ..remove(DatabaseTables.workoutSetId);
-          batch.insert(DatabaseTables.workoutSets, setMap);
-        }
-        await batch.commit(noResult: true);
+  /// Guarda una sesión y sus series usando un [DatabaseExecutor] existente.
+  Future<int> saveWorkoutSessionOn(
+    DatabaseExecutor executor,
+    WorkoutSession session,
+    List<WorkoutSet> sets,
+  ) async {
+    final sessionMap = session.toMap()..remove(DatabaseTables.workoutSessionId);
+    final sessionId = await executor.insert(
+      DatabaseTables.workoutSessions,
+      sessionMap,
+    );
+
+    if (sets.isNotEmpty) {
+      final batch = executor.batch();
+      for (final set in sets) {
+        final setMap = set.toMap(overrideSessionId: sessionId)
+          ..remove(DatabaseTables.workoutSetId);
+        batch.insert(DatabaseTables.workoutSets, setMap);
       }
+      await batch.commit(noResult: true);
+    }
 
-      return sessionId;
-    });
+    return sessionId;
   }
 
   Future<List<WorkoutSession>> getRecentWorkoutSessions({
@@ -741,15 +799,17 @@ class AppDatabase {
       }
     }
 
-    return sessionRows.map((row) {
-      final sid = row[DatabaseTables.workoutSessionId] as int;
-      return WorkoutSession.fromMap(
-        row,
-        sets: List<WorkoutSet>.unmodifiable(
-          setsBySession[sid] ?? const <WorkoutSet>[],
-        ),
-      );
-    }).toList(growable: false);
+    return sessionRows
+        .map((row) {
+          final sid = row[DatabaseTables.workoutSessionId] as int;
+          return WorkoutSession.fromMap(
+            row,
+            sets: List<WorkoutSet>.unmodifiable(
+              setsBySession[sid] ?? const <WorkoutSet>[],
+            ),
+          );
+        })
+        .toList(growable: false);
   }
 
   /// Devuelve las series completadas en la última sesión registrada de un ejercicio
@@ -829,9 +889,7 @@ class AppDatabase {
         whereArgs: <Object>[sid, exerciseId],
         orderBy: '${DatabaseTables.workoutSetNumber} ASC',
       );
-      result.add(
-        setsRows.map(WorkoutSet.fromMap).toList(growable: false),
-      );
+      result.add(setsRows.map(WorkoutSet.fromMap).toList(growable: false));
     }
     return List<List<WorkoutSet>>.unmodifiable(result);
   }
@@ -853,13 +911,18 @@ class AppDatabase {
 
   Future<int> saveCardioSession(CardioSession session) async {
     final db = await database;
-    final map = session.toMap()..remove(DatabaseTables.cardioId);
-    return db.insert(DatabaseTables.cardioSessions, map);
+    return saveCardioSessionOn(db, session);
   }
 
-  Future<List<CardioSession>> getRecentCardioSessions({
-    int limit = 20,
-  }) async {
+  Future<int> saveCardioSessionOn(
+    DatabaseExecutor executor,
+    CardioSession session,
+  ) {
+    final map = session.toMap()..remove(DatabaseTables.cardioId);
+    return executor.insert(DatabaseTables.cardioSessions, map);
+  }
+
+  Future<List<CardioSession>> getRecentCardioSessions({int limit = 20}) async {
     final db = await database;
     final rows = await db.query(
       DatabaseTables.cardioSessions,
@@ -915,15 +978,17 @@ class AppDatabase {
           .add(step);
     }
 
-    return routineRows.map((row) {
-      final id = row[DatabaseTables.mobilityRoutineId] as String;
-      return MobilityRoutine.fromMap(
-        row,
-        steps: List<MobilityStep>.unmodifiable(
-          stepsByRoutine[id] ?? const <MobilityStep>[],
-        ),
-      );
-    }).toList(growable: false);
+    return routineRows
+        .map((row) {
+          final id = row[DatabaseTables.mobilityRoutineId] as String;
+          return MobilityRoutine.fromMap(
+            row,
+            steps: List<MobilityStep>.unmodifiable(
+              stepsByRoutine[id] ?? const <MobilityStep>[],
+            ),
+          );
+        })
+        .toList(growable: false);
   }
 
   Future<int> saveMobilityLog(MobilityLog log) async {
@@ -975,31 +1040,36 @@ class AppDatabase {
 
   Future<int> saveMesocycle(Mesocycle mesocycle) async {
     final db = await database;
-    return db.transaction((txn) async {
-      if (mesocycle.isActive) {
-        await txn.update(
-          DatabaseTables.mesocycles,
-          <String, Object?>{DatabaseTables.mesocycleIsActive: 0},
-          where: mesocycle.id != null
-              ? '${DatabaseTables.mesocycleId} != ?'
-              : null,
-          whereArgs: mesocycle.id != null ? <Object>[mesocycle.id!] : null,
-        );
-      }
+    return db.transaction((txn) => saveMesocycleOn(txn, mesocycle));
+  }
 
-      if (mesocycle.id == null) {
-        final map = mesocycle.toMap()..remove(DatabaseTables.mesocycleId);
-        return txn.insert(DatabaseTables.mesocycles, map);
-      }
-
-      await txn.update(
+  Future<int> saveMesocycleOn(
+    DatabaseExecutor executor,
+    Mesocycle mesocycle,
+  ) async {
+    if (mesocycle.isActive) {
+      await executor.update(
         DatabaseTables.mesocycles,
-        mesocycle.toMap(),
-        where: '${DatabaseTables.mesocycleId} = ?',
-        whereArgs: <Object>[mesocycle.id!],
+        <String, Object?>{DatabaseTables.mesocycleIsActive: 0},
+        where: mesocycle.id != null
+            ? '${DatabaseTables.mesocycleId} != ?'
+            : null,
+        whereArgs: mesocycle.id != null ? <Object>[mesocycle.id!] : null,
       );
-      return mesocycle.id!;
-    });
+    }
+
+    if (mesocycle.id == null) {
+      final map = mesocycle.toMap()..remove(DatabaseTables.mesocycleId);
+      return executor.insert(DatabaseTables.mesocycles, map);
+    }
+
+    await executor.update(
+      DatabaseTables.mesocycles,
+      mesocycle.toMap(),
+      where: '${DatabaseTables.mesocycleId} = ?',
+      whereArgs: <Object>[mesocycle.id!],
+    );
+    return mesocycle.id!;
   }
 
   Future<void> deleteMesocycle(int id) async {
@@ -1017,19 +1087,15 @@ class AppDatabase {
 
   Future<void> saveActiveWorkoutDraft(ActiveWorkoutDraft draft) async {
     final db = await database;
-    await db.insert(
-      DatabaseTables.activeWorkoutDrafts,
-      <String, Object?>{
-        DatabaseTables.draftId: 1,
-        DatabaseTables.draftRoutineId: draft.routineId,
-        DatabaseTables.draftRoutineDayName: draft.routineDayName,
-        DatabaseTables.draftStartedAt: draft.startedAt.toIso8601String(),
-        DatabaseTables.draftUpdatedAt: draft.updatedAt.toIso8601String(),
-        DatabaseTables.draftNotes: draft.notes,
-        DatabaseTables.draftPayloadJson: draft.encodePayload(),
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert(DatabaseTables.activeWorkoutDrafts, <String, Object?>{
+      DatabaseTables.draftId: 1,
+      DatabaseTables.draftRoutineId: draft.routineId,
+      DatabaseTables.draftRoutineDayName: draft.routineDayName,
+      DatabaseTables.draftStartedAt: draft.startedAt.toIso8601String(),
+      DatabaseTables.draftUpdatedAt: draft.updatedAt.toIso8601String(),
+      DatabaseTables.draftNotes: draft.notes,
+      DatabaseTables.draftPayloadJson: draft.encodePayload(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<ActiveWorkoutDraft?> getActiveWorkoutDraft() async {
@@ -1049,7 +1115,8 @@ class AppDatabase {
     return ActiveWorkoutDraft(
       routineId: (row[DatabaseTables.draftRoutineId] as num?)?.toInt(),
       routineDayIndex: payload.routineDayIndex,
-      routineDayName: (row[DatabaseTables.draftRoutineDayName] as String?) ?? '',
+      routineDayName:
+          (row[DatabaseTables.draftRoutineDayName] as String?) ?? '',
       startedAt:
           DateTime.tryParse(
             (row[DatabaseTables.draftStartedAt] as String?) ?? '',

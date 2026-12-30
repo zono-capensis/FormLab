@@ -5,12 +5,11 @@ import 'exercise_seed.dart';
 
 /// Repositorio offline-first para consultar y filtrar el catálogo de ejercicios.
 class ExerciseRepository {
-  ExerciseRepository({
-    AppDatabase? database,
-    List<Exercise>? fallbackExercises,
-  }) : _database = database ?? AppDatabase.instance,
-       _fallbackExercises =
-           fallbackExercises != null ? List<Exercise>.from(fallbackExercises) : null;
+  ExerciseRepository({AppDatabase? database, List<Exercise>? fallbackExercises})
+    : _database = database ?? AppDatabase.instance,
+      _fallbackExercises = fallbackExercises != null
+          ? List<Exercise>.from(fallbackExercises)
+          : null;
 
   final AppDatabase _database;
   final List<Exercise>? _fallbackExercises;
@@ -25,18 +24,21 @@ class ExerciseRepository {
   }) async {
     List<Exercise> items;
     if (_fallbackExercises != null) {
-      items = _fallbackExercises.where((exercise) {
-        if (primaryMuscle != null && exercise.primaryMuscle != primaryMuscle) {
-          return false;
-        }
-        if (equipment != null && exercise.equipment != equipment) {
-          return false;
-        }
-        if (environment != null && exercise.environment != environment) {
-          return false;
-        }
-        return true;
-      }).toList(growable: false);
+      items = _fallbackExercises
+          .where((exercise) {
+            if (primaryMuscle != null &&
+                exercise.primaryMuscle != primaryMuscle) {
+              return false;
+            }
+            if (equipment != null && exercise.equipment != equipment) {
+              return false;
+            }
+            if (environment != null && exercise.environment != environment) {
+              return false;
+            }
+            return true;
+          })
+          .toList(growable: false);
     } else {
       try {
         items = await _database.getExercises(
@@ -46,19 +48,21 @@ class ExerciseRepository {
         );
       } catch (e, st) {
         logAppError('ExerciseRepository.getExercises', e, st);
-        items = initialExerciseSeed.where((exercise) {
-          if (primaryMuscle != null &&
-              exercise.primaryMuscle != primaryMuscle) {
-            return false;
-          }
-          if (equipment != null && exercise.equipment != equipment) {
-            return false;
-          }
-          if (environment != null && exercise.environment != environment) {
-            return false;
-          }
-          return true;
-        }).toList(growable: false);
+        items = initialExerciseSeed
+            .where((exercise) {
+              if (primaryMuscle != null &&
+                  exercise.primaryMuscle != primaryMuscle) {
+                return false;
+              }
+              if (equipment != null && exercise.equipment != equipment) {
+                return false;
+              }
+              if (environment != null && exercise.environment != environment) {
+                return false;
+              }
+              return true;
+            })
+            .toList(growable: false);
       }
     }
 
@@ -79,8 +83,9 @@ class ExerciseRepository {
           final normalizedNameEn = _normalizeText(exercise.nameEn ?? '');
           final normalizedMuscle = _normalizeText(exercise.primaryMuscle.label);
           final normalizedEquipment = _normalizeText(exercise.equipment.label);
-          final normalizedEnvironment =
-              _normalizeText(exercise.environment.label);
+          final normalizedEnvironment = _normalizeText(
+            exercise.environment.label,
+          );
           return normalizedName.contains(normalizedQuery) ||
               normalizedNameEn.contains(normalizedQuery) ||
               normalizedMuscle.contains(normalizedQuery) ||

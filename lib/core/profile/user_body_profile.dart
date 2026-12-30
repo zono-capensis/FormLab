@@ -27,15 +27,27 @@ enum TrainingGoal {
       return null;
     }
     return switch (normalized) {
-      'fat_loss' || 'fatloss' || 'cut' || 'cutting' || 'lose_fat' ||
-      'perdida_grasa' || 'definicion' => TrainingGoal.fatLoss,
-      'recomposition' || 'recomp' || 'recomposicion' =>
-        TrainingGoal.recomposition,
-      'muscle_gain' || 'musclegain' || 'bulk' || 'bulking' || 'hypertrophy' ||
-      'ganancia' || 'ganancia_muscular' || 'hipertrofia' =>
-        TrainingGoal.muscleGain,
-      'maintenance' || 'maintain' || 'mantenimiento' =>
-        TrainingGoal.maintenance,
+      'fat_loss' ||
+      'fatloss' ||
+      'cut' ||
+      'cutting' ||
+      'lose_fat' ||
+      'perdida_grasa' ||
+      'definicion' => TrainingGoal.fatLoss,
+      'recomposition' ||
+      'recomp' ||
+      'recomposicion' => TrainingGoal.recomposition,
+      'muscle_gain' ||
+      'musclegain' ||
+      'bulk' ||
+      'bulking' ||
+      'hypertrophy' ||
+      'ganancia' ||
+      'ganancia_muscular' ||
+      'hipertrofia' => TrainingGoal.muscleGain,
+      'maintenance' ||
+      'maintain' ||
+      'mantenimiento' => TrainingGoal.maintenance,
       _ => null,
     };
   }
@@ -57,8 +69,10 @@ enum MuscleLevel {
       return null;
     }
     return switch (normalized) {
-      'beginner' || 'novice' || 'principiante' || 'bajo' =>
-        MuscleLevel.beginner,
+      'beginner' ||
+      'novice' ||
+      'principiante' ||
+      'bajo' => MuscleLevel.beginner,
       'intermediate' || 'intermedio' || 'medio' => MuscleLevel.intermediate,
       'advanced' || 'avanzado' || 'alto' => MuscleLevel.advanced,
       _ => null,
@@ -82,11 +96,15 @@ enum SelfAssessedBodyComp {
       return null;
     }
     return switch (normalized) {
-      'lean_athletic' || 'lean' || 'athletic' || 'definido' =>
-        SelfAssessedBodyComp.leanAthletic,
+      'lean_athletic' ||
+      'lean' ||
+      'athletic' ||
+      'definido' => SelfAssessedBodyComp.leanAthletic,
       'average' || 'moderate' || 'promedio' => SelfAssessedBodyComp.average,
-      'high_body_fat' || 'overweight' || 'high_fat' || 'sobrepeso' =>
-        SelfAssessedBodyComp.highBodyFat,
+      'high_body_fat' ||
+      'overweight' ||
+      'high_fat' ||
+      'sobrepeso' => SelfAssessedBodyComp.highBodyFat,
       _ => null,
     };
   }
@@ -161,8 +179,8 @@ class UserBodyProfile {
   /// Peso corporal efectivo usado en estimaciones calóricas (75 kg por defecto).
   double get effectiveBodyWeightKg =>
       (bodyWeightKg != null && bodyWeightKg! >= 30 && bodyWeightKg! <= 300)
-          ? bodyWeightKg!
-          : 75.0;
+      ? bodyWeightKg!
+      : 75.0;
 
   UserBodyProfile copyWith({
     double? bodyWeightKg,
@@ -184,18 +202,19 @@ class UserBodyProfile {
     bool clearProfileUpdatedAt = false,
   }) {
     return UserBodyProfile(
-      bodyWeightKg:
-          clearBodyWeight ? null : (bodyWeightKg ?? this.bodyWeightKg),
+      bodyWeightKg: clearBodyWeight
+          ? null
+          : (bodyWeightKg ?? this.bodyWeightKg),
       heightCm: clearHeight ? null : (heightCm ?? this.heightCm),
       preferJointSafeExercises:
           preferJointSafeExercises ?? this.preferJointSafeExercises,
       bodyFatPercent: clearBodyFatPercent
           ? null
           : (bodyFatPercent ?? this.bodyFatPercent),
-      trainingGoal:
-          clearTrainingGoal ? null : (trainingGoal ?? this.trainingGoal),
-      muscleLevel:
-          clearMuscleLevel ? null : (muscleLevel ?? this.muscleLevel),
+      trainingGoal: clearTrainingGoal
+          ? null
+          : (trainingGoal ?? this.trainingGoal),
+      muscleLevel: clearMuscleLevel ? null : (muscleLevel ?? this.muscleLevel),
       selfAssessedBodyComp: clearSelfAssessedBodyComp
           ? null
           : (selfAssessedBodyComp ?? this.selfAssessedBodyComp),

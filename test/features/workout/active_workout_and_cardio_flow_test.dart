@@ -112,9 +112,7 @@ void main() {
   testWidgets('CardioPage estimates MET calories and saves recent session', (
     tester,
   ) async {
-    final cardioRepo = CardioRepository(
-      inMemorySessions: <CardioSession>[],
-    );
+    final cardioRepo = CardioRepository(inMemorySessions: <CardioSession>[]);
 
     await tester.pumpWidget(
       MaterialApp(

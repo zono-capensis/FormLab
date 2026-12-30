@@ -232,313 +232,327 @@ void main() {
       expect(stalled.recommendedWeightKg, lessThan(70));
     });
 
-    test('reduces load and working sets during active mesocycle deload week', () {
-      final deload = engine.evaluate(
-        recentSessionsSets: <List<WorkoutSet>>[
+    test(
+      'reduces load and working sets during active mesocycle deload week',
+      () {
+        final deload = engine.evaluate(
+          recentSessionsSets: <List<WorkoutSet>>[
+            const <WorkoutSet>[
+              WorkoutSet(
+                exerciseId: 'barbell_bench_press',
+                setNumber: 1,
+                weightKg: 100,
+                reps: 10,
+                isCompleted: true,
+                rir: 2,
+              ),
+            ],
+          ],
+          targetRepMin: 8,
+          targetRepMax: 12,
+          targetSets: 4,
+          isMesocycleDeloadWeek: true,
+        );
+
+        expect(deload!.action, ProgressionAction.mesocycleDeload);
+        expect(deload.recommendedWeightKg, 87.5);
+        expect(deload.recommendedReps, 8);
+        expect(deload.recommendedSetsDelta, -2);
+      },
+    );
+  });
+
+  group('SQLite v7 persistence & MesocycleRepository', () {
+    test(
+      'persists RIR/RPE, routine rep ranges/increments and mesocycle lifecycle',
+      () async {
+        final db = AppDatabase.forTesting(
+          databaseFactory: databaseFactoryFfi,
+          path: inMemoryDatabasePath,
+        );
+        addTearDown(db.close);
+
+        final routineId = await db.saveRoutine(
+          Routine(
+            name: 'Fuerza Progresiva',
+            description: 'Con doble progresión',
+            goal: RoutineGoal.hypertrophy,
+            daysPerWeek: 2,
+            estimatedMinutes: 45,
+            isGenerated: false,
+            createdAt: DateTime.utc(2026, 12, 22),
+            days: const <RoutineDay>[
+              RoutineDay(
+                dayIndex: 1,
+                dayName: 'Torso',
+                exercises: <RoutineExercise>[
+                  RoutineExercise(
+                    dayIndex: 1,
+                    dayName: 'Torso',
+                    exerciseId: 'barbell_bench_press',
+                    orderIndex: 0,
+                    targetSets: 3,
+                    targetReps: '8-12',
+                    targetRepMin: 8,
+                    targetRepMax: 12,
+                    weightIncrementKg: 2.5,
+                    restSeconds: 120,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+
+        final loadedRoutine = await db.getRoutineById(routineId);
+        final ex = loadedRoutine!.days.first.exercises.first;
+        expect(ex.targetRepMin, 8);
+        expect(ex.targetRepMax, 12);
+        expect(ex.weightIncrementKg, 2.5);
+
+        await db.saveWorkoutSession(
+          WorkoutSession(
+            routineId: routineId,
+            routineDayName: 'Torso',
+            startedAt: DateTime.utc(2026, 12, 22, 9, 0),
+            endedAt: DateTime.utc(2026, 12, 22, 9, 45),
+            durationSeconds: 2700,
+            totalVolume: 720,
+            estimatedCalories: 260,
+          ),
           const <WorkoutSet>[
             WorkoutSet(
               exerciseId: 'barbell_bench_press',
               setNumber: 1,
-              weightKg: 100,
-              reps: 10,
+              weightKg: 60,
+              reps: 12,
               isCompleted: true,
               rir: 2,
+              rpe: 8.0,
             ),
           ],
-        ],
-        targetRepMin: 8,
-        targetRepMax: 12,
-        targetSets: 4,
-        isMesocycleDeloadWeek: true,
-      );
+        );
 
-      expect(deload!.action, ProgressionAction.mesocycleDeload);
-      expect(deload.recommendedWeightKg, 87.5);
-      expect(deload.recommendedReps, 8);
-      expect(deload.recommendedSetsDelta, -2);
-    });
-  });
+        final multiSession = await db.getRecentCompletedSessionsForExercise(
+          'barbell_bench_press',
+        );
+        expect(multiSession, hasLength(1));
+        expect(multiSession.first.first.rir, 2);
+        expect(multiSession.first.first.rpe, 8.0);
 
-  group('SQLite v7 persistence & MesocycleRepository', () {
-    test('persists RIR/RPE, routine rep ranges/increments and mesocycle lifecycle', () async {
-      final db = AppDatabase.forTesting(
-        databaseFactory: databaseFactoryFfi,
-        path: inMemoryDatabasePath,
-      );
-      addTearDown(db.close);
-
-      final routineId = await db.saveRoutine(
-        Routine(
-          name: 'Fuerza Progresiva',
-          description: 'Con doble progresión',
-          goal: RoutineGoal.hypertrophy,
-          daysPerWeek: 2,
-          estimatedMinutes: 45,
-          isGenerated: false,
-          createdAt: DateTime.utc(2026, 12, 22),
-          days: const <RoutineDay>[
-            RoutineDay(
-              dayIndex: 1,
-              dayName: 'Torso',
-              exercises: <RoutineExercise>[
-                RoutineExercise(
-                  dayIndex: 1,
-                  dayName: 'Torso',
-                  exerciseId: 'barbell_bench_press',
-                  orderIndex: 0,
-                  targetSets: 3,
-                  targetReps: '8-12',
-                  targetRepMin: 8,
-                  targetRepMax: 12,
-                  weightIncrementKg: 2.5,
-                  restSeconds: 120,
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-
-      final loadedRoutine = await db.getRoutineById(routineId);
-      final ex = loadedRoutine!.days.first.exercises.first;
-      expect(ex.targetRepMin, 8);
-      expect(ex.targetRepMax, 12);
-      expect(ex.weightIncrementKg, 2.5);
-
-      await db.saveWorkoutSession(
-        WorkoutSession(
-          routineId: routineId,
-          routineDayName: 'Torso',
-          startedAt: DateTime.utc(2026, 12, 22, 9, 0),
-          endedAt: DateTime.utc(2026, 12, 22, 9, 45),
-          durationSeconds: 2700,
-          totalVolume: 720,
-          estimatedCalories: 260,
-        ),
-        const <WorkoutSet>[
-          WorkoutSet(
-            exerciseId: 'barbell_bench_press',
-            setNumber: 1,
-            weightKg: 60,
-            reps: 12,
-            isCompleted: true,
-            rir: 2,
-            rpe: 8.0,
+        final mesoRepo = MesocycleRepository(database: db);
+        final mesoId = await mesoRepo.saveMesocycle(
+          Mesocycle(
+            name: 'Hipertrofia Q1',
+            totalWeeks: 4,
+            currentWeek: 3,
+            includeDeloadWeek: true,
+            startDate: DateTime.utc(2026, 12, 1),
+            isActive: true,
           ),
-        ],
-      );
+        );
+        expect(mesoId, greaterThan(0));
 
-      final multiSession = await db.getRecentCompletedSessionsForExercise(
-        'barbell_bench_press',
-      );
-      expect(multiSession, hasLength(1));
-      expect(multiSession.first.first.rir, 2);
-      expect(multiSession.first.first.rpe, 8.0);
+        final active = await mesoRepo.getActiveMesocycle();
+        expect(active, isNotNull);
+        expect(active!.isDeloadWeek, isFalse);
 
-      final mesoRepo = MesocycleRepository(database: db);
-      final mesoId = await mesoRepo.saveMesocycle(
-        Mesocycle(
-          name: 'Hipertrofia Q1',
-          totalWeeks: 4,
-          currentWeek: 3,
-          includeDeloadWeek: true,
-          startDate: DateTime.utc(2026, 12, 1),
-          isActive: true,
-        ),
-      );
-      expect(mesoId, greaterThan(0));
+        // Advancing from week 3 -> 4 enters deload week.
+        final deloadWeek = await mesoRepo.advanceWeek(active);
+        expect(deloadWeek.currentWeek, 4);
+        expect(deloadWeek.isDeloadWeek, isTrue);
 
-      final active = await mesoRepo.getActiveMesocycle();
-      expect(active, isNotNull);
-      expect(active!.isDeloadWeek, isFalse);
+        // Pause & restart.
+        final paused = await mesoRepo.togglePaused(deloadWeek);
+        expect(paused.isActive, isFalse);
+        expect(await mesoRepo.getActiveMesocycle(), isNull);
 
-      // Advancing from week 3 -> 4 enters deload week.
-      final deloadWeek = await mesoRepo.advanceWeek(active);
-      expect(deloadWeek.currentWeek, 4);
-      expect(deloadWeek.isDeloadWeek, isTrue);
-
-      // Pause & restart.
-      final paused = await mesoRepo.togglePaused(deloadWeek);
-      expect(paused.isActive, isFalse);
-      expect(await mesoRepo.getActiveMesocycle(), isNull);
-
-      final restarted = await mesoRepo.restart(paused);
-      expect(restarted.currentWeek, 1);
-      expect(restarted.isActive, isTrue);
-    });
+        final restarted = await mesoRepo.restart(paused);
+        expect(restarted.currentWeek, 1);
+        expect(restarted.isActive, isTrue);
+      },
+    );
   });
 
   group('ActiveWorkoutScreen & WorkoutPage v1.4 Block 2 UI', () {
-    testWidgets('shows double progression chip, applies target on tap and displays deload week banner', (
-      tester,
-    ) async {
-      final bench = initialExerciseSeed.firstWhere(
-        (e) => e.id == 'barbell_bench_press',
-      );
-      final day = RoutineDay(
-        dayIndex: 1,
-        dayName: 'Torso A',
-        exercises: <RoutineExercise>[
-          RoutineExercise(
-            routineId: 1,
-            dayIndex: 1,
-            dayName: 'Torso A',
-            exerciseId: bench.id,
-            orderIndex: 0,
-            targetSets: 2,
-            targetReps: '8-12',
-            targetRepMin: 8,
-            targetRepMax: 12,
-            weightIncrementKg: 2.5,
-            restSeconds: 90,
-            exercise: bench,
-          ),
-        ],
-      );
-      final priorSession = WorkoutSession(
-        id: 1,
-        routineDayName: 'Torso A',
-        startedAt: DateTime(2026, 12, 20, 9, 0),
-        endedAt: DateTime(2026, 12, 20, 9, 45),
-        durationSeconds: 2700,
-        totalVolume: 1440,
-        estimatedCalories: 260,
-        sets: <WorkoutSet>[
-          WorkoutSet(
-            sessionId: 1,
-            exerciseId: bench.id,
-            setNumber: 1,
-            weightKg: 60,
-            reps: 12,
-            isCompleted: true,
-            rir: 2,
-          ),
-          WorkoutSet(
-            sessionId: 1,
-            exerciseId: bench.id,
-            setNumber: 2,
-            weightKg: 60,
-            reps: 12,
-            isCompleted: true,
-            rir: 1,
-          ),
-        ],
-      );
+    testWidgets(
+      'shows double progression chip, applies target on tap and displays deload week banner',
+      (tester) async {
+        final bench = initialExerciseSeed.firstWhere(
+          (e) => e.id == 'barbell_bench_press',
+        );
+        final day = RoutineDay(
+          dayIndex: 1,
+          dayName: 'Torso A',
+          exercises: <RoutineExercise>[
+            RoutineExercise(
+              routineId: 1,
+              dayIndex: 1,
+              dayName: 'Torso A',
+              exerciseId: bench.id,
+              orderIndex: 0,
+              targetSets: 2,
+              targetReps: '8-12',
+              targetRepMin: 8,
+              targetRepMax: 12,
+              weightIncrementKg: 2.5,
+              restSeconds: 90,
+              exercise: bench,
+            ),
+          ],
+        );
+        final priorSession = WorkoutSession(
+          id: 1,
+          routineDayName: 'Torso A',
+          startedAt: DateTime(2026, 12, 20, 9, 0),
+          endedAt: DateTime(2026, 12, 20, 9, 45),
+          durationSeconds: 2700,
+          totalVolume: 1440,
+          estimatedCalories: 260,
+          sets: <WorkoutSet>[
+            WorkoutSet(
+              sessionId: 1,
+              exerciseId: bench.id,
+              setNumber: 1,
+              weightKg: 60,
+              reps: 12,
+              isCompleted: true,
+              rir: 2,
+            ),
+            WorkoutSet(
+              sessionId: 1,
+              exerciseId: bench.id,
+              setNumber: 2,
+              weightKg: 60,
+              reps: 12,
+              isCompleted: true,
+              rir: 1,
+            ),
+          ],
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: ActiveWorkoutScreen(
-            routineDay: day,
-            exerciseRepository: ExerciseRepository(
-              fallbackExercises: initialExerciseSeed,
-            ),
-            routineRepository: RoutineRepository(inMemoryRoutines: <Routine>[]),
-            sessionRepository: WorkoutSessionRepository(
-              inMemorySessions: <WorkoutSession>[priorSession],
-            ),
-            userProfileRepository: UserProfileRepository(
-              inMemoryProfile: const UserBodyProfile(),
-            ),
-            mesocycleRepository: MesocycleRepository(
-              inMemoryMesocycles: <Mesocycle>[
-                Mesocycle(
-                  id: 1,
-                  name: 'Acumulación',
-                  totalWeeks: 5,
-                  currentWeek: 3,
-                  includeDeloadWeek: true,
-                  startDate: DateTime(2026, 12, 1),
-                  isActive: true,
-                ),
-              ],
-            ),
-            coachService: GeminiCoachService(
-              settingsRepository: AiSettingsRepository(useInMemoryStore: true),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Double progression recommends 62.5 kg × 8; tapping applies it immediately.
-      expect(find.text('Hoy: 62.5 kg × 8'), findsOneWidget);
-      await tester.tap(find.text('Hoy: 62.5 kg × 8'));
-      await tester.pumpAndSettle();
-      expect(find.text('62.5'), findsWidgets);
-    });
-
-    testWidgets('WorkoutPage renders active mesocycle progress and advances into deload week', (
-      tester,
-    ) async {
-      final mesoRepo = MesocycleRepository(
-        inMemoryMesocycles: <Mesocycle>[
-          Mesocycle(
-            id: 1,
-            name: 'Bloque Fuerza',
-            totalWeeks: 5,
-            currentWeek: 4,
-            includeDeloadWeek: true,
-            startDate: DateTime(2026, 12, 1),
-            isActive: true,
-          ),
-        ],
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: WorkoutPage(
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ActiveWorkoutScreen(
+              routineDay: day,
               exerciseRepository: ExerciseRepository(
                 fallbackExercises: initialExerciseSeed,
               ),
-              routineRepository: RoutineRepository(inMemoryRoutines: <Routine>[]),
+              routineRepository: RoutineRepository(
+                inMemoryRoutines: <Routine>[],
+              ),
               sessionRepository: WorkoutSessionRepository(
-                inMemorySessions: <WorkoutSession>[],
+                inMemorySessions: <WorkoutSession>[priorSession],
               ),
-              cardioRepository: CardioRepository(
-                inMemorySessions: <CardioSession>[],
+              userProfileRepository: UserProfileRepository(
+                inMemoryProfile: const UserBodyProfile(),
               ),
-              mesocycleRepository: mesoRepo,
+              mesocycleRepository: MesocycleRepository(
+                inMemoryMesocycles: <Mesocycle>[
+                  Mesocycle(
+                    id: 1,
+                    name: 'Acumulación',
+                    totalWeeks: 5,
+                    currentWeek: 3,
+                    includeDeloadWeek: true,
+                    startDate: DateTime(2026, 12, 1),
+                    isActive: true,
+                  ),
+                ],
+              ),
+              coachService: GeminiCoachService(
+                settingsRepository: AiSettingsRepository(
+                  useInMemoryStore: true,
+                ),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('Bloque Fuerza'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(
-        find.text('Semana 4 de 5 · Fase de acumulación'),
-        findsOneWidget,
-      );
+        // Double progression recommends 62.5 kg × 8; tapping applies it immediately.
+        expect(find.text('Hoy: 62.5 kg × 8'), findsOneWidget);
+        await tester.tap(find.text('Hoy: 62.5 kg × 8'));
+        await tester.pumpAndSettle();
+        expect(find.text('62.5'), findsWidgets);
+      },
+    );
 
-      await tester.scrollUntilVisible(
-        find.text('Siguiente semana'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('Siguiente semana'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Siguiente semana'));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'WorkoutPage renders active mesocycle progress and advances into deload week',
+      (tester) async {
+        final mesoRepo = MesocycleRepository(
+          inMemoryMesocycles: <Mesocycle>[
+            Mesocycle(
+              id: 1,
+              name: 'Bloque Fuerza',
+              totalWeeks: 5,
+              currentWeek: 4,
+              includeDeloadWeek: true,
+              startDate: DateTime(2026, 12, 1),
+              isActive: true,
+            ),
+          ],
+        );
 
-      await tester.scrollUntilVisible(
-        find.text('Semana 5 de 5 · Descarga'),
-        -150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Semana 5 de 5 · Descarga'), findsOneWidget);
-    });
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: WorkoutPage(
+                exerciseRepository: ExerciseRepository(
+                  fallbackExercises: initialExerciseSeed,
+                ),
+                routineRepository: RoutineRepository(
+                  inMemoryRoutines: <Routine>[],
+                ),
+                sessionRepository: WorkoutSessionRepository(
+                  inMemorySessions: <WorkoutSession>[],
+                ),
+                cardioRepository: CardioRepository(
+                  inMemorySessions: <CardioSession>[],
+                ),
+                mesocycleRepository: mesoRepo,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('Bloque Fuerza'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(
+          find.text('Semana 4 de 5 · Fase de acumulación'),
+          findsOneWidget,
+        );
+
+        await tester.scrollUntilVisible(
+          find.text('Siguiente semana'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text('Siguiente semana'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Siguiente semana'));
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('Semana 5 de 5 · Descarga'),
+          -150,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Semana 5 de 5 · Descarga'), findsOneWidget);
+      },
+    );
   });
 }

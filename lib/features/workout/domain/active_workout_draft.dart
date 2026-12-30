@@ -132,14 +132,12 @@ class ActiveWorkoutDraft {
   final List<DraftExerciseEntry> entries;
 
   int get completedSetsCount => entries.fold<int>(
-        0,
-        (sum, entry) => sum + entry.sets.where((s) => s.isCompleted).length,
-      );
+    0,
+    (sum, entry) => sum + entry.sets.where((s) => s.isCompleted).length,
+  );
 
-  int get totalSetsCount => entries.fold<int>(
-        0,
-        (sum, entry) => sum + entry.sets.length,
-      );
+  int get totalSetsCount =>
+      entries.fold<int>(0, (sum, entry) => sum + entry.sets.length);
 
   String encodePayload() {
     return jsonEncode(<String, Object?>{
@@ -149,15 +147,16 @@ class ActiveWorkoutDraft {
   }
 
   static ({int? routineDayIndex, List<DraftExerciseEntry> entries})
-      decodePayload(String rawJson) {
+  decodePayload(String rawJson) {
     final decoded = jsonDecode(rawJson);
     if (decoded is! Map<String, dynamic>) {
       return (routineDayIndex: null, entries: const <DraftExerciseEntry>[]);
     }
-    final rawEntries = (decoded['entries'] as List<dynamic>? ?? const <dynamic>[])
-        .whereType<Map<String, dynamic>>()
-        .map(DraftExerciseEntry.fromJsonMap)
-        .toList(growable: false);
+    final rawEntries =
+        (decoded['entries'] as List<dynamic>? ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .map(DraftExerciseEntry.fromJsonMap)
+            .toList(growable: false);
     return (
       routineDayIndex: (decoded['routineDayIndex'] as num?)?.toInt(),
       entries: rawEntries,

@@ -27,13 +27,7 @@ import '../../workout/domain/rest_timer_notification_service.dart';
 import '../../workout/presentation/widgets/mesocycle_card.dart';
 
 /// Secciones estructuradas del submenú de Ajustes.
-enum SettingsSection {
-  all,
-  appearance,
-  profile,
-  training,
-  integrations,
-}
+enum SettingsSection { all, appearance, profile, training, integrations }
 
 /// Pantalla de Ajustes organizada en submenú estructurado:
 /// Apariencia e idioma, Perfil y seguridad articular, Entrenamiento y mesociclos,
@@ -476,8 +470,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: <Widget>[
                     TextField(
                       controller: weightController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: InputDecoration(
                         labelText: l10n.settingsBodyWeightLabel,
                         hintText: '75.0',
@@ -488,8 +483,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: heightController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: InputDecoration(
                         labelText: l10n.settingsHeightLabel,
                         hintText: '175',
@@ -500,8 +496,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: bodyFatController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: InputDecoration(
                         labelText: l10n.bodyFatLabel,
                         hintText: '18.5',
@@ -704,10 +701,7 @@ class _SettingsPageState extends State<SettingsPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
       );
   }
 
@@ -995,10 +989,10 @@ class _SettingsPageState extends State<SettingsPage> {
     final colors = theme.extension<FormLabColors>()!;
 
     final bodyContent = SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
           Wrap(
             spacing: 8,
             runSpacing: 6,
@@ -1138,8 +1132,9 @@ class _SettingsPageState extends State<SettingsPage> {
                             widget.localeController.option,
                           },
                           onSelectionChanged: (selection) {
-                            widget.localeController
-                                .setLocaleOption(selection.first);
+                            widget.localeController.setLocaleOption(
+                              selection.first,
+                            );
                           },
                         ),
                       );
@@ -1174,7 +1169,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             Text(
                               _bodyProfile.bodyWeightKg != null
                                   ? '${_bodyProfile.bodyWeightKg!.toStringAsFixed(1)} kg'
-                                      '${_bodyProfile.heightCm != null ? ' · ${_bodyProfile.heightCm!.toStringAsFixed(0)} cm' : ''}'
+                                        '${_bodyProfile.heightCm != null ? ' · ${_bodyProfile.heightCm!.toStringAsFixed(0)} cm' : ''}'
                                   : l10n.settingsBodyWeightLabel,
                               style: theme.textTheme.titleSmall,
                             ),
@@ -1182,7 +1177,8 @@ class _SettingsPageState extends State<SettingsPage> {
                                 _bodyProfile.bodyFatPercent != null ||
                                 _bodyProfile.trainingGoal != null ||
                                 _bodyProfile.muscleLevel != null ||
-                                _bodyProfile.selfAssessedBodyComp != null) ...<Widget>[
+                                _bodyProfile.selfAssessedBodyComp !=
+                                    null) ...<Widget>[
                               const SizedBox(height: 6),
                               Wrap(
                                 spacing: 6,
@@ -1213,21 +1209,21 @@ class _SettingsPageState extends State<SettingsPage> {
                                     ),
                                   if (_bodyProfile.muscleLevel != null)
                                     StatusPill(
-                                      label: BodyCompositionUiHelper
-                                          .muscleLevelLabel(
-                                        _bodyProfile.muscleLevel!,
-                                        l10n,
-                                      ),
+                                      label:
+                                          BodyCompositionUiHelper.muscleLevelLabel(
+                                            _bodyProfile.muscleLevel!,
+                                            l10n,
+                                          ),
                                       color: colorScheme.secondary,
                                     ),
                                   if (_bodyProfile.bodyFatPercent == null &&
                                       _bodyProfile.selfAssessedBodyComp != null)
                                     StatusPill(
-                                      label: BodyCompositionUiHelper
-                                          .selfCompLabel(
-                                        _bodyProfile.selfAssessedBodyComp!,
-                                        l10n,
-                                      ),
+                                      label:
+                                          BodyCompositionUiHelper.selfCompLabel(
+                                            _bodyProfile.selfAssessedBodyComp!,
+                                            l10n,
+                                          ),
                                       color: colorScheme.primary,
                                     ),
                                 ],
@@ -1292,15 +1288,17 @@ class _SettingsPageState extends State<SettingsPage> {
                               style: theme.textTheme.titleSmall,
                             ),
                             Text(
-                              _bodyProfile.compositionAssessment
+                              _bodyProfile
+                                      .compositionAssessment
                                       .isHighBmiMuscularOverride
                                   ? l10n.profileHighBmiMuscularNote
                                   : _bodyProfile.shouldProtectJoints &&
-                                          !_bodyProfile.preferJointSafeExercises
-                                      ? l10n.settingsJointSafeAutoNote
-                                      : l10n.settingsJointSafeSubtitle,
+                                        !_bodyProfile.preferJointSafeExercises
+                                  ? l10n.settingsJointSafeAutoNote
+                                  : l10n.settingsJointSafeSubtitle,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: _bodyProfile.shouldProtectJoints &&
+                                color:
+                                    _bodyProfile.shouldProtectJoints &&
                                         !_bodyProfile.preferJointSafeExercises
                                     ? colors.readinessYellow
                                     : colorScheme.onSurfaceVariant,
@@ -1577,8 +1575,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
-                      onPressed:
-                          _syncingHealthConnect ? null : _syncHealthConnectNow,
+                      onPressed: _syncingHealthConnect
+                          ? null
+                          : _syncHealthConnectNow,
                       icon: const Icon(Icons.sync_rounded, size: 18),
                       label: Text(
                         _syncingHealthConnect
@@ -1600,10 +1599,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(
-                              'Macrolab',
-                              style: theme.textTheme.titleSmall,
-                            ),
+                            Text('Macrolab', style: theme.textTheme.titleSmall),
                             Text(
                               l10n.settingsMacrolabDesc,
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -1659,10 +1655,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(
-                              'ChefLab',
-                              style: theme.textTheme.titleSmall,
-                            ),
+                            Text('ChefLab', style: theme.textTheme.titleSmall),
                             Text(
                               l10n.settingsChefLabDesc,
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -1716,7 +1709,10 @@ class _SettingsPageState extends State<SettingsPage> {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: _checkWearOsConnection,
-                      icon: const Icon(Icons.bluetooth_connected_rounded, size: 18),
+                      icon: const Icon(
+                        Icons.bluetooth_connected_rounded,
+                        size: 18,
+                      ),
                       label: Text(l10n.settingsWearOsCheckBtn),
                     ),
                   ),
@@ -1823,7 +1819,10 @@ class _SettingsPageState extends State<SettingsPage> {
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         onPressed: _clearApiKey,
-                        icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 18,
+                        ),
                         label: Text(l10n.commonDelete),
                       ),
                     ),
@@ -1850,7 +1849,8 @@ class _SettingsPageState extends State<SettingsPage> {
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           isExpanded: true,
-                          value: _selectedGeminiModel ??
+                          value:
+                              _selectedGeminiModel ??
                               _modelDropdownItems.first.id,
                           items: _modelDropdownItems
                               .map(
@@ -1976,27 +1976,60 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
           ],
+          const SizedBox(height: 16),
+          SectionCard(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(
+                  Icons.medical_information_outlined,
+                  color: colorScheme.onSurfaceVariant,
+                  size: 18,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        l10n.medicalDisclaimerTitle,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.medicalDisclaimerBody,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
-        ),
-      );
+      ),
+    );
 
     if (widget.embedded) {
       return bodyContent;
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: bodyContent,
     );
   }
 }
 
 class _RestoreBackupInputDialog extends StatefulWidget {
-  const _RestoreBackupInputDialog({
-    required this.backupService,
-  });
+  const _RestoreBackupInputDialog({required this.backupService});
 
   final DataBackupService backupService;
 
@@ -2095,10 +2128,7 @@ class _RestoreBackupInputDialogState extends State<_RestoreBackupInputDialog> {
 }
 
 class _GeminiTestResultBanner extends StatelessWidget {
-  const _GeminiTestResultBanner({
-    required this.result,
-    required this.colors,
-  });
+  const _GeminiTestResultBanner({required this.result, required this.colors});
 
   final GeminiConnectionTestResult result;
   final FormLabColors colors;

@@ -101,24 +101,25 @@ class ExerciseAdaptationService {
       reason: reason,
     );
 
-    final scored = filtered
-        .map(
-          (candidate) => _scoreCandidate(
-            current: current,
-            candidate: candidate,
-            reason: reason,
-            jointSafeMode: effectiveJointSafe,
-            strategy: effectiveStrategy,
-          ),
-        )
-        .toList()
-      ..sort((a, b) {
-        final scoreDiff = b.matchScore.compareTo(a.matchScore);
-        if (scoreDiff != 0) {
-          return scoreDiff;
-        }
-        return a.exercise.name.compareTo(b.exercise.name);
-      });
+    final scored =
+        filtered
+            .map(
+              (candidate) => _scoreCandidate(
+                current: current,
+                candidate: candidate,
+                reason: reason,
+                jointSafeMode: effectiveJointSafe,
+                strategy: effectiveStrategy,
+              ),
+            )
+            .toList()
+          ..sort((a, b) {
+            final scoreDiff = b.matchScore.compareTo(a.matchScore);
+            if (scoreDiff != 0) {
+              return scoreDiff;
+            }
+            return a.exercise.name.compareTo(b.exercise.name);
+          });
 
     return scored.take(limit).toList(growable: false);
   }
@@ -150,8 +151,9 @@ class ExerciseAdaptationService {
 
     final workedIds = workedExercises.map((e) => e.id).toSet();
     final workedMuscles = workedExercises.map((e) => e.primaryMuscle).toSet();
-    final workedPatterns =
-        workedExercises.map((e) => e.movementPattern).toSet();
+    final workedPatterns = workedExercises
+        .map((e) => e.movementPattern)
+        .toSet();
 
     final suggestions = <ComplementarySuggestion>[];
     final pickedIds = <String>{...workedIds};
@@ -188,19 +190,24 @@ class ExerciseAdaptationService {
       }
     }
 
-    final hasPush = workedPatterns.contains(MovementPattern.horizontalPush) ||
+    final hasPush =
+        workedPatterns.contains(MovementPattern.horizontalPush) ||
         workedPatterns.contains(MovementPattern.verticalPush) ||
         workedMuscles.contains(MuscleGroup.chest);
-    final hasRearDeltBalance = workedIds.contains('cable_face_pull') ||
+    final hasRearDeltBalance =
+        workedIds.contains('cable_face_pull') ||
         workedIds.contains('band_pull_apart');
-    final hasCore = workedPatterns.contains(MovementPattern.core) ||
+    final hasCore =
+        workedPatterns.contains(MovementPattern.core) ||
         workedMuscles.contains(MuscleGroup.core);
-    final hasQuads = workedMuscles.contains(MuscleGroup.quads) ||
+    final hasQuads =
+        workedMuscles.contains(MuscleGroup.quads) ||
         workedPatterns.contains(MovementPattern.kneeDominant);
     final hasPosteriorChain =
         workedMuscles.contains(MuscleGroup.hamstringsGlutes) ||
-            workedPatterns.contains(MovementPattern.hipHinge);
-    final hasPull = workedPatterns.contains(MovementPattern.horizontalPull) ||
+        workedPatterns.contains(MovementPattern.hipHinge);
+    final hasPull =
+        workedPatterns.contains(MovementPattern.horizontalPull) ||
         workedPatterns.contains(MovementPattern.verticalPull) ||
         workedMuscles.contains(MuscleGroup.back);
 
@@ -211,8 +218,7 @@ class ExerciseAdaptationService {
         predicate: (e) =>
             e.primaryMuscle == MuscleGroup.shoulders &&
             e.movementPattern == MovementPattern.horizontalPull,
-        rationale:
-            'Equilibra el trabajo de empuje fortaleciendo deltoide posterior y manguito rotador.',
+        rationale: 'Equilibra el trabajo de empuje fortaleciendo deltoide posterior y manguito rotador.',
       );
     }
 
@@ -223,8 +229,7 @@ class ExerciseAdaptationService {
         predicate: (e) =>
             e.primaryMuscle == MuscleGroup.hamstringsGlutes &&
             e.fatigueLevel == FatigueLevel.low,
-        rationale:
-            'Compensa la cadena posterior con baja fatiga lumbar tras trabajo dominante de rodilla.',
+        rationale: 'Compensa la cadena posterior con baja fatiga lumbar tras trabajo dominante de rodilla.',
       );
     }
 
@@ -233,8 +238,7 @@ class ExerciseAdaptationService {
       tryAddCandidate(
         preferredIds: const <String>['cable_pallof_press', 'forearm_plank'],
         predicate: (e) => e.movementPattern == MovementPattern.core,
-        rationale:
-            'Añade estabilidad central anti-rotación / anti-extensión con baja fatiga.',
+        rationale: 'Añade estabilidad central anti-rotación / anti-extensión con baja fatiga.',
       );
     }
 
@@ -245,8 +249,7 @@ class ExerciseAdaptationService {
         predicate: (e) =>
             e.primaryMuscle == MuscleGroup.shoulders &&
             e.fatigueLevel == FatigueLevel.low,
-        rationale:
-            'Refuerza control escapular y postura torácica al cerrar tu bloque de espalda.',
+        rationale: 'Refuerza control escapular y postura torácica al cerrar tu bloque de espalda.',
       );
     }
 
@@ -259,8 +262,7 @@ class ExerciseAdaptationService {
           'banded_glute_bridge',
         ],
         predicate: (e) => e.fatigueLevel == FatigueLevel.low,
-        rationale:
-            'Complemento ligero de baja fatiga para cerrar la sesión con buen balance articular.',
+        rationale: 'Complemento ligero de baja fatiga para cerrar la sesión con buen balance articular.',
       );
     }
 
@@ -290,13 +292,15 @@ class ExerciseAdaptationService {
 
       case SwapReason.lowerFatigue:
         final currentRank = _fatigueRank(current.fatigueLevel);
-        final lowerSameMuscle = candidates.where((e) {
-          if (e.primaryMuscle != current.primaryMuscle) {
-            return false;
-          }
-          final rank = _fatigueRank(e.fatigueLevel);
-          return currentRank > 0 ? rank < currentRank : rank == 0;
-        }).toList(growable: false);
+        final lowerSameMuscle = candidates
+            .where((e) {
+              if (e.primaryMuscle != current.primaryMuscle) {
+                return false;
+              }
+              final rank = _fatigueRank(e.fatigueLevel);
+              return currentRank > 0 ? rank < currentRank : rank == 0;
+            })
+            .toList(growable: false);
         if (lowerSameMuscle.isNotEmpty) {
           return lowerSameMuscle;
         }
@@ -368,7 +372,8 @@ class ExerciseAdaptationService {
     }
 
     final fatigueDelta =
-        _fatigueRank(current.fatigueLevel) - _fatigueRank(candidate.fatigueLevel);
+        _fatigueRank(current.fatigueLevel) -
+        _fatigueRank(candidate.fatigueLevel);
     if (reason == SwapReason.lowerFatigue) {
       score += fatigueDelta * 20;
       if (candidate.fatigueLevel == FatigueLevel.low) {
@@ -390,7 +395,9 @@ class ExerciseAdaptationService {
       if (candidate.hasHighKneeLoad) {
         score -= 35;
       }
-      if (candidate.jointFriendlyTags.contains(JointFriendlyTags.kneeFriendly)) {
+      if (candidate.jointFriendlyTags.contains(
+        JointFriendlyTags.kneeFriendly,
+      )) {
         score += 15;
       }
       if (candidate.equipment == EquipmentType.machine ||
@@ -449,8 +456,8 @@ class ExerciseAdaptationService {
     final base = sameMuscle && samePattern
         ? 'Mismo patrón (${candidate.movementPattern.label})'
         : sameMuscle
-            ? 'Mismo grupo (${candidate.primaryMuscle.label})'
-            : 'Patrón compatible (${candidate.movementPattern.label})';
+        ? 'Mismo grupo (${candidate.primaryMuscle.label})'
+        : 'Patrón compatible (${candidate.movementPattern.label})';
 
     final tail = switch (reason) {
       SwapReason.equipmentUnavailable =>

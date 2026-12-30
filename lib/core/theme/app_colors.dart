@@ -105,8 +105,11 @@ class FormLabColors extends ThemeExtension<FormLabColors> {
       readinessGreen: Color.lerp(readinessGreen, other.readinessGreen, t)!,
       readinessYellow: Color.lerp(readinessYellow, other.readinessYellow, t)!,
       readinessRed: Color.lerp(readinessRed, other.readinessRed, t)!,
-      readinessNeutral:
-          Color.lerp(readinessNeutral, other.readinessNeutral, t)!,
+      readinessNeutral: Color.lerp(
+        readinessNeutral,
+        other.readinessNeutral,
+        t,
+      )!,
       cardioAccent: Color.lerp(cardioAccent, other.cardioAccent, t)!,
       mobilityAccent: Color.lerp(mobilityAccent, other.mobilityAccent, t)!,
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,

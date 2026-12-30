@@ -190,10 +190,8 @@ class RoutineDay {
   final String dayName;
   final List<RoutineExercise> exercises;
 
-  int get totalSets => exercises.fold<int>(
-        0,
-        (sum, item) => sum + item.targetSets,
-      );
+  int get totalSets =>
+      exercises.fold<int>(0, (sum, item) => sum + item.targetSets);
 
   RoutineDay copyWith({
     int? dayIndex,
@@ -232,15 +230,10 @@ class Routine {
   final DateTime createdAt;
   final List<RoutineDay> days;
 
-  int get totalExercises => days.fold<int>(
-        0,
-        (sum, day) => sum + day.exercises.length,
-      );
+  int get totalExercises =>
+      days.fold<int>(0, (sum, day) => sum + day.exercises.length);
 
-  int get totalSets => days.fold<int>(
-        0,
-        (sum, day) => sum + day.totalSets,
-      );
+  int get totalSets => days.fold<int>(0, (sum, day) => sum + day.totalSets);
 
   Map<String, Object?> toMap() {
     return <String, Object?>{

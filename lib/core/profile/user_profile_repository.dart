@@ -6,10 +6,8 @@ import 'user_body_profile.dart';
 /// Repositorio local offline-first para perfil físico, composición corporal
 /// y metadatos de sincronización con MacroLab.
 class UserProfileRepository {
-  UserProfileRepository({
-    AppDatabase? database,
-    this._inMemoryProfile,
-  }) : _database = database ?? AppDatabase.instance;
+  UserProfileRepository({AppDatabase? database, this._inMemoryProfile})
+    : _database = database ?? AppDatabase.instance;
 
   final AppDatabase _database;
   UserBodyProfile? _inMemoryProfile;
@@ -48,8 +46,9 @@ class UserProfileRepository {
         bodyWeightKg: (weight != null && weight > 0) ? weight : null,
         heightCm: (height != null && height > 0) ? height : null,
         preferJointSafeExercises: preferJointSafe,
-        bodyFatPercent:
-            (bodyFat != null && bodyFat > 0 && bodyFat < 70) ? bodyFat : null,
+        bodyFatPercent: (bodyFat != null && bodyFat > 0 && bodyFat < 70)
+            ? bodyFat
+            : null,
         trainingGoal: goal,
         muscleLevel: muscleLevel,
         selfAssessedBodyComp: selfComp,
@@ -75,10 +74,7 @@ class UserProfileRepository {
         PreferenceKeys.bodyWeightKg,
         normalized.bodyWeightKg,
       );
-      await _writeDoubleOrRemove(
-        PreferenceKeys.heightCm,
-        normalized.heightCm,
-      );
+      await _writeDoubleOrRemove(PreferenceKeys.heightCm, normalized.heightCm);
       await _database.setPreference(
         PreferenceKeys.preferJointSafeExercises,
         normalized.preferJointSafeExercises ? 'true' : 'false',

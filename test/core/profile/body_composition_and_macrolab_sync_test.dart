@@ -158,110 +158,116 @@ void main() {
       expect(parsed.updatedAt, isNull);
     });
 
-    test('parses formlab://profile deep link and detects newer local profile', () {
-      final uri = Uri.parse(
-        'formlab://profile?weight=95.0&height=175&bf=31.0&goal=fat_loss'
-        '&muscle_level=beginner&updated_at=2026-12-20T10:00:00.000Z',
-      );
-      final parsed = syncService.parseDeepLink(uri);
-      expect(parsed, isNotNull);
-      expect(parsed!.bodyWeightKg, 95.0);
-      expect(parsed.heightCm, 175.0);
-      expect(parsed.bodyFatPercent, 31.0);
-      expect(parsed.goal, TrainingGoal.fatLoss);
-      expect(parsed.muscleLevel, MuscleLevel.beginner);
+    test(
+      'parses formlab://profile deep link and detects newer local profile',
+      () {
+        final uri = Uri.parse(
+          'formlab://profile?weight=95.0&height=175&bf=31.0&goal=fat_loss'
+          '&muscle_level=beginner&updated_at=2026-12-20T10:00:00.000Z',
+        );
+        final parsed = syncService.parseDeepLink(uri);
+        expect(parsed, isNotNull);
+        expect(parsed!.bodyWeightKg, 95.0);
+        expect(parsed.heightCm, 175.0);
+        expect(parsed.bodyFatPercent, 31.0);
+        expect(parsed.goal, TrainingGoal.fatLoss);
+        expect(parsed.muscleLevel, MuscleLevel.beginner);
 
-      final roundTrip = syncService.parseDeepLink(parsed.toDeepLinkUri());
-      expect(roundTrip?.bodyWeightKg, 95.0);
-      expect(roundTrip?.goal, TrainingGoal.fatLoss);
+        final roundTrip = syncService.parseDeepLink(parsed.toDeepLinkUri());
+        expect(roundTrip?.bodyWeightKg, 95.0);
+        expect(roundTrip?.goal, TrainingGoal.fatLoss);
 
-      final currentLocal = UserBodyProfile(
-        bodyWeightKg: 93.0,
-        heightCm: 175.0,
-        profileUpdatedAt: DateTime.utc(2026, 12, 22, 12, 0),
-      );
-      final preview = syncService.evaluateImport(
-        currentProfile: currentLocal,
-        payload: parsed,
-        now: DateTime.utc(2026, 12, 23, 9, 0),
-      );
-      expect(preview.localIsNewer, isTrue);
-      expect(preview.mergedProfile.bodyWeightKg, 95.0);
-      expect(
-        preview.mergedProfile.macrolabSyncedAt,
-        DateTime.utc(2026, 12, 23, 9, 0),
-      );
-    });
+        final currentLocal = UserBodyProfile(
+          bodyWeightKg: 93.0,
+          heightCm: 175.0,
+          profileUpdatedAt: DateTime.utc(2026, 12, 22, 12, 0),
+        );
+        final preview = syncService.evaluateImport(
+          currentProfile: currentLocal,
+          payload: parsed,
+          now: DateTime.utc(2026, 12, 23, 9, 0),
+        );
+        expect(preview.localIsNewer, isTrue);
+        expect(preview.mergedProfile.bodyWeightKg, 95.0);
+        expect(
+          preview.mergedProfile.macrolabSyncedAt,
+          DateTime.utc(2026, 12, 23, 9, 0),
+        );
+      },
+    );
   });
 
   group('Body-composition exercise selection & SQLite persistence', () {
-    test('RoutineGeneratorService adapts rest and exercise selection per strategy', () {
-      const generator = RoutineGeneratorService();
+    test(
+      'RoutineGeneratorService adapts rest and exercise selection per strategy',
+      () {
+        const generator = RoutineGeneratorService();
 
-      final lowImpactRoutine = generator.generate(
-        catalog: initialExerciseSeed,
-        config: const RoutineGeneratorConfig(
-          daysPerWeek: 3,
-          estimatedMinutes: 45,
-          goal: RoutineGoal.recomposition,
-          equipmentOptions: <GeneratorEquipmentOption>{
-            GeneratorEquipmentOption.fullGym,
-          },
-          recommendationStrategy:
-              ExerciseRecommendationStrategy.lowImpactJointSafe,
-        ),
-      );
-      final lowImpactExercises = lowImpactRoutine.days
-          .expand((d) => d.exercises)
-          .map((e) => e.exercise!)
-          .toList();
-      expect(
-        lowImpactExercises.every((e) => e.impactLevel != ImpactLevel.high),
-        isTrue,
-      );
+        final lowImpactRoutine = generator.generate(
+          catalog: initialExerciseSeed,
+          config: const RoutineGeneratorConfig(
+            daysPerWeek: 3,
+            estimatedMinutes: 45,
+            goal: RoutineGoal.recomposition,
+            equipmentOptions: <GeneratorEquipmentOption>{
+              GeneratorEquipmentOption.fullGym,
+            },
+            recommendationStrategy:
+                ExerciseRecommendationStrategy.lowImpactJointSafe,
+          ),
+        );
+        final lowImpactExercises = lowImpactRoutine.days
+            .expand((d) => d.exercises)
+            .map((e) => e.exercise!)
+            .toList();
+        expect(
+          lowImpactExercises.every((e) => e.impactLevel != ImpactLevel.high),
+          isTrue,
+        );
 
-      final recompRoutine = generator.generate(
-        catalog: initialExerciseSeed,
-        config: const RoutineGeneratorConfig(
-          daysPerWeek: 3,
-          estimatedMinutes: 45,
-          goal: RoutineGoal.recomposition,
-          equipmentOptions: <GeneratorEquipmentOption>{
-            GeneratorEquipmentOption.fullGym,
-          },
-          recommendationStrategy:
-              ExerciseRecommendationStrategy.recompositionControlled,
-        ),
-      );
-      for (final day in recompRoutine.days) {
-        for (final item in day.exercises) {
-          expect(item.restSeconds, inInclusiveRange(60, 90));
+        final recompRoutine = generator.generate(
+          catalog: initialExerciseSeed,
+          config: const RoutineGeneratorConfig(
+            daysPerWeek: 3,
+            estimatedMinutes: 45,
+            goal: RoutineGoal.recomposition,
+            equipmentOptions: <GeneratorEquipmentOption>{
+              GeneratorEquipmentOption.fullGym,
+            },
+            recommendationStrategy:
+                ExerciseRecommendationStrategy.recompositionControlled,
+          ),
+        );
+        for (final day in recompRoutine.days) {
+          for (final item in day.exercises) {
+            expect(item.restSeconds, inInclusiveRange(60, 90));
+          }
         }
-      }
 
-      const adaptation = ExerciseAdaptationService();
-      final squat = initialExerciseSeed.firstWhere(
-        (e) => e.id == 'barbell_back_squat',
-      );
-      expect(
-        adaptation.shouldWarnJointImpact(
-          squat,
-          jointSafeMode: false,
-          recommendationStrategy:
-              ExerciseRecommendationStrategy.lowImpactJointSafe,
-        ),
-        isTrue,
-      );
-      expect(
-        adaptation.shouldWarnJointImpact(
-          squat,
-          jointSafeMode: false,
-          recommendationStrategy:
-              ExerciseRecommendationStrategy.hypertrophyHeavyCompounds,
-        ),
-        isFalse,
-      );
-    });
+        const adaptation = ExerciseAdaptationService();
+        final squat = initialExerciseSeed.firstWhere(
+          (e) => e.id == 'barbell_back_squat',
+        );
+        expect(
+          adaptation.shouldWarnJointImpact(
+            squat,
+            jointSafeMode: false,
+            recommendationStrategy:
+                ExerciseRecommendationStrategy.lowImpactJointSafe,
+          ),
+          isTrue,
+        );
+        expect(
+          adaptation.shouldWarnJointImpact(
+            squat,
+            jointSafeMode: false,
+            recommendationStrategy:
+                ExerciseRecommendationStrategy.hypertrophyHeavyCompounds,
+          ),
+          isFalse,
+        );
+      },
+    );
 
     test('UserProfileRepository persists body composition and MacroLab sync timestamp', () async {
       final db = AppDatabase.forTesting(
@@ -296,92 +302,98 @@ void main() {
   });
 
   group('Settings & Workout UI integration', () {
-    testWidgets('SettingsPage imports MacroLab JSON and WorkoutPage shows adaptation banner', (
-      tester,
-    ) async {
-      final profileRepo = UserProfileRepository(
-        inMemoryProfile: const UserBodyProfile(),
-      );
+    testWidgets(
+      'SettingsPage imports MacroLab JSON and WorkoutPage shows adaptation banner',
+      (tester) async {
+        final profileRepo = UserProfileRepository(
+          inMemoryProfile: const UserBodyProfile(),
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: SettingsPage(
-            themeController: ThemeController(useInMemoryStore: true),
-            initialSection: SettingsSection.profile,
-            aiSettingsRepository: AiSettingsRepository(useInMemoryStore: true),
-            userProfileRepository: profileRepo,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Importar perfil desde MacroLab'));
-      await tester.pumpAndSettle();
-
-      final payload = jsonEncode(<String, Object?>{
-        'source': 'macrolab',
-        'schemaVersion': 1,
-        'bodyWeightKg': 102.0,
-        'heightCm': 174.0,
-        'bodyFatPercent': 31.0,
-        'goal': 'recomposition',
-        'muscleLevel': 'beginner',
-        'updatedAt': '2026-12-23T09:00:00.000Z',
-      });
-
-      await tester.enterText(find.byType(TextField), payload);
-      await tester.tap(find.text('Importar y aplicar'));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.textContaining(
-          'Adaptado a tu perfil de MacroLab: Recomposición · Bajo impacto articular',
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Última sincronización MacroLab:'), findsOneWidget);
-
-      // Verify WorkoutPage displays the same adaptation banner.
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: WorkoutPage(
-              exerciseRepository: ExerciseRepository(
-                fallbackExercises: initialExerciseSeed,
-              ),
-              routineRepository: RoutineRepository(
-                inMemoryRoutines: <Routine>[],
-              ),
-              sessionRepository: WorkoutSessionRepository(
-                inMemorySessions: <WorkoutSession>[],
-              ),
-              cardioRepository: CardioRepository(
-                inMemorySessions: <CardioSession>[],
-              ),
-              mesocycleRepository: MesocycleRepository(
-                inMemoryMesocycles: const [],
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: SettingsPage(
+              themeController: ThemeController(useInMemoryStore: true),
+              initialSection: SettingsSection.profile,
+              aiSettingsRepository: AiSettingsRepository(
+                useInMemoryStore: true,
               ),
               userProfileRepository: profileRepo,
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining(
-          'Adaptado a tu perfil de MacroLab: Recomposición · Bajo impacto articular',
-        ),
-        findsOneWidget,
-      );
-    });
+        await tester.tap(find.text('Importar perfil desde MacroLab'));
+        await tester.pumpAndSettle();
+
+        final payload = jsonEncode(<String, Object?>{
+          'source': 'macrolab',
+          'schemaVersion': 1,
+          'bodyWeightKg': 102.0,
+          'heightCm': 174.0,
+          'bodyFatPercent': 31.0,
+          'goal': 'recomposition',
+          'muscleLevel': 'beginner',
+          'updatedAt': '2026-12-23T09:00:00.000Z',
+        });
+
+        await tester.enterText(find.byType(TextField), payload);
+        await tester.tap(find.text('Importar y aplicar'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining(
+            'Adaptado a tu perfil de MacroLab: Recomposición · Bajo impacto articular',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Última sincronización MacroLab:'),
+          findsOneWidget,
+        );
+
+        // Verify WorkoutPage displays the same adaptation banner.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.dark,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: WorkoutPage(
+                exerciseRepository: ExerciseRepository(
+                  fallbackExercises: initialExerciseSeed,
+                ),
+                routineRepository: RoutineRepository(
+                  inMemoryRoutines: <Routine>[],
+                ),
+                sessionRepository: WorkoutSessionRepository(
+                  inMemorySessions: <WorkoutSession>[],
+                ),
+                cardioRepository: CardioRepository(
+                  inMemorySessions: <CardioSession>[],
+                ),
+                mesocycleRepository: MesocycleRepository(
+                  inMemoryMesocycles: const [],
+                ),
+                userProfileRepository: profileRepo,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining(
+            'Adaptado a tu perfil de MacroLab: Recomposición · Bajo impacto articular',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

@@ -41,8 +41,10 @@ class RestTimerNotificationService {
 
       if (requestPermission && !_permissionRequested) {
         _permissionRequested = true;
-        final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+        final androidPlugin = _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
         await androidPlugin?.requestNotificationsPermission();
       }
       return true;

@@ -67,8 +67,8 @@ class CardioSession {
       id: map[DatabaseTables.cardioId] as int?,
       type: CardioType.fromDbValue(map[DatabaseTables.cardioType] as String),
       durationMinutes: map[DatabaseTables.cardioDurationMinutes] as int,
-      inclinePercent:
-          (map[DatabaseTables.cardioInclinePercent] as num?)?.toDouble(),
+      inclinePercent: (map[DatabaseTables.cardioInclinePercent] as num?)
+          ?.toDouble(),
       speedKmh: (map[DatabaseTables.cardioSpeedKmh] as num?)?.toDouble(),
       distanceKm: (map[DatabaseTables.cardioDistanceKm] as num?)?.toDouble(),
       steps: map[DatabaseTables.cardioSteps] as int?,
@@ -145,11 +145,13 @@ abstract final class CardioCalorieEstimator {
         // Ecuaciones metabólicas ACSM para caminata (< 8 km/h) o trote/carrera.
         final double vo2;
         if (speed < 8.0) {
-          vo2 = 3.5 +
+          vo2 =
+              3.5 +
               (0.1 * speedMetersPerMin) +
               (1.8 * speedMetersPerMin * grade);
         } else {
-          vo2 = 3.5 +
+          vo2 =
+              3.5 +
               (0.2 * speedMetersPerMin) +
               (0.9 * speedMetersPerMin * grade);
         }

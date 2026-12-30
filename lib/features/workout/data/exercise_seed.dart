@@ -11,8 +11,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'barbell_bench_press',
     name: 'Press de banca plano con barra',
-    description:
-        'Ejercicio compuesto base para desarrollar fuerza y masa en el pectoral mayor.',
+    description: 'Ejercicio compuesto base para desarrollar fuerza y masa en el pectoral mayor.',
     primaryMuscle: MuscleGroup.chest,
     secondaryMuscles: <String>['Tríceps', 'Deltoides anterior'],
     movementPattern: MovementPattern.horizontalPush,
@@ -28,17 +27,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Baja la barra de forma controlada hacia la línea media-baja del pecho.',
       'Empuja manteniendo los codos a unos 45° respecto al torso.',
     ],
-    commonMistake:
-        'Abrir los codos a 90° y rebotar la barra sobre el esternón, sobrecargando el hombro anterior.',
+    commonMistake: 'Abrir los codos a 90° y rebotar la barra sobre el esternón, sobrecargando el hombro anterior.',
     mediaAsset: 'assets/exercises/barbell_bench_press.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+press+banca+plano+barra',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+press+banca+plano+barra',
   ),
   Exercise(
     id: 'incline_dumbbell_press',
     name: 'Press inclinado con mancuernas',
-    description:
-        'Empuje inclinado a 30° con mayor énfasis en el haz clavicular del pectoral.',
+    description: 'Empuje inclinado a 30° con mayor énfasis en el haz clavicular del pectoral.',
     primaryMuscle: MuscleGroup.chest,
     secondaryMuscles: <String>['Deltoides anterior', 'Tríceps'],
     movementPattern: MovementPattern.horizontalPush,
@@ -54,17 +50,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Desciende las mancuernas buscando un estiramiento controlado del pecho.',
       'Sube en un arco suave sin chocar las mancuernas arriba.',
     ],
-    commonMistake:
-        'Colocar el banco demasiado vertical (45°-60°), convirtiendo el movimiento en un press de hombro.',
+    commonMistake: 'Colocar el banco demasiado vertical (45°-60°), convirtiendo el movimiento en un press de hombro.',
     mediaAsset: 'assets/exercises/incline_dumbbell_press.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+press+inclinado+mancuernas',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+press+inclinado+mancuernas',
   ),
   Exercise(
     id: 'machine_chest_press',
     name: 'Press de pecho en máquina convergente',
-    description:
-        'Empuje guiado de alta estabilidad ideal para acumular volumen con baja fatiga sistémica.',
+    description: 'Empuje guiado de alta estabilidad ideal para acumular volumen con baja fatiga sistémica.',
     primaryMuscle: MuscleGroup.chest,
     secondaryMuscles: <String>['Tríceps', 'Deltoides anterior'],
     movementPattern: MovementPattern.horizontalPush,
@@ -80,17 +73,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Apoya cabeza, escápulas y glúteos de forma constante contra el respaldo.',
       'Controla la fase excéntrica en 2-3 segundos sin perder tensión abajo.',
     ],
-    commonMistake:
-        'Despegar los hombros del respaldo al final del empuje, perdiendo la retracción escapular.',
+    commonMistake: 'Despegar los hombros del respaldo al final del empuje, perdiendo la retracción escapular.',
     mediaAsset: 'assets/exercises/machine_chest_press.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+press+pecho+maquina',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+press+pecho+maquina',
   ),
   Exercise(
     id: 'cable_chest_fly',
     name: 'Cruces en polea alta',
-    description:
-        'Aislamiento de aducción horizontal con tensión constante en todo el recorrido.',
+    description: 'Aislamiento de aducción horizontal con tensión constante en todo el recorrido.',
     primaryMuscle: MuscleGroup.chest,
     secondaryMuscles: <String>['Deltoides anterior', 'Core'],
     movementPattern: MovementPattern.isolation,
@@ -105,17 +95,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Mantén una semiflexión fija en los codos durante todo el movimiento.',
       'Junta las manos frente al pecho bajo pensando en acercar los bíceps entre sí.',
     ],
-    commonMistake:
-        'Doblar y extender los codos como si fuera un press, restando estímulo al pectoral.',
+    commonMistake: 'Doblar y extender los codos como si fuera un press, restando estímulo al pectoral.',
     mediaAsset: 'assets/exercises/cable_chest_fly.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+cruces+polea+pecho',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+cruces+polea+pecho',
   ),
   Exercise(
     id: 'bodyweight_push_up',
     name: 'Flexiones de brazos',
-    description:
-        'Empuje clásico con peso corporal que integra estabilidad escapular y control de core.',
+    description: 'Empuje clásico con peso corporal que integra estabilidad escapular y control de core.',
     primaryMuscle: MuscleGroup.chest,
     secondaryMuscles: <String>['Tríceps', 'Deltoides anterior', 'Core'],
     movementPattern: MovementPattern.horizontalPush,
@@ -134,8 +121,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Baja el pecho casi hasta el suelo con codos en diagonal (~45°).',
       'Empuja fuerte dejando que las escápulas se separen suavemente arriba.',
     ],
-    commonMistake:
-        'Dejar caer la cadera hacia el suelo por falta de activación abdominal.',
+    commonMistake: 'Dejar caer la cadera hacia el suelo por falta de activación abdominal.',
     mediaAsset: 'assets/exercises/bodyweight_push_up.webp',
     videoUrl:
         'https://www.youtube.com/results?search_query=tecnica+flexiones+pecho',
@@ -147,8 +133,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'pull_up',
     name: 'Dominadas pronas',
-    description:
-        'Jalón vertical con peso corporal enfocado en dorsal ancho y fuerza relativa del tren superior.',
+    description: 'Jalón vertical con peso corporal enfocado en dorsal ancho y fuerza relativa del tren superior.',
     primaryMuscle: MuscleGroup.back,
     secondaryMuscles: <String>['Bíceps', 'Romboides', 'Antebrazo'],
     movementPattern: MovementPattern.verticalPull,
@@ -166,8 +151,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Dirige los codos hacia las costillas mientras llevas el pecho hacia la barra.',
       'Controla el descenso hasta extender casi por completo los brazos.',
     ],
-    commonMistake:
-        'Usar impulso excesivo de piernas o acortar el rango de movimiento sin bajar del todo.',
+    commonMistake: 'Usar impulso excesivo de piernas o acortar el rango de movimiento sin bajar del todo.',
     mediaAsset: 'assets/exercises/pull_up.webp',
     videoUrl:
         'https://www.youtube.com/results?search_query=tecnica+dominadas+pronas',
@@ -175,8 +159,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'lat_pulldown',
     name: 'Jalón al pecho en polea',
-    description:
-        'Jalón vertical regulable ideal para trabajar el dorsal con control preciso de carga.',
+    description: 'Jalón vertical regulable ideal para trabajar el dorsal con control preciso de carga.',
     primaryMuscle: MuscleGroup.back,
     secondaryMuscles: <String>['Bíceps', 'Trapecio inferior'],
     movementPattern: MovementPattern.verticalPull,
@@ -192,19 +175,20 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Tira de la barra hacia la parte superior del pecho liderando con los codos.',
       'Sube despacio permitiendo el estiramiento completo del dorsal.',
     ],
-    commonMistake:
-        'Tirar con demasiado peso balanceando la espalda hacia atrás para bajar la barra.',
+    commonMistake: 'Tirar con demasiado peso balanceando la espalda hacia atrás para bajar la barra.',
     mediaAsset: 'assets/exercises/lat_pulldown.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+jalon+al+pecho+polea',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+jalon+al+pecho+polea',
   ),
   Exercise(
     id: 'barbell_bent_over_row',
     name: 'Remo con barra',
-    description:
-        'Jalón horizontal multiarticular para densidad de espalda media, dorsal y cadena posterior.',
+    description: 'Jalón horizontal multiarticular para densidad de espalda media, dorsal y cadena posterior.',
     primaryMuscle: MuscleGroup.back,
-    secondaryMuscles: <String>['Bíceps', 'Deltoides posterior', 'Erectores espinales'],
+    secondaryMuscles: <String>[
+      'Bíceps',
+      'Deltoides posterior',
+      'Erectores espinales',
+    ],
     movementPattern: MovementPattern.horizontalPull,
     equipment: EquipmentType.barbell,
     fatigueLevel: FatigueLevel.high,
@@ -218,8 +202,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Haz una breve pausa contrayendo las escápulas arriba.',
       'Desciende de forma controlada sin redondear la zona lumbar.',
     ],
-    commonMistake:
-        'Ergir demasiado el torso y dar tirones lumbares para subir cargas excesivas.',
+    commonMistake: 'Ergir demasiado el torso y dar tirones lumbares para subir cargas excesivas.',
     mediaAsset: 'assets/exercises/barbell_bent_over_row.webp',
     videoUrl:
         'https://www.youtube.com/results?search_query=tecnica+remo+con+barra',
@@ -227,8 +210,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'seated_cable_row',
     name: 'Remo sentado en polea baja',
-    description:
-        'Jalón horizontal de tensión continua excelente para espalda media y control escapular.',
+    description: 'Jalón horizontal de tensión continua excelente para espalda media y control escapular.',
     primaryMuscle: MuscleGroup.back,
     secondaryMuscles: <String>['Bíceps', 'Romboides', 'Deltoides posterior'],
     movementPattern: MovementPattern.horizontalPull,
@@ -243,17 +225,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Permite una ligera protracción controlada de hombros al extender.',
       'Lleva el agarre hacia el abdomen bajo manteniendo los codos cerca del cuerpo.',
     ],
-    commonMistake:
-        'Colapsar la espalda baja al volver adelante o encoger los hombros hacia las orejas.',
+    commonMistake: 'Colapsar la espalda baja al volver adelante o encoger los hombros hacia las orejas.',
     mediaAsset: 'assets/exercises/seated_cable_row.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+remo+sentado+polea',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+remo+sentado+polea',
   ),
   Exercise(
     id: 'chest_supported_machine_row',
     name: 'Remo con pecho apoyado en máquina',
-    description:
-        'Jalón horizontal con soporte torácico que elimina la carga lumbar y maximiza el estímulo.',
+    description: 'Jalón horizontal con soporte torácico que elimina la carga lumbar y maximiza el estímulo.',
     primaryMuscle: MuscleGroup.back,
     secondaryMuscles: <String>['Romboides', 'Bíceps', 'Deltoides posterior'],
     movementPattern: MovementPattern.horizontalPull,
@@ -272,8 +251,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     commonMistake:
         'Separar el pecho del soporte para ayudarse con la espalda baja.',
     mediaAsset: 'assets/exercises/chest_supported_machine_row.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+remo+pecho+apoyado+maquina',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+remo+pecho+apoyado+maquina',
   ),
 
   // ===========================================================================
@@ -282,8 +260,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'barbell_overhead_press',
     name: 'Press militar con barra de pie',
-    description:
-        'Empuje vertical estricto que fortalece hombros, tríceps y estabilidad global del tronco.',
+    description: 'Empuje vertical estricto que fortalece hombros, tríceps y estabilidad global del tronco.',
     primaryMuscle: MuscleGroup.shoulders,
     secondaryMuscles: <String>['Tríceps', 'Trapecio superior', 'Core'],
     movementPattern: MovementPattern.verticalPush,
@@ -299,17 +276,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Empuja en línea vertical apartando levemente la cabeza al paso de la barra.',
       'Termina con la barra alineada sobre la mitad del pie y los hombros estables.',
     ],
-    commonMistake:
-        'Hiperextender la zona lumbar inclinando demasiado el tronco hacia atrás.',
+    commonMistake: 'Hiperextender la zona lumbar inclinando demasiado el tronco hacia atrás.',
     mediaAsset: 'assets/exercises/barbell_overhead_press.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+press+militar+barra',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+press+militar+barra',
   ),
   Exercise(
     id: 'seated_dumbbell_shoulder_press',
     name: 'Press de hombros sentado con mancuernas',
-    description:
-        'Empuje vertical con respaldo que reduce fatiga de core y permite recorrido articular natural.',
+    description: 'Empuje vertical con respaldo que reduce fatiga de core y permite recorrido articular natural.',
     primaryMuscle: MuscleGroup.shoulders,
     secondaryMuscles: <String>['Tríceps', 'Trapecio superior'],
     movementPattern: MovementPattern.verticalPush,
@@ -324,17 +298,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Mantén los codos ligeramente adelantados (plano escapular, ~30°).',
       'Baja las mancuernas hasta la altura de las orejas con control.',
     ],
-    commonMistake:
-        'Abrir los codos completamente en línea lateral, generando pinzamiento en el hombro.',
+    commonMistake: 'Abrir los codos completamente en línea lateral, generando pinzamiento en el hombro.',
     mediaAsset: 'assets/exercises/seated_dumbbell_shoulder_press.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+press+hombros+sentado+mancuernas',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+press+hombros+sentado+mancuernas',
   ),
   Exercise(
     id: 'dumbbell_lateral_raise',
     name: 'Elevaciones laterales con mancuernas',
-    description:
-        'Aislamiento clave para el deltoides lateral y la anchura visual del hombro.',
+    description: 'Aislamiento clave para el deltoides lateral y la anchura visual del hombro.',
     primaryMuscle: MuscleGroup.shoulders,
     secondaryMuscles: <String>['Trapecio superior'],
     movementPattern: MovementPattern.isolation,
@@ -350,17 +321,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Sube hasta la altura de los hombros liderando con codos y antebrazos.',
       'Baja lento en 2-3 segundos evitando golpear los muslos.',
     ],
-    commonMistake:
-        'Encoger los trapecios y balancear el cuerpo para subir mancuernas demasiado pesadas.',
+    commonMistake: 'Encoger los trapecios y balancear el cuerpo para subir mancuernas demasiado pesadas.',
     mediaAsset: 'assets/exercises/dumbbell_lateral_raise.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+elevaciones+laterales+mancuernas',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+elevaciones+laterales+mancuernas',
   ),
   Exercise(
     id: 'cable_face_pull',
     name: 'Face pull en polea',
-    description:
-        'Ejercicio postural imprescindible para deltoides posterior, manguito rotador y salud escapular.',
+    description: 'Ejercicio postural imprescindible para deltoides posterior, manguito rotador y salud escapular.',
     primaryMuscle: MuscleGroup.shoulders,
     secondaryMuscles: <String>['Romboides', 'Trapecio medio'],
     movementPattern: MovementPattern.horizontalPull,
@@ -376,8 +344,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Tira separando la cuerda hacia las orejas mientras rotas externamente los hombros.',
       'Mantén las costillas abajo y sostén 1 segundo la contracción final.',
     ],
-    commonMistake:
-        'Dejar caer los codos por debajo de las manos o arquear la espalda al jalar.',
+    commonMistake: 'Dejar caer los codos por debajo de las manos o arquear la espalda al jalar.',
     mediaAsset: 'assets/exercises/cable_face_pull.webp',
     videoUrl:
         'https://www.youtube.com/results?search_query=tecnica+face+pull+polea',
@@ -385,8 +352,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'band_pull_apart',
     name: 'Band pull-apart con banda elástica',
-    description:
-        'Activación y fortalecimiento de espalda alta y deltoides posterior, ideal para postura de escritorio.',
+    description: 'Activación y fortalecimiento de espalda alta y deltoides posterior, ideal para postura de escritorio.',
     primaryMuscle: MuscleGroup.shoulders,
     secondaryMuscles: <String>['Romboides', 'Trapecio medio'],
     movementPattern: MovementPattern.horizontalPull,
@@ -405,8 +371,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Abre los brazos llevando la banda hacia el pecho sin encoger los hombros.',
       'Aprieta suavemente las escápulas atrás y regresa de forma controlada.',
     ],
-    commonMistake:
-        'Doblar los codos en exceso o perder tensión al volver demasiado rápido.',
+    commonMistake: 'Doblar los codos en exceso o perder tensión al volver demasiado rápido.',
     mediaAsset: 'assets/exercises/band_pull_apart.webp',
     videoUrl:
         'https://www.youtube.com/results?search_query=tecnica+band+pull+apart',
@@ -418,8 +383,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'barbell_back_squat',
     name: 'Sentadilla trasera con barra',
-    description:
-        'Patrón dominante de rodilla principal para fuerza de tren inferior, cuádriceps y glúteos.',
+    description: 'Patrón dominante de rodilla principal para fuerza de tren inferior, cuádriceps y glúteos.',
     primaryMuscle: MuscleGroup.quads,
     secondaryMuscles: <String>['Glúteos', 'Aductores', 'Core'],
     movementPattern: MovementPattern.kneeDominant,
@@ -435,8 +399,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Alinea las rodillas en la misma dirección que apuntan las puntas de los pies.',
       'Sube empujando el suelo de forma uniforme sin colapsar el torso.',
     ],
-    commonMistake:
-        'Meter las rodillas hacia adentro (valgo) o levantar los talones al bajar.',
+    commonMistake: 'Meter las rodillas hacia adentro (valgo) o levantar los talones al bajar.',
     mediaAsset: 'assets/exercises/barbell_back_squat.webp',
     videoUrl:
         'https://www.youtube.com/results?search_query=tecnica+sentadilla+barra',
@@ -444,8 +407,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'goblet_squat',
     name: 'Sentadilla goblet con mancuerna',
-    description:
-        'Variante frontal muy intuitiva que favorece un torso vertical y descarga la zona lumbar.',
+    description: 'Variante frontal muy intuitiva que favorece un torso vertical y descarga la zona lumbar.',
     primaryMuscle: MuscleGroup.quads,
     secondaryMuscles: <String>['Glúteos', 'Core'],
     movementPattern: MovementPattern.kneeDominant,
@@ -466,14 +428,12 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     commonMistake:
         'Alejar la mancuerna del pecho, lo que inclina el torso hacia delante.',
     mediaAsset: 'assets/exercises/goblet_squat.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+sentadilla+goblet',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+sentadilla+goblet',
   ),
   Exercise(
     id: 'leg_press_45',
     name: 'Prensa de piernas 45°',
-    description:
-        'Empuje guiado de tren inferior para cargar cuádriceps con gran estabilidad y sin fatiga axial.',
+    description: 'Empuje guiado de tren inferior para cargar cuádriceps con gran estabilidad y sin fatiga axial.',
     primaryMuscle: MuscleGroup.quads,
     secondaryMuscles: <String>['Glúteos', 'Isquiotibiales'],
     movementPattern: MovementPattern.kneeDominant,
@@ -493,17 +453,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Baja de forma controlada hasta el máximo rango sin despegar el glúteo.',
       'Empuja sin bloquear bruscamente las rodillas al final.',
     ],
-    commonMistake:
-        'Bajar demasiado levantando la cadera del asiento, redondeando la zona lumbar bajo carga.',
+    commonMistake: 'Bajar demasiado levantando la cadera del asiento, redondeando la zona lumbar bajo carga.',
     mediaAsset: 'assets/exercises/leg_press_45.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+prensa+de+piernas',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+prensa+de+piernas',
   ),
   Exercise(
     id: 'leg_extension',
     name: 'Extensión de cuádriceps en máquina',
-    description:
-        'Aislamiento directo del cuádriceps (incluido el recto femoral) con muy baja fatiga general.',
+    description: 'Aislamiento directo del cuádriceps (incluido el recto femoral) con muy baja fatiga general.',
     primaryMuscle: MuscleGroup.quads,
     secondaryMuscles: <String>[],
     movementPattern: MovementPattern.isolation,
@@ -522,8 +479,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     commonMistake:
         'Patear con impulso y dejar caer las placas golpeando al bajar.',
     mediaAsset: 'assets/exercises/leg_extension.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+extension+cuadriceps+maquina',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+extension+cuadriceps+maquina',
   ),
 
   // ===========================================================================
@@ -532,10 +488,13 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'barbell_romanian_deadlift',
     name: 'Peso muerto rumano con barra',
-    description:
-        'Bisagra de cadera fundamental para fortalecer isquiotibiales, glúteos y espalda baja.',
+    description: 'Bisagra de cadera fundamental para fortalecer isquiotibiales, glúteos y espalda baja.',
     primaryMuscle: MuscleGroup.hamstringsGlutes,
-    secondaryMuscles: <String>['Erectores espinales', 'Antebrazo', 'Dorsal ancho'],
+    secondaryMuscles: <String>[
+      'Erectores espinales',
+      'Antebrazo',
+      'Dorsal ancho',
+    ],
     movementPattern: MovementPattern.hipHinge,
     equipment: EquipmentType.barbell,
     fatigueLevel: FatigueLevel.high,
@@ -549,17 +508,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Detén el descenso cuando la cadera deje de retroceder y sientas tensión femoral.',
       'Regresa arriba extendiendo la cadera y apretando glúteos sin hiperextender la lumbar.',
     ],
-    commonMistake:
-        'Alejar la barra del cuerpo o bajar más allá de tu movilidad redondeando la columna.',
+    commonMistake: 'Alejar la barra del cuerpo o bajar más allá de tu movilidad redondeando la columna.',
     mediaAsset: 'assets/exercises/barbell_romanian_deadlift.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+peso+muerto+rumano+barra',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+peso+muerto+rumano+barra',
   ),
   Exercise(
     id: 'barbell_hip_thrust',
     name: 'Hip thrust con barra',
-    description:
-        'Extensión de cadera con máxima activación del glúteo mayor en acortamiento.',
+    description: 'Extensión de cadera con máxima activación del glúteo mayor en acortamiento.',
     primaryMuscle: MuscleGroup.hamstringsGlutes,
     secondaryMuscles: <String>['Cuádriceps', 'Core'],
     movementPattern: MovementPattern.hipHinge,
@@ -575,8 +531,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Mantén el mentón ligeramente recogido y las costillas hacia dentro.',
       'Empuja con los talones y pausa 1 segundo contrayendo glúteos arriba.',
     ],
-    commonMistake:
-        'Mirar al techo y arquear la espalda baja en lugar de rotar la pelvis desde la cadera.',
+    commonMistake: 'Mirar al techo y arquear la espalda baja en lugar de rotar la pelvis desde la cadera.',
     mediaAsset: 'assets/exercises/barbell_hip_thrust.webp',
     videoUrl:
         'https://www.youtube.com/results?search_query=tecnica+hip+thrust+barra',
@@ -584,8 +539,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'lying_leg_curl',
     name: 'Curl femoral tumbado en máquina',
-    description:
-        'Aislamiento de flexión de rodilla enfocado en isquiotibiales sin carga sobre la columna.',
+    description: 'Aislamiento de flexión de rodilla enfocado en isquiotibiales sin carga sobre la columna.',
     primaryMuscle: MuscleGroup.hamstringsGlutes,
     secondaryMuscles: <String>['Gemelos'],
     movementPattern: MovementPattern.isolation,
@@ -601,17 +555,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Presiona la cadera firmemente contra el banco durante toda la serie.',
       'Flexiona hasta acercar los talones al glúteo y controla la bajada lenta.',
     ],
-    commonMistake:
-        'Levantar la cadera del banco al subir el peso para compensar falta de fuerza.',
+    commonMistake: 'Levantar la cadera del banco al subir el peso para compensar falta de fuerza.',
     mediaAsset: 'assets/exercises/lying_leg_curl.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+curl+femoral+tumbado',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+curl+femoral+tumbado',
   ),
   Exercise(
     id: 'banded_glute_bridge',
     name: 'Puente de glúteo con banda elástica',
-    description:
-        'Activación de glúteo mayor y medio de bajo impacto, ideal para calentamiento o recuperación.',
+    description: 'Activación de glúteo mayor y medio de bajo impacto, ideal para calentamiento o recuperación.',
     primaryMuscle: MuscleGroup.hamstringsGlutes,
     secondaryMuscles: <String>['Core', 'Isquiotibiales'],
     movementPattern: MovementPattern.hipHinge,
@@ -630,11 +581,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Empuja el suelo desde los talones elevando la pelvis en bloque.',
       'Sostén 1-2 segundos arriba apretando glúteos sin arquear las costillas.',
     ],
-    commonMistake:
-        'Dejar que las rodillas colapsen hacia dentro o empujar excesivamente con la zona lumbar.',
+    commonMistake: 'Dejar que las rodillas colapsen hacia dentro o empujar excesivamente con la zona lumbar.',
     mediaAsset: 'assets/exercises/banded_glute_bridge.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+puente+de+gluteo+banda',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+puente+de+gluteo+banda',
   ),
 
   // ===========================================================================
@@ -643,8 +592,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'alternating_dumbbell_curl',
     name: 'Curl de bíceps alterno con mancuernas',
-    description:
-        'Aislamiento clásico de flexión de codo con supinación progresiva del antebrazo.',
+    description: 'Aislamiento clásico de flexión de codo con supinación progresiva del antebrazo.',
     primaryMuscle: MuscleGroup.biceps,
     secondaryMuscles: <String>['Braquial', 'Antebrazo'],
     movementPattern: MovementPattern.isolation,
@@ -662,14 +610,12 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     commonMistake:
         'Balancear la espalda hacia atrás para iniciar la subida con impulso.',
     mediaAsset: 'assets/exercises/alternating_dumbbell_curl.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+curl+biceps+mancuernas',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+curl+biceps+mancuernas',
   ),
   Exercise(
     id: 'dumbbell_hammer_curl',
     name: 'Curl martillo con mancuernas',
-    description:
-        'Curl en agarre neutro que trabaja braquial, braquiorradial y bíceps con bajo estrés en muñecas.',
+    description: 'Curl en agarre neutro que trabaja braquial, braquiorradial y bíceps con bajo estrés en muñecas.',
     primaryMuscle: MuscleGroup.biceps,
     secondaryMuscles: <String>['Braquial', 'Braquiorradial', 'Antebrazo'],
     movementPattern: MovementPattern.isolation,
@@ -685,17 +631,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Mantén el torso quieto y los codos fijos junto al costado.',
       'Sube de forma controlada y desciende en 2 segundos manteniendo tensión.',
     ],
-    commonMistake:
-        'Adelantar demasiado el codo al subir, reduciendo la tensión en el bíceps y braquial.',
+    commonMistake: 'Adelantar demasiado el codo al subir, reduciendo la tensión en el bíceps y braquial.',
     mediaAsset: 'assets/exercises/dumbbell_hammer_curl.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+curl+martillo+mancuernas',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+curl+martillo+mancuernas',
   ),
   Exercise(
     id: 'cable_biceps_curl',
     name: 'Curl de bíceps en polea baja',
-    description:
-        'Flexión de codo con tensión constante desde el inicio hasta la contracción final.',
+    description: 'Flexión de codo con tensión constante desde el inicio hasta la contracción final.',
     primaryMuscle: MuscleGroup.biceps,
     secondaryMuscles: <String>['Braquial', 'Antebrazo'],
     movementPattern: MovementPattern.isolation,
@@ -710,11 +653,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Mantén hombros abajo y codos pegados al tronco.',
       'Flexiona de forma fluida sin doblar las muñecas hacia arriba.',
     ],
-    commonMistake:
-        'Flexionar las muñecas al final del recorrido o inclinarse hacia atrás con el cable.',
+    commonMistake: 'Flexionar las muñecas al final del recorrido o inclinarse hacia atrás con el cable.',
     mediaAsset: 'assets/exercises/cable_biceps_curl.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+curl+biceps+polea+baja',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+curl+biceps+polea+baja',
   ),
 
   // ===========================================================================
@@ -723,8 +664,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'cable_rope_triceps_pushdown',
     name: 'Extensión de tríceps en polea con cuerda',
-    description:
-        'Aislamiento cómodo y efectivo para el tríceps con posición neutra y amigable para codos.',
+    description: 'Aislamiento cómodo y efectivo para el tríceps con posición neutra y amigable para codos.',
     primaryMuscle: MuscleGroup.triceps,
     secondaryMuscles: <String>['Antebrazo'],
     movementPattern: MovementPattern.isolation,
@@ -740,17 +680,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Extiende completamente los brazos separando suavemente la cuerda al final.',
       'Regresa despacio hasta superar ligeramente los 90° sin mover los hombros.',
     ],
-    commonMistake:
-        'Cargar demasiado peso y empujar con el peso del cuerpo en lugar de extender el codo.',
+    commonMistake: 'Cargar demasiado peso y empujar con el peso del cuerpo en lugar de extender el codo.',
     mediaAsset: 'assets/exercises/cable_rope_triceps_pushdown.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+extension+triceps+polea+cuerda',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+extension+triceps+polea+cuerda',
   ),
   Exercise(
     id: 'dumbbell_skull_crusher',
     name: 'Press francés con mancuernas',
-    description:
-        'Extensión de codo en banco que trabaja intensamente la cabeza larga del tríceps en estiramiento.',
+    description: 'Extensión de codo en banco que trabaja intensamente la cabeza larga del tríceps en estiramiento.',
     primaryMuscle: MuscleGroup.triceps,
     secondaryMuscles: <String>[],
     movementPattern: MovementPattern.isolation,
@@ -765,11 +702,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Flexiona únicamente los codos bajando las mancuernas a los lados de la cabeza.',
       'Extiende suavemente manteniendo los codos apuntando hacia arriba.',
     ],
-    commonMistake:
-        'Abrir los codos excesivamente hacia los lados o bajar demasiado rápido sobre el codo.',
+    commonMistake: 'Abrir los codos excesivamente hacia los lados o bajar demasiado rápido sobre el codo.',
     mediaAsset: 'assets/exercises/dumbbell_skull_crusher.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+press+frances+mancuernas',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+press+frances+mancuernas',
   ),
 
   // ===========================================================================
@@ -778,8 +713,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
   Exercise(
     id: 'forearm_plank',
     name: 'Plancha abdominal isométrica',
-    description:
-        'Ejercicio anti-extensión para fortalecer la faja abdominal profunda y proteger la columna.',
+    description: 'Ejercicio anti-extensión para fortalecer la faja abdominal profunda y proteger la columna.',
     primaryMuscle: MuscleGroup.core,
     secondaryMuscles: <String>['Glúteos', 'Serrato anterior', 'Hombros'],
     movementPattern: MovementPattern.core,
@@ -797,17 +731,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Realiza una suave retroversión pélvica apretando glúteos y abdomen.',
       'Mantén respiración fluida sin dejar caer la cadera ni elevarla en exceso.',
     ],
-    commonMistake:
-        'Hundir la zona lumbar por fatiga y aguantar el tiempo a costa de mala alineación.',
+    commonMistake: 'Hundir la zona lumbar por fatiga y aguantar el tiempo a costa de mala alineación.',
     mediaAsset: 'assets/exercises/forearm_plank.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+plancha+abdominal+isometrica',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+plancha+abdominal+isometrica',
   ),
   Exercise(
     id: 'cable_pallof_press',
     name: 'Press Pallof en polea',
-    description:
-        'Estabilización anti-rotación de alta transferencia para salud lumbar y levantamientos compuestos.',
+    description: 'Estabilización anti-rotación de alta transferencia para salud lumbar y levantamientos compuestos.',
     primaryMuscle: MuscleGroup.core,
     secondaryMuscles: <String>['Oblicuos', 'Glúteos'],
     movementPattern: MovementPattern.core,
@@ -824,11 +755,9 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Extiende los brazos al frente resistiendo que el cable gire tu torso.',
       'Sostén 2 segundos con los brazos estirados y regresa al esternón con control.',
     ],
-    commonMistake:
-        'Girar la cadera o los hombros hacia la polea por usar demasiada carga.',
+    commonMistake: 'Girar la cadera o los hombros hacia la polea por usar demasiada carga.',
     mediaAsset: 'assets/exercises/cable_pallof_press.webp',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=tecnica+press+pallof+polea',
+    videoUrl: 'https://www.youtube.com/results?search_query=tecnica+press+pallof+polea',
   ),
 
   // ===========================================================================
@@ -838,10 +767,8 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     id: 'pool_aqua_walking',
     name: 'Caminata rápida en piscina (Aqua Walking)',
     nameEn: 'Brisk Pool Walking (Aqua Walking)',
-    description:
-        'Desplazamiento vigoroso en agua a la altura del pecho para trabajar tren inferior y cardio sin impacto articular.',
-    descriptionEn:
-        'Brisk chest-deep water walking that trains lower-body endurance and cardio with virtually zero joint impact.',
+    description: 'Desplazamiento vigoroso en agua a la altura del pecho para trabajar tren inferior y cardio sin impacto articular.',
+    descriptionEn: 'Brisk chest-deep water walking that trains lower-body endurance and cardio with virtually zero joint impact.',
     primaryMuscle: MuscleGroup.quads,
     secondaryMuscles: <String>['Glúteos', 'Core', 'Gemelos'],
     movementPattern: MovementPattern.kneeDominant,
@@ -863,17 +790,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     ],
     commonMistake:
         'Caminar de puntillas inclinando el torso demasiado hacia delante.',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=aqua+walking+pool+workout+technique',
+    videoUrl: 'https://www.youtube.com/results?search_query=aqua+walking+pool+workout+technique',
   ),
   Exercise(
     id: 'pool_aqua_jogging',
     name: 'Aquajogging (trote en agua profunda)',
     nameEn: 'Deep-Water Aqua Jogging',
-    description:
-        'Trote suspendido en agua profunda con cinturón flotador que descarga por completo rodillas y columna.',
-    descriptionEn:
-        'Suspended deep-water jogging with a flotation belt for aerobic conditioning with zero axial knee or spine load.',
+    description: 'Trote suspendido en agua profunda con cinturón flotador que descarga por completo rodillas y columna.',
+    descriptionEn: 'Suspended deep-water jogging with a flotation belt for aerobic conditioning with zero axial knee or spine load.',
     primaryMuscle: MuscleGroup.hamstringsGlutes,
     secondaryMuscles: <String>['Cuádriceps', 'Core', 'Flexores de cadera'],
     movementPattern: MovementPattern.hipHinge,
@@ -893,19 +817,15 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Simula una zancada de carrera manteniendo ligera inclinación frontal y abdomen firme.',
       'Empuja el agua hacia atrás con las piernas y coordina los brazos en 90°.',
     ],
-    commonMistake:
-        'Pedalear como en bicicleta en lugar de realizar una zancada completa hacia atrás.',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=deep+water+aqua+jogging+form',
+    commonMistake: 'Pedalear como en bicicleta en lugar de realizar una zancada completa hacia atrás.',
+    videoUrl: 'https://www.youtube.com/results?search_query=deep+water+aqua+jogging+form',
   ),
   Exercise(
     id: 'pool_flutter_kick_board',
     name: 'Patada de crol con tabla',
     nameEn: 'Kickboard Flutter Kick',
-    description:
-        'Trabajo continuo de cuádriceps, glúteos y core mediante patada fluida en piscina usando tabla.',
-    descriptionEn:
-        'Continuous aquatic lower-body and core conditioning using a kickboard and steady hip-driven flutter kicks.',
+    description: 'Trabajo continuo de cuádriceps, glúteos y core mediante patada fluida en piscina usando tabla.',
+    descriptionEn: 'Continuous aquatic lower-body and core conditioning using a kickboard and steady hip-driven flutter kicks.',
     primaryMuscle: MuscleGroup.quads,
     secondaryMuscles: <String>['Glúteos', 'Core', 'Flexores de cadera'],
     movementPattern: MovementPattern.kneeDominant,
@@ -924,19 +844,15 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Inicia la patada desde la cadera manteniendo tobillos relajados y rodillas suaves.',
       'Mantén un ritmo constante generando espuma suave en la superficie.',
     ],
-    commonMistake:
-        'Doblar excesivamente las rodillas y sacar los pies muy fuera del agua, perdiendo propulsión.',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=kickboard+flutter+kick+swimming+technique',
+    commonMistake: 'Doblar excesivamente las rodillas y sacar los pies muy fuera del agua, perdiendo propulsión.',
+    videoUrl: 'https://www.youtube.com/results?search_query=kickboard+flutter+kick+swimming+technique',
   ),
   Exercise(
     id: 'pool_high_knees',
     name: 'Elevaciones de rodilla en piscina',
     nameEn: 'Pool High-Knee March',
-    description:
-        'Elevación alterna de rodillas contra la resistencia del agua para fortalecer flexores de cadera y core.',
-    descriptionEn:
-        'Alternating high-knee drives against water resistance to strengthen hip flexors, core stability, and balance.',
+    description: 'Elevación alterna de rodillas contra la resistencia del agua para fortalecer flexores de cadera y core.',
+    descriptionEn: 'Alternating high-knee drives against water resistance to strengthen hip flexors, core stability, and balance.',
     primaryMuscle: MuscleGroup.core,
     secondaryMuscles: <String>['Cuádriceps', 'Flexores de cadera', 'Glúteos'],
     movementPattern: MovementPattern.core,
@@ -958,17 +874,14 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
     ],
     commonMistake:
         'Inclinar la espalda hacia atrás para levantar la rodilla más alto.',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=pool+high+knees+water+aerobics',
+    videoUrl: 'https://www.youtube.com/results?search_query=pool+high+knees+water+aerobics',
   ),
   Exercise(
     id: 'pool_water_chest_press_fly',
     name: 'Empujes y aperturas de brazo en el agua',
     nameEn: 'Water Resistance Chest Push & Fly',
-    description:
-        'Trabajo de pectoral, hombros y espalda alta aprovechando la resistencia bidireccional del agua.',
-    descriptionEn:
-        'Upper-body pushing and fly movement leveraging bidirectional water drag for chest, shoulders, and upper back.',
+    description: 'Trabajo de pectoral, hombros y espalda alta aprovechando la resistencia bidireccional del agua.',
+    descriptionEn: 'Upper-body pushing and fly movement leveraging bidirectional water drag for chest, shoulders, and upper back.',
     primaryMuscle: MuscleGroup.chest,
     secondaryMuscles: <String>['Hombros', 'Espalda alta', 'Core'],
     movementPattern: MovementPattern.horizontalPush,
@@ -988,19 +901,15 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Abre y cierra los brazos bajo el agua con palmas firmes generando resistencia en ambas fases.',
       'Mantén los hombros bajos lejos de las orejas y controla la velocidad del barrido.',
     ],
-    commonMistake:
-        'Sacar las manos fuera del agua o encoger los trapecios al acelerar el movimiento.',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=water+chest+fly+aqua+fitness',
+    commonMistake: 'Sacar las manos fuera del agua o encoger los trapecios al acelerar el movimiento.',
+    videoUrl: 'https://www.youtube.com/results?search_query=water+chest+fly+aqua+fitness',
   ),
   Exercise(
     id: 'pool_easy_swim_recovery',
     name: 'Natación suave (crol / espalda)',
     nameEn: 'Easy Recovery Swim (Freestyle / Backstroke)',
-    description:
-        'Nado aeróbico continuo en Zona 2 para recuperación activa, movilidad torácica y descarga articular.',
-    descriptionEn:
-        'Continuous Zone 2 freestyle or backstroke swimming for active recovery, thoracic mobility, and joint unloading.',
+    description: 'Nado aeróbico continuo en Zona 2 para recuperación activa, movilidad torácica y descarga articular.',
+    descriptionEn: 'Continuous Zone 2 freestyle or backstroke swimming for active recovery, thoracic mobility, and joint unloading.',
     primaryMuscle: MuscleGroup.back,
     secondaryMuscles: <String>['Hombros', 'Core', 'Glúteos'],
     movementPattern: MovementPattern.verticalPull,
@@ -1019,9 +928,7 @@ const List<Exercise> initialExerciseSeed = <Exercise>[
       'Alarga cada brazada rodando suavemente los hombros sin cruzar la línea media.',
       'Alterna largos de crol y espalda para equilibrar la cintura escapular.',
     ],
-    commonMistake:
-        'Levantar demasiado la cabeza al respirar, hundiendo las caderas y sobrecargando las cervicales.',
-    videoUrl:
-        'https://www.youtube.com/results?search_query=easy+recovery+swimming+freestyle+backstroke',
+    commonMistake: 'Levantar demasiado la cabeza al respirar, hundiendo las caderas y sobrecargando las cervicales.',
+    videoUrl: 'https://www.youtube.com/results?search_query=easy+recovery+swimming+freestyle+backstroke',
   ),
 ];

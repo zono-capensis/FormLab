@@ -5,10 +5,7 @@ import '../../domain/rest_timer_controller.dart';
 
 /// Banner persistente inferior para el temporizador de descanso activo.
 class RestTimerBanner extends StatelessWidget {
-  const RestTimerBanner({
-    super.key,
-    required this.controller,
-  });
+  const RestTimerBanner({super.key, required this.controller});
 
   final RestTimerController controller;
 
@@ -147,10 +144,7 @@ class RestTimerBanner extends StatelessWidget {
 }
 
 class _TimerActionChip extends StatelessWidget {
-  const _TimerActionChip({
-    required this.label,
-    required this.onPressed,
-  });
+  const _TimerActionChip({required this.label, required this.onPressed});
 
   final String label;
   final VoidCallback onPressed;

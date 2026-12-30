@@ -10,10 +10,7 @@ import 'ai_settings_repository.dart';
 
 /// Descriptor de un modelo descubierto dinámicamente desde Gemini `listModels`.
 class GeminiModelInfo {
-  const GeminiModelInfo({
-    required this.id,
-    required this.displayName,
-  });
+  const GeminiModelInfo({required this.id, required this.displayName});
 
   /// Identificador sin el prefijo `models/` (ej. `gemini-3.5-flash-lite`).
   final String id;
@@ -149,9 +146,7 @@ class GeminiCoachService {
   /// Construye la URI de `listModels` sin incluir la API Key en la URL
   /// (la llave se envía estrictamente en el header HTTP `x-goog-api-key`).
   static Uri buildListModelsUri() {
-    return Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models',
-    );
+    return Uri.parse('https://generativelanguage.googleapis.com/v1beta/models');
   }
 
   /// Selecciona automáticamente el modelo preferido: primero `gemini-3.5-flash-lite`
@@ -244,12 +239,7 @@ class GeminiCoachService {
 
     try {
       final response = await _httpClient
-          .get(
-            uri,
-            headers: <String, String>{
-              'x-goog-api-key': rawKey,
-            },
-          )
+          .get(uri, headers: <String, String>{'x-goog-api-key': rawKey})
           .timeout(effectiveTimeout);
 
       if (response.statusCode != 200) {
@@ -274,8 +264,7 @@ class GeminiCoachService {
         return const GeminiModelDiscoveryResult(
           success: false,
           statusCode: 200,
-          errorReason:
-              'No se encontraron modelos de texto compatibles con generateContent para esta API Key.',
+          errorReason: 'No se encontraron modelos de texto compatibles con generateContent para esta API Key.',
         );
       }
 
@@ -399,13 +388,14 @@ class GeminiCoachService {
     final exerciseSummary = currentExercises.isEmpty
         ? 'Sesión libre sin ejercicios cargados aún.'
         : currentExercises
-            .map(
-              (e) =>
-                  '- ${e.name} (${e.primaryMuscle.label}, ${e.equipment.label}, fatiga ${e.fatigueLevel.label})',
-            )
-            .join('\n');
+              .map(
+                (e) =>
+                    '- ${e.name} (${e.primaryMuscle.label}, ${e.equipment.label}, fatiga ${e.fatigueLevel.label})',
+              )
+              .join('\n');
 
-    final prompt = '''
+    final prompt =
+        '''
 Eres el Coach de entrenamiento adaptativo de FormLab. Responde en español, en máximo 4 viñetas breves, claras y accionables (sin introducciones largas ni diagnóstico médico).
 
 Sesión actual: $sessionTitle
@@ -452,11 +442,13 @@ Indica qué ajustar hoy (series, descansos o reemplazos seguros) manteniendo el 
       );
     }
 
-    final feelingsLine = (userFeelings != null && userFeelings.trim().isNotEmpty)
+    final feelingsLine =
+        (userFeelings != null && userFeelings.trim().isNotEmpty)
         ? 'Cómo se siente el usuario hoy: ${userFeelings.trim()}.'
         : 'Motivo seleccionado: ${reason.label} (${reason.description}).';
 
-    final prompt = '''
+    final prompt =
+        '''
 Eres el Coach técnico de FormLab. En máximo 3 frases breves en español, explica por qué cambiar "${original.name}" (${original.equipment.label}, fatiga ${original.fatigueLevel.label}) por "${replacement.name}" (${replacement.equipment.label}, fatiga ${replacement.fatigueLevel.label}) es una buena decisión hoy, y añade 1 consejo técnico corto.
 $feelingsLine
 ''';
@@ -477,8 +469,9 @@ $feelingsLine
     final savedModel = await _settingsRepository.getSelectedGeminiModel();
     final preferred = savedModel ?? modelName;
 
-    List<GeminiModelInfo> discovered =
-        _cachedApiKey == cleanKey ? _cachedModels : const <GeminiModelInfo>[];
+    List<GeminiModelInfo> discovered = _cachedApiKey == cleanKey
+        ? _cachedModels
+        : const <GeminiModelInfo>[];
 
     if (discovered.isEmpty) {
       final discovery = await listAvailableModels(
@@ -551,15 +544,17 @@ $feelingsLine
       }
     }
 
-    final normalizedPreferred =
-        preferredModel != null ? normalizeModelName(preferredModel) : null;
+    final normalizedPreferred = preferredModel != null
+        ? normalizeModelName(preferredModel)
+        : null;
     final discoveredIds = discovered.map((m) => m.id).toSet();
 
     // Si el usuario eligió un modelo explícito presente en la lista descubierta,
     // se intenta primero.
     if (normalizedPreferred != null &&
         normalizedPreferred.isNotEmpty &&
-        (discoveredIds.isEmpty || discoveredIds.contains(normalizedPreferred))) {
+        (discoveredIds.isEmpty ||
+            discoveredIds.contains(normalizedPreferred))) {
       addCandidate(normalizedPreferred);
     }
 
@@ -703,8 +698,9 @@ $feelingsLine
           );
         }
         final finishReason = _extractFinishReason(response.body);
-        final detailSuffix =
-            finishReason != null ? ' (finishReason: $finishReason)' : '';
+        final detailSuffix = finishReason != null
+            ? ' (finishReason: $finishReason)'
+            : '';
         return _GeminiRequestOutcome(
           succeeded: false,
           modelUsed: cleanModel,
@@ -804,10 +800,9 @@ $feelingsLine
         }
 
         final rawDisplay = item['displayName'];
-        final displayName =
-            rawDisplay is String && rawDisplay.trim().isNotEmpty
-                ? rawDisplay.trim()
-                : id;
+        final displayName = rawDisplay is String && rawDisplay.trim().isNotEmpty
+            ? rawDisplay.trim()
+            : id;
 
         parsed.add(GeminiModelInfo(id: id, displayName: displayName));
       }
@@ -877,8 +872,9 @@ $feelingsLine
     required String model,
     String? apiMessage,
   }) {
-    final suffix =
-        apiMessage != null && apiMessage.isNotEmpty ? ' ($apiMessage)' : '';
+    final suffix = apiMessage != null && apiMessage.isNotEmpty
+        ? ' ($apiMessage)'
+        : '';
     return switch (statusCode) {
       400 || 401 || 403 => (
         short: 'API Key inválida o sin permisos (HTTP $statusCode)',
@@ -941,7 +937,8 @@ $feelingsLine
     final tips = <String>[];
     final swapHints = <String>[];
 
-    final wantsShort = normalized.contains('30') ||
+    final wantsShort =
+        normalized.contains('30') ||
         normalized.contains('poco tiempo') ||
         normalized.contains('rápid') ||
         normalized.contains('rapid') ||
@@ -951,7 +948,8 @@ $feelingsLine
     final wristConcern =
         normalized.contains('muñeca') || normalized.contains('muneca');
     final kneeConcern = normalized.contains('rodilla');
-    final fatigued = normalized.contains('fatig') ||
+    final fatigued =
+        normalized.contains('fatig') ||
         normalized.contains('cansad') ||
         normalized.contains('energ') ||
         normalized.contains('sueño') ||
@@ -993,8 +991,9 @@ $feelingsLine
           SwapReason.lowerFatigue => exercise.fatigueLevel == FatigueLevel.high,
           SwapReason.lowBackSafe ||
           SwapReason.wristFriendly ||
-          SwapReason.kneeFriendly =>
-            !exercise.jointFriendlyTags.contains(detectedReason.jointTag!),
+          SwapReason.kneeFriendly => !exercise.jointFriendlyTags.contains(
+            detectedReason.jointTag!,
+          ),
           SwapReason.equipmentUnavailable => true,
         };
         if (!needsSwap) {

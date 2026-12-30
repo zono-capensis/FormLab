@@ -117,13 +117,13 @@ class WorkoutSet {
       weightKg: (map[DatabaseTables.workoutSetWeightKg] as num).toDouble(),
       reps: map[DatabaseTables.workoutSetReps] as int,
       isCompleted: (map[DatabaseTables.workoutSetIsCompleted] as int) == 1,
-      completedAt:
-          completedAtRaw != null ? DateTime.parse(completedAtRaw) : null,
+      completedAt: completedAtRaw != null
+          ? DateTime.parse(completedAtRaw)
+          : null,
       setType: WorkoutSetType.fromDbValue(
         map[DatabaseTables.workoutSetType] as String?,
       ),
-      supersetGroupId:
-          map[DatabaseTables.workoutSetSupersetGroupId] as String?,
+      supersetGroupId: map[DatabaseTables.workoutSetSupersetGroupId] as String?,
       rir: map[DatabaseTables.workoutSetRir] as int?,
       rpe: (map[DatabaseTables.workoutSetRpe] as num?)?.toDouble(),
     );
@@ -223,13 +223,15 @@ class WorkoutSession {
       routineId: map[DatabaseTables.workoutSessionRoutineId] as int?,
       routineDayName:
           map[DatabaseTables.workoutSessionRoutineDayName] as String,
-      startedAt:
-          DateTime.parse(map[DatabaseTables.workoutSessionStartedAt] as String),
-      endedAt:
-          DateTime.parse(map[DatabaseTables.workoutSessionEndedAt] as String),
+      startedAt: DateTime.parse(
+        map[DatabaseTables.workoutSessionStartedAt] as String,
+      ),
+      endedAt: DateTime.parse(
+        map[DatabaseTables.workoutSessionEndedAt] as String,
+      ),
       durationSeconds: map[DatabaseTables.workoutSessionDurationSeconds] as int,
-      totalVolume:
-          (map[DatabaseTables.workoutSessionTotalVolume] as num).toDouble(),
+      totalVolume: (map[DatabaseTables.workoutSessionTotalVolume] as num)
+          .toDouble(),
       estimatedCalories:
           map[DatabaseTables.workoutSessionEstimatedCalories] as int,
       notes: map[DatabaseTables.workoutSessionNotes] as String?,

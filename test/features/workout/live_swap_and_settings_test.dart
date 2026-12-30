@@ -163,117 +163,123 @@ void main() {
     expect(find.text('Modo offline'), findsOneWidget);
   });
 
-  testWidgets('SettingsPage Test button discovers models, shows responding model and saves selection', (
-    tester,
-  ) async {
-    final aiSettings = AiSettingsRepository(useInMemoryStore: true);
-    var shouldSucceed = true;
-    final mockClient = MockClient((request) async {
-      if (request.method == 'GET') {
-        if (!shouldSucceed) {
+  testWidgets(
+    'SettingsPage Test button discovers models, shows responding model and saves selection',
+    (tester) async {
+      final aiSettings = AiSettingsRepository(useInMemoryStore: true);
+      var shouldSucceed = true;
+      final mockClient = MockClient((request) async {
+        if (request.method == 'GET') {
+          if (!shouldSucceed) {
+            return http.Response(
+              jsonEncode(<String, Object?>{
+                'error': <String, Object?>{
+                  'code': 403,
+                  'message': 'API key invalid',
+                },
+              }),
+              403,
+            );
+          }
           return http.Response(
             jsonEncode(<String, Object?>{
-              'error': <String, Object?>{
-                'code': 403,
-                'message': 'API key invalid',
-              },
+              'models': <Object>[
+                <String, Object?>{
+                  'name': 'models/gemini-3.5-flash-lite',
+                  'displayName': 'Gemini 3.5 Flash Lite',
+                  'supportedGenerationMethods': <String>['generateContent'],
+                },
+                <String, Object?>{
+                  'name': 'models/gemini-3-flash',
+                  'displayName': 'Gemini 3 Flash',
+                  'supportedGenerationMethods': <String>['generateContent'],
+                },
+              ],
             }),
-            403,
+            200,
           );
         }
         return http.Response(
           jsonEncode(<String, Object?>{
-            'models': <Object>[
+            'candidates': <Object>[
               <String, Object?>{
-                'name': 'models/gemini-3.5-flash-lite',
-                'displayName': 'Gemini 3.5 Flash Lite',
-                'supportedGenerationMethods': <String>['generateContent'],
-              },
-              <String, Object?>{
-                'name': 'models/gemini-3-flash',
-                'displayName': 'Gemini 3 Flash',
-                'supportedGenerationMethods': <String>['generateContent'],
+                'content': <String, Object?>{
+                  'parts': <Object>[
+                    <String, Object?>{'thought': true, 'text': 'checking...'},
+                    <String, String>{'text': 'OK'},
+                  ],
+                },
               },
             ],
           }),
           200,
         );
-      }
-      return http.Response(
-        jsonEncode(<String, Object?>{
-          'candidates': <Object>[
-            <String, Object?>{
-              'content': <String, Object?>{
-                'parts': <Object>[
-                  <String, Object?>{'thought': true, 'text': 'checking...'},
-                  <String, String>{'text': 'OK'},
-                ],
-              },
-            },
-          ],
-        }),
-        200,
+      });
+
+      final coach = GeminiCoachService(
+        settingsRepository: aiSettings,
+        httpClient: mockClient,
+        retryBackoff: Duration.zero,
       );
-    });
 
-    final coach = GeminiCoachService(
-      settingsRepository: aiSettings,
-      httpClient: mockClient,
-      retryBackoff: Duration.zero,
-    );
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark,
-        locale: const Locale('es'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: SettingsPage(
-          themeController: ThemeController(useInMemoryStore: true),
-          aiSettingsRepository: aiSettings,
-          coachService: coach,
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SettingsPage(
+            themeController: ThemeController(useInMemoryStore: true),
+            aiSettingsRepository: aiSettings,
+            coachService: coach,
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('Prueba'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.enterText(find.byType(TextField), '  AIzaTestKey  ');
-    await tester.ensureVisible(find.text('Prueba'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Prueba'));
-    await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Prueba'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(find.byType(TextField), '  AIzaTestKey  ');
+      await tester.ensureVisible(find.text('Prueba'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Prueba'));
+      await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('Conexión exitosa con Gemini · Modelo: gemini-3.5-flash-lite'),
-      findsOneWidget,
-    );
-    expect(await aiSettings.getSelectedGeminiModel(), 'gemini-3.5-flash-lite');
+      expect(
+        find.textContaining(
+          'Conexión exitosa con Gemini · Modelo: gemini-3.5-flash-lite',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        await aiSettings.getSelectedGeminiModel(),
+        'gemini-3.5-flash-lite',
+      );
 
-    // Open dynamic model dropdown and select gemini-3-flash.
-    await tester.scrollUntilVisible(
-      find.byType(DropdownButton<String>),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.byType(DropdownButton<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Gemini 3 Flash (gemini-3-flash)').last);
-    await tester.pumpAndSettle();
-    expect(await aiSettings.getSelectedGeminiModel(), 'gemini-3-flash');
+      // Open dynamic model dropdown and select gemini-3-flash.
+      await tester.scrollUntilVisible(
+        find.byType(DropdownButton<String>),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gemini 3 Flash (gemini-3-flash)').last);
+      await tester.pumpAndSettle();
+      expect(await aiSettings.getSelectedGeminiModel(), 'gemini-3-flash');
 
-    // Simulate HTTP 403 error on next test press.
-    shouldSucceed = false;
-    await tester.ensureVisible(find.text('Prueba'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Prueba'));
-    await tester.pumpAndSettle();
+      // Simulate HTTP 403 error on next test press.
+      shouldSucceed = false;
+      await tester.ensureVisible(find.text('Prueba'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Prueba'));
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('Error HTTP 403'), findsOneWidget);
-    expect(find.textContaining('API key invalid'), findsOneWidget);
-  });
+      expect(find.textContaining('Error HTTP 403'), findsOneWidget);
+      expect(find.textContaining('API key invalid'), findsOneWidget);
+    },
+  );
 }

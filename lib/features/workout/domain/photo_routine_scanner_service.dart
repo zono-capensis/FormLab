@@ -194,7 +194,8 @@ class PhotoRoutineScannerService {
         continue;
       }
 
-      final isBodyweightContext = environment == ExerciseEnvironment.park ||
+      final isBodyweightContext =
+          environment == ExerciseEnvironment.park ||
           environment == ExerciseEnvironment.pool ||
           resolvedExercise.equipment == EquipmentType.bodyweight ||
           resolvedExercise.equipment == EquipmentType.band;
@@ -204,8 +205,8 @@ class PhotoRoutineScannerService {
           detectedLabel: cleanedLabel,
           exercise: resolvedExercise,
           targetSets: prescription.$1 ?? 3,
-          targetReps: prescription.$2 ??
-              (isBodyweightContext ? '12-15' : '8-12'),
+          targetReps:
+              prescription.$2 ?? (isBodyweightContext ? '12-15' : '8-12'),
           defaultWeightKg: isBodyweightContext ? 0.0 : 20.0,
           confidence: candidate.$2,
           adjustedForJointSafety: adjustedForJointSafety,
@@ -216,9 +217,12 @@ class PhotoRoutineScannerService {
     return PhotoScanResult(
       rawText: trimmed,
       detectedEnvironment: environment,
-      exerciseMatches: List<ScannedExerciseMatch>.unmodifiable(matchedExercises),
-      cardioSuggestions:
-          List<ScannedCardioSuggestion>.unmodifiable(cardioSuggestions),
+      exerciseMatches: List<ScannedExerciseMatch>.unmodifiable(
+        matchedExercises,
+      ),
+      cardioSuggestions: List<ScannedCardioSuggestion>.unmodifiable(
+        cardioSuggestions,
+      ),
       unmatchedSegments: List<String>.unmodifiable(unmatched),
     );
   }
@@ -251,13 +255,14 @@ class PhotoRoutineScannerService {
           targetReps: item.targetReps,
           targetRepMin: repRange.$1,
           targetRepMax: repRange.$2,
-          weightIncrementKg:
-              RoutineExercise.defaultWeightIncrementFor(item.exercise),
+          weightIncrementKg: RoutineExercise.defaultWeightIncrementFor(
+            item.exercise,
+          ),
           restSeconds: item.exercise.fatigueLevel == FatigueLevel.high
               ? 120
               : item.exercise.fatigueLevel == FatigueLevel.low
-                  ? 60
-                  : 90,
+              ? 60
+              : 90,
           exercise: item.exercise,
         ),
       );
@@ -344,9 +349,7 @@ class PhotoRoutineScannerService {
   }
 
   String _stripLeadingMarkers(String segment) {
-    return segment
-        .replaceFirst(RegExp(r'^[\-\*\d\.\)\s]+'), '')
-        .trim();
+    return segment.replaceFirst(RegExp(r'^[\-\*\d\.\)\s]+'), '').trim();
   }
 
   CardioType? _matchCardioType(String normSegment) {
@@ -390,8 +393,8 @@ class PhotoRoutineScannerService {
   }
 
   (int?, String?) _extractInlinePrescription(String normSegment) {
-    final match =
-        RegExp(r'(\d+)\s*[x×]\s*(\d+(?:\s*-\s*\d+)?)').firstMatch(normSegment);
+    final match = RegExp(r'(\d+)\s*[x×]\s*(\d+(?:\s*-\s*\d+)?)')
+        .firstMatch(normSegment);
     if (match == null) {
       return (null, null);
     }
@@ -415,13 +418,14 @@ class PhotoRoutineScannerService {
       if (!matchedKeyword) {
         continue;
       }
-      final preferredList = environment == ExerciseEnvironment.pool &&
+      final preferredList =
+          environment == ExerciseEnvironment.pool &&
               rule.poolExerciseIds.isNotEmpty
           ? rule.poolExerciseIds
           : environment == ExerciseEnvironment.park &&
-                  rule.parkExerciseIds.isNotEmpty
-              ? rule.parkExerciseIds
-              : rule.exerciseIds;
+                rule.parkExerciseIds.isNotEmpty
+          ? rule.parkExerciseIds
+          : rule.exerciseIds;
 
       for (final id in preferredList) {
         final ex = exerciseById[id];
@@ -479,8 +483,8 @@ class PhotoRoutineScannerService {
   }) {
     final poolScoped = environment == ExerciseEnvironment.pool
         ? catalog
-            .where((e) => e.environment == ExerciseEnvironment.pool)
-            .toList(growable: false)
+              .where((e) => e.environment == ExerciseEnvironment.pool)
+              .toList(growable: false)
         : catalog;
 
     final swaps = adaptationService.findSwapAlternatives(
@@ -541,7 +545,11 @@ class PhotoRoutineScannerService {
   static const List<_SynonymRule> _synonymRules = <_SynonymRule>[
     // Piscina / acuáticos
     _SynonymRule(
-      keywords: <String>['aqua walking', 'caminata en piscina', 'caminata rapida en piscina'],
+      keywords: <String>[
+        'aqua walking',
+        'caminata en piscina',
+        'caminata rapida en piscina',
+      ],
       exerciseIds: <String>['pool_aqua_walking'],
     ),
     _SynonymRule(
@@ -559,60 +567,147 @@ class PhotoRoutineScannerService {
     // Parque biosaludable + calistenia + gym
     _SynonymRule(
       keywords: <String>['potro', 'caballo', 'remo', 'row'],
-      exerciseIds: <String>['seated_cable_row', 'chest_supported_machine_row', 'barbell_bent_over_row'],
-      parkExerciseIds: <String>['chest_supported_machine_row', 'seated_cable_row'],
+      exerciseIds: <String>[
+        'seated_cable_row',
+        'chest_supported_machine_row',
+        'barbell_bent_over_row',
+      ],
+      parkExerciseIds: <String>[
+        'chest_supported_machine_row',
+        'seated_cable_row',
+      ],
     ),
     _SynonymRule(
-      keywords: <String>['barras', 'dominadas', 'pull up', 'pullup', 'jalon', 'pulldown'],
+      keywords: <String>[
+        'barras',
+        'dominadas',
+        'pull up',
+        'pullup',
+        'jalon',
+        'pulldown',
+      ],
       exerciseIds: <String>['pull_up', 'lat_pulldown'],
       parkExerciseIds: <String>['pull_up'],
       poolExerciseIds: <String>['pool_easy_swim_recovery'],
     ),
     _SynonymRule(
       keywords: <String>['sentadilla', 'squat'],
-      exerciseIds: <String>['barbell_back_squat', 'goblet_squat', 'leg_press_45'],
+      exerciseIds: <String>[
+        'barbell_back_squat',
+        'goblet_squat',
+        'leg_press_45',
+      ],
       parkExerciseIds: <String>['goblet_squat', 'leg_press_45'],
       poolExerciseIds: <String>['pool_aqua_walking'],
     ),
     _SynonymRule(
-      keywords: <String>['piernas', 'prensa', 'leg press', 'legs', 'cuadriceps', 'quads'],
+      keywords: <String>[
+        'piernas',
+        'prensa',
+        'leg press',
+        'legs',
+        'cuadriceps',
+        'quads',
+      ],
       exerciseIds: <String>['leg_press_45', 'leg_extension', 'goblet_squat'],
       parkExerciseIds: <String>['leg_press_45', 'goblet_squat'],
       poolExerciseIds: <String>['pool_aqua_walking', 'pool_flutter_kick_board'],
     ),
     _SynonymRule(
-      keywords: <String>['press banca', 'bench press', 'pecho', 'chest', 'flexiones', 'push up', 'pushup', 'fondos'],
-      exerciseIds: <String>['barbell_bench_press', 'machine_chest_press', 'bodyweight_push_up'],
+      keywords: <String>[
+        'press banca',
+        'bench press',
+        'pecho',
+        'chest',
+        'flexiones',
+        'push up',
+        'pushup',
+        'fondos',
+      ],
+      exerciseIds: <String>[
+        'barbell_bench_press',
+        'machine_chest_press',
+        'bodyweight_push_up',
+      ],
       parkExerciseIds: <String>['bodyweight_push_up', 'machine_chest_press'],
       poolExerciseIds: <String>['pool_water_chest_press_fly'],
     ),
     _SynonymRule(
       keywords: <String>['brazos', 'arms', 'volante', 'timon'],
-      exerciseIds: <String>['bodyweight_push_up', 'alternating_dumbbell_curl', 'cable_rope_triceps_pushdown'],
+      exerciseIds: <String>[
+        'bodyweight_push_up',
+        'alternating_dumbbell_curl',
+        'cable_rope_triceps_pushdown',
+      ],
       parkExerciseIds: <String>['bodyweight_push_up', 'band_pull_apart'],
       poolExerciseIds: <String>['pool_water_chest_press_fly'],
     ),
     _SynonymRule(
-      keywords: <String>['peso muerto', 'deadlift', 'rdl', 'femoral', 'isquio', 'gluteo', 'hip thrust', 'cadera'],
-      exerciseIds: <String>['barbell_romanian_deadlift', 'barbell_hip_thrust', 'lying_leg_curl', 'banded_glute_bridge'],
+      keywords: <String>[
+        'peso muerto',
+        'deadlift',
+        'rdl',
+        'femoral',
+        'isquio',
+        'gluteo',
+        'hip thrust',
+        'cadera',
+      ],
+      exerciseIds: <String>[
+        'barbell_romanian_deadlift',
+        'barbell_hip_thrust',
+        'lying_leg_curl',
+        'banded_glute_bridge',
+      ],
       parkExerciseIds: <String>['banded_glute_bridge', 'lying_leg_curl'],
       poolExerciseIds: <String>['pool_aqua_jogging'],
     ),
     _SynonymRule(
-      keywords: <String>['hombro', 'shoulder', 'militar', 'overhead', 'elevaciones laterales', 'lateral raise', 'face pull'],
-      exerciseIds: <String>['seated_dumbbell_shoulder_press', 'dumbbell_lateral_raise', 'cable_face_pull', 'barbell_overhead_press'],
-      parkExerciseIds: <String>['band_pull_apart', 'seated_dumbbell_shoulder_press'],
+      keywords: <String>[
+        'hombro',
+        'shoulder',
+        'militar',
+        'overhead',
+        'elevaciones laterales',
+        'lateral raise',
+        'face pull',
+      ],
+      exerciseIds: <String>[
+        'seated_dumbbell_shoulder_press',
+        'dumbbell_lateral_raise',
+        'cable_face_pull',
+        'barbell_overhead_press',
+      ],
+      parkExerciseIds: <String>[
+        'band_pull_apart',
+        'seated_dumbbell_shoulder_press',
+      ],
     ),
     _SynonymRule(
       keywords: <String>['biceps', 'curl'],
-      exerciseIds: <String>['alternating_dumbbell_curl', 'dumbbell_hammer_curl', 'cable_biceps_curl'],
+      exerciseIds: <String>[
+        'alternating_dumbbell_curl',
+        'dumbbell_hammer_curl',
+        'cable_biceps_curl',
+      ],
     ),
     _SynonymRule(
       keywords: <String>['triceps', 'frances', 'pushdown'],
-      exerciseIds: <String>['cable_rope_triceps_pushdown', 'dumbbell_skull_crusher'],
+      exerciseIds: <String>[
+        'cable_rope_triceps_pushdown',
+        'dumbbell_skull_crusher',
+      ],
     ),
     _SynonymRule(
-      keywords: <String>['abdomen', 'abdominales', 'cintura', 'plancha', 'plank', 'core', 'pallof'],
+      keywords: <String>[
+        'abdomen',
+        'abdominales',
+        'cintura',
+        'plancha',
+        'plank',
+        'core',
+        'pallof',
+      ],
       exerciseIds: <String>['forearm_plank', 'cable_pallof_press'],
       parkExerciseIds: <String>['forearm_plank'],
       poolExerciseIds: <String>['pool_high_knees'],

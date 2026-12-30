@@ -19,11 +19,7 @@ class MobilityReminderConfig {
   String get formattedTime =>
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
-  MobilityReminderConfig copyWith({
-    bool? enabled,
-    int? hour,
-    int? minute,
-  }) {
+  MobilityReminderConfig copyWith({bool? enabled, int? hour, int? minute}) {
     return MobilityReminderConfig(
       enabled: enabled ?? this.enabled,
       hour: hour ?? this.hour,
@@ -128,11 +124,7 @@ class MobilityRepository {
       );
     } catch (e, st) {
       logAppError('MobilityRepository.getReminderConfig', e, st);
-      return const MobilityReminderConfig(
-        enabled: false,
-        hour: 16,
-        minute: 0,
-      );
+      return const MobilityReminderConfig(enabled: false, hour: 16, minute: 0);
     }
   }
 

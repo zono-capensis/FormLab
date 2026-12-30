@@ -59,8 +59,9 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
         ? widget.initialTargetWeightKg
         : 60.0;
     _selectedBarKg = widget.initialBarWeightKg;
-    _isCustomBar =
-        !PlateCalculatorService.standardBarWeightsKg.contains(_selectedBarKg);
+    _isCustomBar = !PlateCalculatorService.standardBarWeightsKg.contains(
+      _selectedBarKg,
+    );
 
     _targetController = TextEditingController(
       text: WeightUnitFormatter.formatNumber(
@@ -69,10 +70,7 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
       ),
     );
     _customBarController = TextEditingController(
-      text: WeightUnitFormatter.formatNumber(
-        _selectedBarKg,
-        widget.weightUnit,
-      ),
+      text: WeightUnitFormatter.formatNumber(_selectedBarKg, widget.weightUnit),
     );
   }
 
@@ -225,8 +223,9 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
                     child: TextField(
                       controller: _targetController,
                       onChanged: _onTargetChanged,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
@@ -307,8 +306,9 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
                 TextField(
                   controller: _customBarController,
                   onChanged: _onCustomBarChanged,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(
                     isDense: true,
                     labelText: l10n.plateCalcCustomBarLabel,
@@ -398,7 +398,8 @@ class _PlateCalculatorModalState extends State<PlateCalculatorModal> {
                         ),
                       ),
                     ],
-                    if (!result.isExact && !result.isBelowBarWeight) ...<Widget>[
+                    if (!result.isExact &&
+                        !result.isBelowBarWeight) ...<Widget>[
                       const SizedBox(height: 10),
                       Text(
                         l10n.plateCalcRemainderNote(

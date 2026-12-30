@@ -63,10 +63,7 @@ class WorkoutSessionRepository {
     }
   }
 
-  Future<int> saveSession(
-    WorkoutSession session,
-    List<WorkoutSet> sets,
-  ) async {
+  Future<int> saveSession(WorkoutSession session, List<WorkoutSet> sets) async {
     if (_inMemorySessions != null) {
       final assignedId = _nextMemoryId++;
       final assignedSets = sets
@@ -83,9 +80,7 @@ class WorkoutSessionRepository {
 
   Future<List<WorkoutSession>> getRecentSessions({int limit = 20}) async {
     if (_inMemorySessions != null) {
-      return List<WorkoutSession>.unmodifiable(
-        _inMemorySessions.take(limit),
-      );
+      return List<WorkoutSession>.unmodifiable(_inMemorySessions.take(limit));
     }
     try {
       return await _database.getRecentWorkoutSessions(limit: limit);
@@ -100,10 +95,11 @@ class WorkoutSessionRepository {
   ) async {
     if (_inMemorySessions != null) {
       for (final session in _inMemorySessions) {
-        final matched = session.sets
-            .where((s) => s.exerciseId == exerciseId && s.isCompleted)
-            .toList()
-          ..sort((a, b) => a.setNumber.compareTo(b.setNumber));
+        final matched =
+            session.sets
+                .where((s) => s.exerciseId == exerciseId && s.isCompleted)
+                .toList()
+              ..sort((a, b) => a.setNumber.compareTo(b.setNumber));
         if (matched.isNotEmpty) {
           return List<WorkoutSet>.unmodifiable(matched);
         }
@@ -140,10 +136,11 @@ class WorkoutSessionRepository {
     if (_inMemorySessions != null) {
       final result = <List<WorkoutSet>>[];
       for (final session in _inMemorySessions) {
-        final matched = session.sets
-            .where((s) => s.exerciseId == exerciseId && s.isCompleted)
-            .toList()
-          ..sort((a, b) => a.setNumber.compareTo(b.setNumber));
+        final matched =
+            session.sets
+                .where((s) => s.exerciseId == exerciseId && s.isCompleted)
+                .toList()
+              ..sort((a, b) => a.setNumber.compareTo(b.setNumber));
         if (matched.isNotEmpty) {
           result.add(List<WorkoutSet>.unmodifiable(matched));
           if (result.length >= limit) {
@@ -169,7 +166,7 @@ class WorkoutSessionRepository {
   }
 
   Future<Map<String, List<List<WorkoutSet>>>>
-      getRecentCompletedSessionsForExercises(
+  getRecentCompletedSessionsForExercises(
     Iterable<String> exerciseIds, {
     int limit = 3,
   }) async {

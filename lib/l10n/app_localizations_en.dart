@@ -2377,4 +2377,11 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Backup restored: +$routines routines, +$sessions sessions, +$customExercises custom exercises.';
   }
+
+  @override
+  String get medicalDisclaimerTitle => 'Health & safety notice';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'Training, low-impact, and AI Coach recommendations are for informational purposes only and do not substitute professional medical or physiotherapy advice.';
 }

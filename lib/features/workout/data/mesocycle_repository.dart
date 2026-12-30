@@ -60,8 +60,9 @@ class MesocycleRepository {
       if (mesocycle.isActive) {
         for (var i = 0; i < _inMemoryMesocycles.length; i++) {
           if (_inMemoryMesocycles[i].id != mesocycle.id) {
-            _inMemoryMesocycles[i] =
-                _inMemoryMesocycles[i].copyWith(isActive: false);
+            _inMemoryMesocycles[i] = _inMemoryMesocycles[i].copyWith(
+              isActive: false,
+            );
           }
         }
       }
@@ -82,8 +83,9 @@ class MesocycleRepository {
   }
 
   Future<Mesocycle> advanceWeek(Mesocycle current) async {
-    final nextWeek =
-        current.currentWeek < current.totalWeeks ? current.currentWeek + 1 : 1;
+    final nextWeek = current.currentWeek < current.totalWeeks
+        ? current.currentWeek + 1
+        : 1;
     final updated = current.copyWith(
       currentWeek: nextWeek,
       isActive: true,
