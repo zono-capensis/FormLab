@@ -4544,6 +4544,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not access camera or gallery.'**
   String get bodyPhotoPermissionError;
+
+  /// No description provided for @settingsBackupImportExternalCsvBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Hevy / Strong (CSV)'**
+  String get settingsBackupImportExternalCsvBtn;
+
+  /// No description provided for @csvImportInvalidMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not recognize a valid Hevy or Strong CSV file.'**
+  String get csvImportInvalidMsg;
+
+  /// No description provided for @csvImportPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import preview'**
+  String get csvImportPreviewTitle;
+
+  /// No description provided for @csvImportSourceBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected source: {source}'**
+  String csvImportSourceBadge(String source);
+
+  /// No description provided for @csvImportStatSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sessions'**
+  String csvImportStatSessions(int count);
+
+  /// No description provided for @csvImportStatSets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sets'**
+  String csvImportStatSets(int count);
+
+  /// No description provided for @csvImportStatMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} matched'**
+  String csvImportStatMatched(int count);
+
+  /// No description provided for @csvImportStatNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String csvImportStatNew(int count);
+
+  /// No description provided for @csvImportDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range: {range}'**
+  String csvImportDateRange(String range);
+
+  /// No description provided for @csvImportWeightUnitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV weight unit'**
+  String get csvImportWeightUnitTitle;
+
+  /// No description provided for @csvImportWeightUnitAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically detected from the CSV header ({unit}). You can override it if needed.'**
+  String csvImportWeightUnitAutoHint(String unit);
+
+  /// No description provided for @csvImportWeightUnitManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The CSV header does not specify a weight unit. Choose how weights should be imported.'**
+  String get csvImportWeightUnitManualHint;
+
+  /// No description provided for @csvImportExercisesHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise mapping ({count})'**
+  String csvImportExercisesHeader(int count);
+
+  /// No description provided for @csvImportBadgeMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched'**
+  String get csvImportBadgeMatched;
+
+  /// No description provided for @csvImportBadgeNewCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'New custom'**
+  String get csvImportBadgeNewCustom;
+
+  /// No description provided for @csvImportLinkedTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to: {name}'**
+  String csvImportLinkedTarget(String name);
+
+  /// No description provided for @csvImportWillCreateCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be created automatically as a custom exercise.'**
+  String get csvImportWillCreateCustom;
+
+  /// No description provided for @csvImportLinkBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get csvImportLinkBtn;
+
+  /// No description provided for @csvImportMakeCustomBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom'**
+  String get csvImportMakeCustomBtn;
+
+  /// No description provided for @csvImportConfirmBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {count} sessions'**
+  String csvImportConfirmBtn(int count);
+
+  /// No description provided for @csvImportSuccessMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'History imported: {sessions} sessions ({sets} sets).'**
+  String csvImportSuccessMsg(int sessions, int sets);
+
+  /// No description provided for @csvImportSuccessWithSkippedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {sessions} sessions ({sets} sets). Skipped {skipped} duplicates.'**
+  String csvImportSuccessWithSkippedMsg(int sessions, int sets, int skipped);
 }
 
 class _AppLocalizationsDelegate

@@ -2578,4 +2578,98 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get bodyPhotoPermissionError =>
       'No se pudo acceder a la cámara o galería.';
+
+  @override
+  String get settingsBackupImportExternalCsvBtn =>
+      'Importar desde Hevy / Strong (CSV)';
+
+  @override
+  String get csvImportInvalidMsg =>
+      'No se reconoció un archivo CSV válido de Hevy o Strong.';
+
+  @override
+  String get csvImportPreviewTitle => 'Vista previa de importación';
+
+  @override
+  String csvImportSourceBadge(String source) {
+    return 'Origen detectado: $source';
+  }
+
+  @override
+  String csvImportStatSessions(int count) {
+    return '$count sesiones';
+  }
+
+  @override
+  String csvImportStatSets(int count) {
+    return '$count series';
+  }
+
+  @override
+  String csvImportStatMatched(int count) {
+    return '$count emparejados';
+  }
+
+  @override
+  String csvImportStatNew(int count) {
+    return '$count nuevos';
+  }
+
+  @override
+  String csvImportDateRange(String range) {
+    return 'Rango de fechas: $range';
+  }
+
+  @override
+  String get csvImportWeightUnitTitle => 'Unidad de peso del archivo CSV';
+
+  @override
+  String csvImportWeightUnitAutoHint(String unit) {
+    return 'Detectada automáticamente en la cabecera ($unit). Puedes cambiarla si es necesario.';
+  }
+
+  @override
+  String get csvImportWeightUnitManualHint =>
+      'El archivo no especifica unidad en la cabecera. Elige cómo interpretar los pesos.';
+
+  @override
+  String csvImportExercisesHeader(int count) {
+    return 'Emparejamiento de ejercicios ($count)';
+  }
+
+  @override
+  String get csvImportBadgeMatched => 'Emparejado';
+
+  @override
+  String get csvImportBadgeNewCustom => 'Nuevo propio';
+
+  @override
+  String csvImportLinkedTarget(String name) {
+    return 'Vinculado a: $name';
+  }
+
+  @override
+  String get csvImportWillCreateCustom =>
+      'Se creará automáticamente como ejercicio personalizado.';
+
+  @override
+  String get csvImportLinkBtn => 'Vincular';
+
+  @override
+  String get csvImportMakeCustomBtn => 'Crear propio';
+
+  @override
+  String csvImportConfirmBtn(int count) {
+    return 'Importar $count sesiones';
+  }
+
+  @override
+  String csvImportSuccessMsg(int sessions, int sets) {
+    return 'Historial importado: $sessions sesiones ($sets series).';
+  }
+
+  @override
+  String csvImportSuccessWithSkippedMsg(int sessions, int sets, int skipped) {
+    return 'Importadas $sessions sesiones ($sets series). $skipped duplicadas omitidas.';
+  }
 }

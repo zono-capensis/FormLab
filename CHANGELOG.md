@@ -2,6 +2,14 @@
 
 All notable changes to **FormLab** are documented in this file.
 
+## [1.8.2] - 2026-12-30
+
+### Added
+- **Hevy & Strong Offline CSV Workout Importer (`ExternalWorkoutImporter`):** Auto-detects **Hevy** and **Strong** CSV headers, groups rows into chronological workout sessions with ordered sets, maps set types (`warmup`, `normal`, `dropset`, `failure`), detects or overrides `kg` / `lb` weights (always persisted internally in `kg`), and parses CSVs off the UI thread via `compute`.
+- **Smart Exercise Matching & Interactive Preview (`ExternalImportPreviewSheet`):** Matches external exercise names against FormLab's bilingual catalog using normalized accent/case-insensitive search and common Hevy/Strong aliases; unmatched exercises can be manually linked to existing catalog exercises or automatically created as custom exercises (`isCustom = true`).
+- **Transactional Import & Duplicate Prevention:** Wraps the entire CSV import in a single atomic SQLite transaction to prevent partial imports on error and skips duplicate sessions (same start timestamp + workout title) when importing the same file twice.
+- **Settings Integration:** Added **"Import from Hevy / Strong (CSV)"** under **Settings → Data & backups** using the native system file picker (`file_picker`).
+
 ## [1.8.1] - 2026-12-30
 
 ### Added

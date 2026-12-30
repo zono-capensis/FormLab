@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ai/ai_settings_repository.dart';
 import '../../../core/ai/gemini_coach_service.dart';
 import '../../../core/backup/data_backup_service.dart';
+import '../../../core/backup/external_workout_importer.dart';
 import '../../../core/database/database_tables.dart';
 import '../../../core/ecosystem/cheflab_launcher_helper.dart';
 import '../../../core/ecosystem/ecosystem_sync_service.dart';
@@ -21,10 +22,12 @@ import '../../../core/theme/theme_controller.dart';
 import '../../../core/units/weight_unit_formatter.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../mobility/data/mobility_repository.dart';
+import '../../workout/data/exercise_repository.dart';
 import '../../workout/data/mesocycle_repository.dart';
 import '../../workout/domain/mesocycle.dart';
 import '../../workout/domain/rest_timer_notification_service.dart';
 import '../../workout/presentation/widgets/mesocycle_card.dart';
+import 'widgets/external_import_preview_sheet.dart';
 
 /// Secciones estructuradas del submenú de Ajustes.
 enum SettingsSection { all, appearance, profile, training, integrations }
@@ -50,6 +53,8 @@ class SettingsPage extends StatefulWidget {
     this.mesocycleRepository,
     this.trainingPreferencesRepository,
     this.backupService,
+    this.externalWorkoutImporter,
+    this.exerciseRepository,
     this.restNotificationService,
     this.onProfileUpdated,
   }) : localeController = localeController ?? LocaleController();
@@ -69,6 +74,8 @@ class SettingsPage extends StatefulWidget {
   final MesocycleRepository? mesocycleRepository;
   final TrainingPreferencesRepository? trainingPreferencesRepository;
   final DataBackupService? backupService;
+  final ExternalWorkoutImporter? externalWorkoutImporter;
+  final ExerciseRepository? exerciseRepository;
   final RestTimerNotificationService? restNotificationService;
   final VoidCallback? onProfileUpdated;
 
@@ -88,6 +95,8 @@ class _SettingsPageState extends State<SettingsPage> {
   late final MesocycleRepository _mesocycleRepository;
   late final TrainingPreferencesRepository _trainingPreferencesRepository;
   late final DataBackupService _backupService;
+  late final ExternalWorkoutImporter _externalImporter;
+  late final ExerciseRepository _exerciseRepository;
   late final RestTimerNotificationService _restNotificationService;
   final TextEditingController _apiKeyController = TextEditingController();
 
@@ -134,6 +143,9 @@ class _SettingsPageState extends State<SettingsPage> {
     _trainingPreferencesRepository =
         widget.trainingPreferencesRepository ?? TrainingPreferencesRepository();
     _backupService = widget.backupService ?? DataBackupService();
+    _externalImporter =
+        widget.externalWorkoutImporter ?? ExternalWorkoutImporter();
+    _exerciseRepository = widget.exerciseRepository ?? ExerciseRepository();
     _restNotificationService =
         widget.restNotificationService ?? RestTimerNotificationService();
     _loadSettings();
@@ -343,6 +355,105 @@ class _SettingsPageState extends State<SettingsPage> {
         );
     } catch (e, st) {
       logAppError('SettingsPage._restoreBackupJson', e, st);
+    } finally {
+      if (mounted) {
+        setState(() => _backupBusy = false);
+      }
+    }
+  }
+
+  Future<void> _importExternalCsv() async {
+    if (_backupBusy) {
+      return;
+    }
+    final l10n = context.l10n;
+    setState(() => _backupBusy = true);
+    ExternalImportPreview? preview;
+    try {
+      final rawCsv = await _externalImporter.pickCsvFileContent();
+      if (rawCsv == null || rawCsv.trim().isEmpty || !mounted) {
+        return;
+      }
+      final catalog = await _exerciseRepository.getExercises();
+      preview = await _externalImporter.parseCsvInBackground(
+        rawCsv,
+        catalog: catalog,
+        defaultWeightUnit: _trainingPrefs.weightUnit,
+      );
+      if (!mounted) {
+        return;
+      }
+      if (preview == null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.csvImportInvalidMsg),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        return;
+      }
+    } catch (e, st) {
+      logAppError('SettingsPage._importExternalCsv.parse', e, st);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.csvImportInvalidMsg),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      }
+      return;
+    } finally {
+      if (mounted) {
+        setState(() => _backupBusy = false);
+      }
+    }
+
+    if (!mounted) {
+      return;
+    }
+    final confirmation = await ExternalImportPreviewSheet.show(
+      context,
+      preview: preview,
+      exerciseRepository: _exerciseRepository,
+    );
+    if (confirmation == null || !mounted) {
+      return;
+    }
+
+    setState(() => _backupBusy = true);
+    try {
+      final result = await _externalImporter.commitImport(
+        preview: preview,
+        mappingsBySourceName: confirmation.mappingsBySourceName,
+        weightUnit: confirmation.weightUnit,
+      );
+      await _loadSettings();
+      widget.onProfileUpdated?.call();
+      if (!mounted) {
+        return;
+      }
+      final message = result.sessionsSkippedDuplicates > 0
+          ? l10n.csvImportSuccessWithSkippedMsg(
+              result.sessionsImported,
+              result.setsImported,
+              result.sessionsSkippedDuplicates,
+            )
+          : l10n.csvImportSuccessMsg(
+              result.sessionsImported,
+              result.setsImported,
+            );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+        );
+    } catch (e, st) {
+      logAppError('SettingsPage._importExternalCsv.commit', e, st);
     } finally {
       if (mounted) {
         setState(() => _backupBusy = false);
@@ -1936,6 +2047,15 @@ class _SettingsPageState extends State<SettingsPage> {
                       onPressed: _backupBusy ? null : _exportWorkoutsCsv,
                       icon: const Icon(Icons.table_chart_outlined, size: 18),
                       label: Text(l10n.settingsBackupExportCsvBtn),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _backupBusy ? null : _importExternalCsv,
+                      icon: const Icon(Icons.upload_file_outlined, size: 18),
+                      label: Text(l10n.settingsBackupImportExternalCsvBtn),
                     ),
                   ),
                   const SizedBox(height: 10),

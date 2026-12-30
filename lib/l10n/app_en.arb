@@ -1300,5 +1300,90 @@
   "bodyPhotoDeletedMsg": "Photo removed from device.",
   "bodyPhotoDeleteTitle": "Delete private photo",
   "bodyPhotoDeleteConfirm": "This deletes both the database entry and the physical file on this device. Continue?",
-  "bodyPhotoPermissionError": "Could not access camera or gallery."
+  "bodyPhotoPermissionError": "Could not access camera or gallery.",
+  "settingsBackupImportExternalCsvBtn": "Import from Hevy / Strong (CSV)",
+  "csvImportInvalidMsg": "Could not recognize a valid Hevy or Strong CSV file.",
+  "csvImportPreviewTitle": "Import preview",
+  "csvImportSourceBadge": "Detected source: {source}",
+  "@csvImportSourceBadge": {
+    "placeholders": {
+      "source": { "type": "String" }
+    }
+  },
+  "csvImportStatSessions": "{count} sessions",
+  "@csvImportStatSessions": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "csvImportStatSets": "{count} sets",
+  "@csvImportStatSets": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "csvImportStatMatched": "{count} matched",
+  "@csvImportStatMatched": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "csvImportStatNew": "{count} new",
+  "@csvImportStatNew": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "csvImportDateRange": "Date range: {range}",
+  "@csvImportDateRange": {
+    "placeholders": {
+      "range": { "type": "String" }
+    }
+  },
+  "csvImportWeightUnitTitle": "CSV weight unit",
+  "csvImportWeightUnitAutoHint": "Automatically detected from the CSV header ({unit}). You can override it if needed.",
+  "@csvImportWeightUnitAutoHint": {
+    "placeholders": {
+      "unit": { "type": "String" }
+    }
+  },
+  "csvImportWeightUnitManualHint": "The CSV header does not specify a weight unit. Choose how weights should be imported.",
+  "csvImportExercisesHeader": "Exercise mapping ({count})",
+  "@csvImportExercisesHeader": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "csvImportBadgeMatched": "Matched",
+  "csvImportBadgeNewCustom": "New custom",
+  "csvImportLinkedTarget": "Linked to: {name}",
+  "@csvImportLinkedTarget": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "csvImportWillCreateCustom": "Will be created automatically as a custom exercise.",
+  "csvImportLinkBtn": "Link",
+  "csvImportMakeCustomBtn": "Create custom",
+  "csvImportConfirmBtn": "Import {count} sessions",
+  "@csvImportConfirmBtn": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "csvImportSuccessMsg": "History imported: {sessions} sessions ({sets} sets).",
+  "@csvImportSuccessMsg": {
+    "placeholders": {
+      "sessions": { "type": "int" },
+      "sets": { "type": "int" }
+    }
+  },
+  "csvImportSuccessWithSkippedMsg": "Imported {sessions} sessions ({sets} sets). Skipped {skipped} duplicates.",
+  "@csvImportSuccessWithSkippedMsg": {
+    "placeholders": {
+      "sessions": { "type": "int" },
+      "sets": { "type": "int" },
+      "skipped": { "type": "int" }
+    }
+  }
 }
