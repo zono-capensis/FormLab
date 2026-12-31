@@ -1385,5 +1385,86 @@
       "sets": { "type": "int" },
       "skipped": { "type": "int" }
     }
+  },
+  "presetProgramsTitle": "Preset programs",
+  "presetProgramsSubtitle": "Structured blocks with double progression, RIR targets, and automatic deload.",
+  "presetProgramsBtn": "Preset programs",
+  "presetProgramsBtnSub": "Full Body, Upper/Lower, PPL & Low-impact",
+  "presetProgramActiveBadge": "Week {current} of {total} · {name}",
+  "@presetProgramActiveBadge": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" },
+      "name": { "type": "String" }
+    }
+  },
+  "presetProgramDeloadShort": "Deload",
+  "presetProgramActiveTag": "Active program",
+  "presetProgramWeeksBadge": "{weeks} weeks",
+  "@presetProgramWeeksBadge": {
+    "placeholders": {
+      "weeks": { "type": "int" }
+    }
+  },
+  "presetProgramDaysBadge": "{days} days/wk",
+  "@presetProgramDaysBadge": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "presetProgramDeloadBadge": "Deload week",
+  "presetProgramLowImpactBadge": "Low impact",
+  "presetProgramPreviewBtn": "Preview & activate",
+  "presetProgramProgressionTitle": "Progression structure",
+  "presetProgramJointSafeBanner": "Your profile recommends joint protection. When previewing any program, we will offer to automatically adapt higher-impact exercises.",
+  "presetProgramJointSafeToggleTitle": "Swap higher-impact exercises",
+  "presetProgramJointSafeToggleSubProfile": "Recommended by your body profile or low-impact mode ({count} adjustments).",
+  "@presetProgramJointSafeToggleSubProfile": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "presetProgramJointSafeToggleSubDefault": "Uses low-impact biomechanical equivalents ({count} adaptable exercises).",
+  "@presetProgramJointSafeToggleSubDefault": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "presetProgramSwapsAppliedTitle": "Low-impact substitutions ({count})",
+  "@presetProgramSwapsAppliedTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "presetProgramDaysHeader": "Weekly split ({days} days)",
+  "@presetProgramDaysHeader": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "presetProgramSetsRepsMeta": "{sets} sets × {reps} reps · RIR {rir} · {rest}s",
+  "@presetProgramSetsRepsMeta": {
+    "placeholders": {
+      "sets": { "type": "int" },
+      "reps": { "type": "String" },
+      "rir": { "type": "int" },
+      "rest": { "type": "int" }
+    }
+  },
+  "presetProgramSwappedChip": "Adapted",
+  "presetProgramActivateBtn": "Activate program",
+  "presetProgramActivatingBtn": "Activating...",
+  "presetProgramActivatedMsg": "Program \"{name}\" activated: routine and mesocycle configured.",
+  "@presetProgramActivatedMsg": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "presetProgramActivatedWithSwapsMsg": "Program \"{name}\" activated with {swaps} low-impact substitutions.",
+  "@presetProgramActivatedWithSwapsMsg": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "swaps": { "type": "int" }
+    }
   }
 }

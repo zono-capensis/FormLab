@@ -24,6 +24,7 @@ import '../domain/workout_session.dart';
 import 'active_workout_screen.dart';
 import 'cardio_page.dart';
 import 'photo_scanner_screen.dart';
+import 'preset_programs_page.dart';
 import 'routine_builder_page.dart';
 import 'routine_detail_page.dart';
 import 'routine_generator_page.dart';
@@ -240,6 +241,22 @@ class _WorkoutPageState extends State<WorkoutPage> {
     }
   }
 
+  Future<void> _openPresetPrograms() async {
+    final activated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => PresetProgramsPage(
+          exerciseRepository: _exerciseRepository,
+          routineRepository: _routineRepository,
+          mesocycleRepository: _mesocycleRepository,
+          userProfileRepository: _userProfileRepository,
+        ),
+      ),
+    );
+    if (activated == true) {
+      await _loadData();
+    }
+  }
+
   Future<void> _openManualBuilder({Routine? initialRoutine}) async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -372,6 +389,13 @@ class _WorkoutPageState extends State<WorkoutPage> {
         ),
         const SizedBox(height: 4),
         Text(l10n.workoutHeadline, style: theme.textTheme.headlineSmall),
+        if (_mesocycle != null && _mesocycle!.isActive) ...<Widget>[
+          const SizedBox(height: 10),
+          _ActiveProgramBadge(
+            mesocycle: _mesocycle!,
+            onTap: _openPresetPrograms,
+          ),
+        ],
         if (_activeDraft != null) ...<Widget>[
           const SizedBox(height: 12),
           SectionCard(
@@ -482,6 +506,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
           ],
         ),
         const SizedBox(height: 12),
+        _PresetProgramsBannerButton(onTap: _openPresetPrograms),
+        const SizedBox(height: 10),
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
@@ -996,6 +1022,143 @@ class _ExerciseCatalogAccessCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ActiveProgramBadge extends StatelessWidget {
+  const _ActiveProgramBadge({required this.mesocycle, required this.onTap});
+
+  final Mesocycle mesocycle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final colors = theme.extension<FormLabColors>()!;
+
+    return Material(
+      color: colorScheme.primary.withValues(alpha: 0.1),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: colorScheme.primary.withValues(alpha: 0.35)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: <Widget>[
+              Icon(
+                Icons.auto_graph_rounded,
+                size: 17,
+                color: colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.presetProgramActiveBadge(
+                    mesocycle.currentWeek,
+                    mesocycle.totalWeeks,
+                    mesocycle.name,
+                  ),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (mesocycle.isDeloadWeek) ...<Widget>[
+                const SizedBox(width: 6),
+                StatusPill(
+                  label: l10n.presetProgramDeloadShort,
+                  color: colors.readinessYellow,
+                ),
+              ],
+              const SizedBox(width: 4),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: colorScheme.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PresetProgramsBannerButton extends StatelessWidget {
+  const _PresetProgramsBannerButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Material(
+      color: colorScheme.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.primary.withValues(alpha: 0.42)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.calendar_view_week_rounded,
+                  color: colorScheme.primary,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.presetProgramsBtn,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.presetProgramsBtnSub,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 15,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

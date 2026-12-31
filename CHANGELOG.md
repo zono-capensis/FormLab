@@ -2,6 +2,13 @@
 
 All notable changes to **FormLab** are documented in this file.
 
+## [1.8.3] - 2026-12-30
+
+### Added
+- **Preset Training Programs (`PresetProgramCatalog`):** Added 4 structured multi-week programs with weekly split, target sets/reps, RIR ranges, rest intervals, and automatic deload weeks using exclusively real exercise IDs from FormLab's v1.8.0 catalog: **Full Body Foundations (3 days/week, 6 weeks)**, **Balanced Upper / Lower (4 days/week, 6 weeks)**, **Push / Pull / Legs High Volume (6 days/week, 6 weeks)**, and **Low-Impact Conditioning & Strength (3 days/week, 5 weeks)**.
+- **Automatic Progression & Low-Impact Adaptation (`PresetProgramService`):** Added an interactive preview sheet (`PresetProgramsPage`) displaying progression rules, day-by-day exercises (tappable to inspect `ExerciseDetailSheet`), and optional automatic low-impact substitution via `ExerciseEquivalenceService` (pre-enabled when joint-safe mode or the MacroLab body profile recommends joint protection). Activating a program generates the local routine and configures the active SQLite `Mesocycle` for `ProgressionEngineService`.
+- **Workout Tab Integration (`WorkoutPage`):** Added a clean **"Preset programs"** entry alongside routine management and a discreet active program/mesocycle badge (e.g., *"Week 2 of 6 · Balanced Upper / Lower"*).
+
 ## [1.8.2] - 2026-12-30
 
 ### Added

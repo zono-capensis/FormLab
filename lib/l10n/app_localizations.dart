@@ -4676,6 +4676,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Imported {sessions} sessions ({sets} sets). Skipped {skipped} duplicates.'**
   String csvImportSuccessWithSkippedMsg(int sessions, int sets, int skipped);
+
+  /// No description provided for @presetProgramsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset programs'**
+  String get presetProgramsTitle;
+
+  /// No description provided for @presetProgramsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Structured blocks with double progression, RIR targets, and automatic deload.'**
+  String get presetProgramsSubtitle;
+
+  /// No description provided for @presetProgramsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset programs'**
+  String get presetProgramsBtn;
+
+  /// No description provided for @presetProgramsBtnSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Body, Upper/Lower, PPL & Low-impact'**
+  String get presetProgramsBtnSub;
+
+  /// No description provided for @presetProgramActiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {current} of {total} · {name}'**
+  String presetProgramActiveBadge(int current, int total, String name);
+
+  /// No description provided for @presetProgramDeloadShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Deload'**
+  String get presetProgramDeloadShort;
+
+  /// No description provided for @presetProgramActiveTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Active program'**
+  String get presetProgramActiveTag;
+
+  /// No description provided for @presetProgramWeeksBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks} weeks'**
+  String presetProgramWeeksBadge(int weeks);
+
+  /// No description provided for @presetProgramDaysBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days/wk'**
+  String presetProgramDaysBadge(int days);
+
+  /// No description provided for @presetProgramDeloadBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Deload week'**
+  String get presetProgramDeloadBadge;
+
+  /// No description provided for @presetProgramLowImpactBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Low impact'**
+  String get presetProgramLowImpactBadge;
+
+  /// No description provided for @presetProgramPreviewBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview & activate'**
+  String get presetProgramPreviewBtn;
+
+  /// No description provided for @presetProgramProgressionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progression structure'**
+  String get presetProgramProgressionTitle;
+
+  /// No description provided for @presetProgramJointSafeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile recommends joint protection. When previewing any program, we will offer to automatically adapt higher-impact exercises.'**
+  String get presetProgramJointSafeBanner;
+
+  /// No description provided for @presetProgramJointSafeToggleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap higher-impact exercises'**
+  String get presetProgramJointSafeToggleTitle;
+
+  /// No description provided for @presetProgramJointSafeToggleSubProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended by your body profile or low-impact mode ({count} adjustments).'**
+  String presetProgramJointSafeToggleSubProfile(int count);
+
+  /// No description provided for @presetProgramJointSafeToggleSubDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses low-impact biomechanical equivalents ({count} adaptable exercises).'**
+  String presetProgramJointSafeToggleSubDefault(int count);
+
+  /// No description provided for @presetProgramSwapsAppliedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-impact substitutions ({count})'**
+  String presetProgramSwapsAppliedTitle(int count);
+
+  /// No description provided for @presetProgramDaysHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly split ({days} days)'**
+  String presetProgramDaysHeader(int days);
+
+  /// No description provided for @presetProgramSetsRepsMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{sets} sets × {reps} reps · RIR {rir} · {rest}s'**
+  String presetProgramSetsRepsMeta(int sets, String reps, int rir, int rest);
+
+  /// No description provided for @presetProgramSwappedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapted'**
+  String get presetProgramSwappedChip;
+
+  /// No description provided for @presetProgramActivateBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate program'**
+  String get presetProgramActivateBtn;
+
+  /// No description provided for @presetProgramActivatingBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Activating...'**
+  String get presetProgramActivatingBtn;
+
+  /// No description provided for @presetProgramActivatedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Program \"{name}\" activated: routine and mesocycle configured.'**
+  String presetProgramActivatedMsg(String name);
+
+  /// No description provided for @presetProgramActivatedWithSwapsMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Program \"{name}\" activated with {swaps} low-impact substitutions.'**
+  String presetProgramActivatedWithSwapsMsg(String name, int swaps);
 }
 
 class _AppLocalizationsDelegate

@@ -2672,4 +2672,103 @@ class AppLocalizationsEs extends AppLocalizations {
   String csvImportSuccessWithSkippedMsg(int sessions, int sets, int skipped) {
     return 'Importadas $sessions sesiones ($sets series). $skipped duplicadas omitidas.';
   }
+
+  @override
+  String get presetProgramsTitle => 'Programas prediseñados';
+
+  @override
+  String get presetProgramsSubtitle =>
+      'Planes estructurados con doble progresión, RIR y semana de descarga automática.';
+
+  @override
+  String get presetProgramsBtn => 'Programas prediseñados';
+
+  @override
+  String get presetProgramsBtnSub =>
+      'Full Body, Upper/Lower, PPL y Bajo impacto';
+
+  @override
+  String presetProgramActiveBadge(int current, int total, String name) {
+    return 'Semana $current de $total · $name';
+  }
+
+  @override
+  String get presetProgramDeloadShort => 'Descarga';
+
+  @override
+  String get presetProgramActiveTag => 'Programa activo';
+
+  @override
+  String presetProgramWeeksBadge(int weeks) {
+    return '$weeks semanas';
+  }
+
+  @override
+  String presetProgramDaysBadge(int days) {
+    return '$days días/sem';
+  }
+
+  @override
+  String get presetProgramDeloadBadge => 'Semana de descarga';
+
+  @override
+  String get presetProgramLowImpactBadge => 'Bajo impacto';
+
+  @override
+  String get presetProgramPreviewBtn => 'Ver programa y activar';
+
+  @override
+  String get presetProgramProgressionTitle => 'Estructura de progresión';
+
+  @override
+  String get presetProgramJointSafeBanner =>
+      'Tu perfil recomienda protección articular. Al previsualizar cualquier programa te ofreceremos adaptar automáticamente los ejercicios de mayor impacto.';
+
+  @override
+  String get presetProgramJointSafeToggleTitle =>
+      'Sustituir ejercicios de alto impacto';
+
+  @override
+  String presetProgramJointSafeToggleSubProfile(int count) {
+    return 'Recomendado por tu perfil corporal o modo de bajo impacto ($count ajustes).';
+  }
+
+  @override
+  String presetProgramJointSafeToggleSubDefault(int count) {
+    return 'Usa equivalencias biomecánicas de bajo impacto ($count ejercicios adaptables).';
+  }
+
+  @override
+  String presetProgramSwapsAppliedTitle(int count) {
+    return 'Sustituciones de bajo impacto ($count)';
+  }
+
+  @override
+  String presetProgramDaysHeader(int days) {
+    return 'Plan semanal ($days días)';
+  }
+
+  @override
+  String presetProgramSetsRepsMeta(int sets, String reps, int rir, int rest) {
+    return '$sets series × $reps reps · RIR $rir · ${rest}s';
+  }
+
+  @override
+  String get presetProgramSwappedChip => 'Adaptado';
+
+  @override
+  String get presetProgramActivateBtn => 'Activar programa';
+
+  @override
+  String get presetProgramActivatingBtn => 'Activando...';
+
+  @override
+  String presetProgramActivatedMsg(String name) {
+    return 'Programa \"$name\" activado: rutina y mesociclo configurados.';
+  }
+
+  @override
+  String presetProgramActivatedWithSwapsMsg(String name, int swaps) {
+    return 'Programa \"$name\" activado con $swaps sustituciones de bajo impacto.';
+  }
 }

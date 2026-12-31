@@ -2653,4 +2653,102 @@ class AppLocalizationsEn extends AppLocalizations {
   String csvImportSuccessWithSkippedMsg(int sessions, int sets, int skipped) {
     return 'Imported $sessions sessions ($sets sets). Skipped $skipped duplicates.';
   }
+
+  @override
+  String get presetProgramsTitle => 'Preset programs';
+
+  @override
+  String get presetProgramsSubtitle =>
+      'Structured blocks with double progression, RIR targets, and automatic deload.';
+
+  @override
+  String get presetProgramsBtn => 'Preset programs';
+
+  @override
+  String get presetProgramsBtnSub => 'Full Body, Upper/Lower, PPL & Low-impact';
+
+  @override
+  String presetProgramActiveBadge(int current, int total, String name) {
+    return 'Week $current of $total · $name';
+  }
+
+  @override
+  String get presetProgramDeloadShort => 'Deload';
+
+  @override
+  String get presetProgramActiveTag => 'Active program';
+
+  @override
+  String presetProgramWeeksBadge(int weeks) {
+    return '$weeks weeks';
+  }
+
+  @override
+  String presetProgramDaysBadge(int days) {
+    return '$days days/wk';
+  }
+
+  @override
+  String get presetProgramDeloadBadge => 'Deload week';
+
+  @override
+  String get presetProgramLowImpactBadge => 'Low impact';
+
+  @override
+  String get presetProgramPreviewBtn => 'Preview & activate';
+
+  @override
+  String get presetProgramProgressionTitle => 'Progression structure';
+
+  @override
+  String get presetProgramJointSafeBanner =>
+      'Your profile recommends joint protection. When previewing any program, we will offer to automatically adapt higher-impact exercises.';
+
+  @override
+  String get presetProgramJointSafeToggleTitle =>
+      'Swap higher-impact exercises';
+
+  @override
+  String presetProgramJointSafeToggleSubProfile(int count) {
+    return 'Recommended by your body profile or low-impact mode ($count adjustments).';
+  }
+
+  @override
+  String presetProgramJointSafeToggleSubDefault(int count) {
+    return 'Uses low-impact biomechanical equivalents ($count adaptable exercises).';
+  }
+
+  @override
+  String presetProgramSwapsAppliedTitle(int count) {
+    return 'Low-impact substitutions ($count)';
+  }
+
+  @override
+  String presetProgramDaysHeader(int days) {
+    return 'Weekly split ($days days)';
+  }
+
+  @override
+  String presetProgramSetsRepsMeta(int sets, String reps, int rir, int rest) {
+    return '$sets sets × $reps reps · RIR $rir · ${rest}s';
+  }
+
+  @override
+  String get presetProgramSwappedChip => 'Adapted';
+
+  @override
+  String get presetProgramActivateBtn => 'Activate program';
+
+  @override
+  String get presetProgramActivatingBtn => 'Activating...';
+
+  @override
+  String presetProgramActivatedMsg(String name) {
+    return 'Program \"$name\" activated: routine and mesocycle configured.';
+  }
+
+  @override
+  String presetProgramActivatedWithSwapsMsg(String name, int swaps) {
+    return 'Program \"$name\" activated with $swaps low-impact substitutions.';
+  }
 }
