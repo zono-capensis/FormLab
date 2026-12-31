@@ -1466,5 +1466,35 @@
       "name": { "type": "String" },
       "swaps": { "type": "int" }
     }
-  }
+  },
+  "weeklyAiTitle": "Weekly AI Analysis",
+  "weeklyAiSubtitle": "Interprets your 7-day volume, recovery, PRs, and plateaus.",
+  "weeklyAiNoKeyDesc": "Configure your personal Gemini API Key in Settings to receive a structured weekly review from your local metrics (no photos or personal data sent).",
+  "weeklyAiOpenSettingsBtn": "Open Settings → AI Coach",
+  "weeklyAiGenerateBtn": "Generate weekly analysis",
+  "weeklyAiRefreshBtn": "Refresh analysis",
+  "weeklyAiGeneratingBtn": "Analyzing week...",
+  "weeklyAiPreviewDataBtn": "View sent data",
+  "weeklyAiPreviewTitle": "Data sent to Gemini",
+  "weeklyAiPreviewPrivacyNote": "Only this anonymized training and recovery metrics summary is sent. Private photos, names, emails, personal notes, and API keys are never included.",
+  "weeklyAiCachedMeta": "Cached locally · {model} · {date}",
+  "@weeklyAiCachedMeta": {
+    "placeholders": {
+      "model": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "weeklyAiEmptyHint": "Tap the button to analyze your last 7 days. Results are cached locally so reopening this tab uses zero tokens.",
+  "weeklyAiNoWorkoutsHint": "No strength sessions logged in the last 7 days; the analysis will focus on recovery and a smooth restart.",
+  "weeklyAiBlock1Title": "1. Week summary",
+  "weeklyAiBlock2Title": "2. Watch items & plateaus",
+  "weeklyAiBlock3Title": "3. Suggested adjustments",
+  "weeklyAiBlock4Title": "4. Focus for next week",
+  "weeklyAiErrorPrefix": "Could not generate analysis: {reason}",
+  "@weeklyAiErrorPrefix": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "weeklyAiAdvisoryNote": "This analysis interprets your local metrics for informational guidance only; it does not edit your routines or substitute professional medical advice."
 }

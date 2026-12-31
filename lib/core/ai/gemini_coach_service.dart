@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../features/progress/domain/weekly_training_summary.dart';
 import '../../features/workout/domain/exercise.dart';
 import '../../features/workout/domain/exercise_adaptation_service.dart';
 import '../logging/app_logger.dart';
@@ -53,6 +54,86 @@ class CoachAdvice {
   final String? modelUsed;
   final String? statusNote;
   final List<String> suggestedSwaps;
+}
+
+/// Respuesta estructurada de 4 bloques del análisis semanal generado por Gemini.
+class WeeklyAiAnalysis {
+  const WeeklyAiAnalysis({
+    required this.weekSummary,
+    required this.attentionPoints,
+    required this.suggestedAdjustments,
+    required this.nextWeekFocus,
+    required this.generatedAt,
+    required this.locale,
+    required this.modelUsed,
+    required this.windowLabel,
+  });
+
+  final String weekSummary;
+  final String attentionPoints;
+  final String suggestedAdjustments;
+  final String nextWeekFocus;
+  final DateTime generatedAt;
+  final String locale;
+  final String modelUsed;
+  final String windowLabel;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'weekSummary': weekSummary,
+    'attentionPoints': attentionPoints,
+    'suggestedAdjustments': suggestedAdjustments,
+    'nextWeekFocus': nextWeekFocus,
+    'generatedAt': generatedAt.toIso8601String(),
+    'locale': locale,
+    'modelUsed': modelUsed,
+    'windowLabel': windowLabel,
+  };
+
+  static WeeklyAiAnalysis? fromJson(Map<String, dynamic> json) {
+    final weekSummary = (json['weekSummary'] as String?)?.trim() ?? '';
+    final attentionPoints = (json['attentionPoints'] as String?)?.trim() ?? '';
+    final suggestedAdjustments =
+        (json['suggestedAdjustments'] as String?)?.trim() ?? '';
+    final nextWeekFocus = (json['nextWeekFocus'] as String?)?.trim() ?? '';
+    if (weekSummary.isEmpty &&
+        attentionPoints.isEmpty &&
+        suggestedAdjustments.isEmpty &&
+        nextWeekFocus.isEmpty) {
+      return null;
+    }
+    final parsedDate =
+        DateTime.tryParse((json['generatedAt'] as String?) ?? '') ??
+        DateTime.now();
+    return WeeklyAiAnalysis(
+      weekSummary: weekSummary,
+      attentionPoints: attentionPoints,
+      suggestedAdjustments: suggestedAdjustments,
+      nextWeekFocus: nextWeekFocus,
+      generatedAt: parsedDate,
+      locale: (json['locale'] as String?)?.trim().isNotEmpty == true
+          ? (json['locale'] as String).trim()
+          : 'es',
+      modelUsed: (json['modelUsed'] as String?)?.trim() ?? 'gemini',
+      windowLabel: (json['windowLabel'] as String?)?.trim() ?? '',
+    );
+  }
+}
+
+/// Resultado de consultar a Gemini para el análisis semanal estructurado.
+class WeeklyAiAnalysisResult {
+  const WeeklyAiAnalysisResult({
+    this.analysis,
+    this.missingApiKey = false,
+    this.statusCode,
+    this.errorReason,
+  });
+
+  final WeeklyAiAnalysis? analysis;
+  final bool missingApiKey;
+  final int? statusCode;
+  final String? errorReason;
+
+  bool get success => analysis != null;
 }
 
 /// Resultado de la prueba directa de conectividad y descubrimiento desde Ajustes.
@@ -109,6 +190,7 @@ class GeminiCoachService {
   /// consuman todo el presupuesto en razonamiento interno y devuelvan texto vacío.
   static const int testMaxOutputTokens = 512;
   static const int chatMaxOutputTokens = 1024;
+  static const int weeklyAnalysisMaxOutputTokens = 1536;
 
   final AiSettingsRepository _settingsRepository;
   final http.Client _httpClient;
@@ -458,6 +540,285 @@ $feelingsLine
       prompt: prompt,
       offlineFallback: offlineFallback,
     );
+  }
+
+  /// Genera un análisis semanal estructurado en 4 bloques usando exclusivamente
+  /// el resumen anonimizado de los últimos 7 días ([WeeklyTrainingSummary]).
+  ///
+  /// Gemini no modifica rutinas ni decide cargas directamente: solo interpreta
+  /// las señales del motor de progresión y métricas de recuperación.
+  Future<WeeklyAiAnalysisResult> generateWeeklyAnalysis(
+    WeeklyTrainingSummary summary, {
+    required String locale,
+    DateTime? now,
+  }) async {
+    final cleanKey = (await _settingsRepository.getGeminiApiKey())?.trim();
+    if (cleanKey == null || cleanKey.isEmpty) {
+      return const WeeklyAiAnalysisResult(
+        missingApiKey: true,
+        errorReason: 'Missing Gemini API key.',
+      );
+    }
+
+    final savedModel = await _settingsRepository.getSelectedGeminiModel();
+    final preferred = savedModel ?? modelName;
+
+    List<GeminiModelInfo> discovered = _cachedApiKey == cleanKey
+        ? _cachedModels
+        : const <GeminiModelInfo>[];
+
+    if (discovered.isEmpty) {
+      final discovery = await listAvailableModels(
+        apiKeyOverride: cleanKey,
+        requestTimeout: timeout,
+      );
+      if (discovery.success) {
+        discovered = discovery.models;
+      } else if (discovery.statusCode == 400 ||
+          discovery.statusCode == 401 ||
+          discovery.statusCode == 403) {
+        return WeeklyAiAnalysisResult(
+          statusCode: discovery.statusCode,
+          errorReason: discovery.errorReason,
+        );
+      }
+    }
+
+    final candidates = _buildOrderedCandidates(
+      discovered: discovered,
+      preferredModel: preferred,
+    );
+
+    final normalizedLocale = locale.toLowerCase().startsWith('en')
+        ? 'en'
+        : 'es';
+    final prompt = _buildWeeklyAnalysisPrompt(
+      summary,
+      locale: normalizedLocale,
+    );
+
+    final attempt = await _executeWithModelFallback(
+      apiKey: cleanKey,
+      candidates: candidates,
+      prompt: prompt,
+      maxOutputTokens: weeklyAnalysisMaxOutputTokens,
+      temperature: 0.25,
+      requestTimeout: timeout,
+    );
+
+    if (!attempt.succeeded || attempt.text == null || attempt.text!.isEmpty) {
+      return WeeklyAiAnalysisResult(
+        statusCode: attempt.statusCode,
+        errorReason: attempt.detailedReason,
+      );
+    }
+
+    final parsed = parseWeeklyAnalysisResponse(
+      rawText: attempt.text!,
+      locale: normalizedLocale,
+      modelUsed: attempt.modelUsed,
+      windowLabel: summary.windowLabel,
+      generatedAt: now ?? DateTime.now(),
+    );
+
+    if (parsed == null) {
+      return WeeklyAiAnalysisResult(
+        statusCode: 200,
+        errorReason: normalizedLocale == 'en'
+            ? 'Could not parse the structured weekly analysis response.'
+            : 'No se pudo interpretar la respuesta estructurada del análisis semanal.',
+      );
+    }
+
+    return WeeklyAiAnalysisResult(analysis: parsed, statusCode: 200);
+  }
+
+  /// Parsea la respuesta estructurada JSON (o texto dividido en 4 bloques como
+  /// respaldo) devuelta por Gemini en un [WeeklyAiAnalysis].
+  static WeeklyAiAnalysis? parseWeeklyAnalysisResponse({
+    required String rawText,
+    required String locale,
+    required String modelUsed,
+    required String windowLabel,
+    DateTime? generatedAt,
+  }) {
+    final trimmed = rawText.trim();
+    if (trimmed.isEmpty) {
+      return null;
+    }
+
+    final cleanedJson = _extractJsonObjectString(trimmed);
+    if (cleanedJson != null) {
+      try {
+        final decoded = jsonDecode(cleanedJson);
+        if (decoded is Map<String, dynamic>) {
+          String readField(List<String> keys) {
+            for (final key in keys) {
+              final value = decoded[key];
+              if (value is String && value.trim().isNotEmpty) {
+                return value.trim();
+              }
+              if (value is List<dynamic>) {
+                final items = value
+                    .whereType<String>()
+                    .map((s) => s.trim())
+                    .where((s) => s.isNotEmpty)
+                    .toList(growable: false);
+                if (items.isNotEmpty) {
+                  return items.map((s) => '• $s').join('\n');
+                }
+              }
+            }
+            return '';
+          }
+
+          final weekSummary = readField(const <String>[
+            'weekSummary',
+            'week_summary',
+            'resumenSemana',
+            'summary',
+          ]);
+          final attentionPoints = readField(const <String>[
+            'attentionPoints',
+            'attention_points',
+            'puntosAtencion',
+            'plateaus',
+          ]);
+          final suggestedAdjustments = readField(const <String>[
+            'suggestedAdjustments',
+            'suggested_adjustments',
+            'ajustesSugeridos',
+            'adjustments',
+          ]);
+          final nextWeekFocus = readField(const <String>[
+            'nextWeekFocus',
+            'next_week_focus',
+            'enfoqueProximaSemana',
+            'nextFocus',
+          ]);
+
+          if (weekSummary.isNotEmpty ||
+              attentionPoints.isNotEmpty ||
+              suggestedAdjustments.isNotEmpty ||
+              nextWeekFocus.isNotEmpty) {
+            final fallbackEmpty = locale == 'en'
+                ? 'No specific observations for this section.'
+                : 'Sin observaciones específicas en este bloque.';
+            return WeeklyAiAnalysis(
+              weekSummary: weekSummary.isNotEmpty ? weekSummary : fallbackEmpty,
+              attentionPoints: attentionPoints.isNotEmpty
+                  ? attentionPoints
+                  : fallbackEmpty,
+              suggestedAdjustments: suggestedAdjustments.isNotEmpty
+                  ? suggestedAdjustments
+                  : fallbackEmpty,
+              nextWeekFocus: nextWeekFocus.isNotEmpty
+                  ? nextWeekFocus
+                  : fallbackEmpty,
+              generatedAt: generatedAt ?? DateTime.now(),
+              locale: locale,
+              modelUsed: modelUsed,
+              windowLabel: windowLabel,
+            );
+          }
+        }
+      } catch (e, st) {
+        logAppError('GeminiCoachService.parseWeeklyAnalysisResponse', e, st);
+      }
+    }
+
+    // Respaldo tolerante si el modelo devolvió texto libre en lugar de JSON.
+    final fallbackSections = _splitFallbackSections(trimmed);
+    return WeeklyAiAnalysis(
+      weekSummary: fallbackSections[0],
+      attentionPoints: fallbackSections[1],
+      suggestedAdjustments: fallbackSections[2],
+      nextWeekFocus: fallbackSections[3],
+      generatedAt: generatedAt ?? DateTime.now(),
+      locale: locale,
+      modelUsed: modelUsed,
+      windowLabel: windowLabel,
+    );
+  }
+
+  static String? _extractJsonObjectString(String raw) {
+    final fenceMatch = RegExp(
+      r'```(?:json)?\s*([\s\S]*?)```',
+      caseSensitive: false,
+    ).firstMatch(raw);
+    final candidate = (fenceMatch?.group(1) ?? raw).trim();
+    final start = candidate.indexOf('{');
+    final end = candidate.lastIndexOf('}');
+    if (start < 0 || end <= start) {
+      return null;
+    }
+    return candidate.substring(start, end + 1);
+  }
+
+  static List<String> _splitFallbackSections(String raw) {
+    final paragraphs = raw
+        .split(RegExp(r'\n{2,}'))
+        .map((p) => p.trim())
+        .where((p) => p.isNotEmpty)
+        .toList(growable: false);
+    if (paragraphs.length >= 4) {
+      return <String>[
+        paragraphs[0],
+        paragraphs[1],
+        paragraphs[2],
+        paragraphs.sublist(3).join('\n\n'),
+      ];
+    }
+    return <String>[
+      paragraphs.isNotEmpty ? paragraphs[0] : raw,
+      paragraphs.length > 1 ? paragraphs[1] : '-',
+      paragraphs.length > 2 ? paragraphs[2] : '-',
+      paragraphs.length > 3 ? paragraphs[3] : '-',
+    ];
+  }
+
+  String _buildWeeklyAnalysisPrompt(
+    WeeklyTrainingSummary summary, {
+    required String locale,
+  }) {
+    final payloadJson = summary.toPrettyJson();
+    if (locale == 'en') {
+      return '''
+System role: You are FormLab's analytical training coach.
+Rules:
+1. Respond strictly in English.
+2. Interpret ONLY the structured JSON metrics below from the user's local database (ProgressionEngineService signals, volume distribution, PRs, and recovery).
+3. Do NOT rewrite routines, do NOT autonomously prescribe exact numeric weight jumps, and do NOT give medical diagnoses.
+4. Keep every block concise, objective, encouraging, and practical (2-3 short sentences or bullets per block).
+5. If there were 0 workouts this week, acknowledge it neutrally without judgment and suggest a smooth restart plan for next week.
+6. Return ONLY a valid JSON object (no markdown commentary outside JSON) with these exact 4 string keys:
+   - "weekSummary": What went well (adherence, volume, PRs, streak).
+   - "attentionPoints": Muscle groups with high/low volume, stalled exercises, or fatigue/recovery signals.
+   - "suggestedAdjustments": Practical guidance aligned with ProgressionEngineService and recovery metrics.
+   - "nextWeekFocus": Clear, realistic focus for the upcoming 7 days.
+
+Weekly training summary JSON:
+$payloadJson
+''';
+    }
+
+    return '''
+Rol del sistema: Eres el coach analítico de entrenamiento de FormLab.
+Reglas:
+1. Responde estrictamente en español.
+2. Interpreta ÚNICAMENTE las métricas estructuradas del JSON local adjunto (señales de ProgressionEngineService, distribución de volumen, PRs y recuperación).
+3. NO reescribas rutinas, NO decidas cargas exactas de forma autónoma ni emitas diagnósticos médicos.
+4. Mantén cada bloque conciso, objetivo y práctico (2 a 3 frases o viñetas cortas por bloque).
+5. Si hubo 0 entrenamientos esta semana, indícalo con tono neutral y sin juicios, sugiriendo un reinicio gradual para la próxima semana.
+6. Devuelve ÚNICAMENTE un objeto JSON válido (sin texto adicional fuera del JSON) con estas 4 claves de texto exactas:
+   - "weekSummary": Resumen de la semana (adherencia, volumen, récords personales, racha).
+   - "attentionPoints": Puntos de atención y estancamientos (grupos con poco o mucho volumen, ejercicios atascados o fatiga/recuperación).
+   - "suggestedAdjustments": Ajustes prácticos alineados con ProgressionEngineService y la recuperación.
+   - "nextWeekFocus": Enfoque concreto y realista para la próxima semana.
+
+Resumen semanal de entrenamiento (JSON):
+$payloadJson
+''';
   }
 
   Future<CoachAdvice> _callGeminiOrFallback({

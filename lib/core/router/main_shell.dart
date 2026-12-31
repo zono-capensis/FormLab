@@ -335,7 +335,15 @@ class _MainShellState extends State<MainShell> {
             sessionRepository: widget.sessionRepository,
           ),
           const MobilityPage(),
-          const ProgressPage(),
+          ProgressPage(
+            key: ValueKey<int>(_profileSyncGeneration),
+            onOpenAiSettings: () {
+              setState(() {
+                _settingsSection = SettingsSection.integrations;
+                _selectedIndex = _settingsTabIndex;
+              });
+            },
+          ),
           SettingsPage(
             themeController: widget.themeController,
             localeController: widget.localeController,

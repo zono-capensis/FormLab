@@ -2751,4 +2751,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String presetProgramActivatedWithSwapsMsg(String name, int swaps) {
     return 'Program \"$name\" activated with $swaps low-impact substitutions.';
   }
+
+  @override
+  String get weeklyAiTitle => 'Weekly AI Analysis';
+
+  @override
+  String get weeklyAiSubtitle =>
+      'Interprets your 7-day volume, recovery, PRs, and plateaus.';
+
+  @override
+  String get weeklyAiNoKeyDesc =>
+      'Configure your personal Gemini API Key in Settings to receive a structured weekly review from your local metrics (no photos or personal data sent).';
+
+  @override
+  String get weeklyAiOpenSettingsBtn => 'Open Settings → AI Coach';
+
+  @override
+  String get weeklyAiGenerateBtn => 'Generate weekly analysis';
+
+  @override
+  String get weeklyAiRefreshBtn => 'Refresh analysis';
+
+  @override
+  String get weeklyAiGeneratingBtn => 'Analyzing week...';
+
+  @override
+  String get weeklyAiPreviewDataBtn => 'View sent data';
+
+  @override
+  String get weeklyAiPreviewTitle => 'Data sent to Gemini';
+
+  @override
+  String get weeklyAiPreviewPrivacyNote =>
+      'Only this anonymized training and recovery metrics summary is sent. Private photos, names, emails, personal notes, and API keys are never included.';
+
+  @override
+  String weeklyAiCachedMeta(String model, String date) {
+    return 'Cached locally · $model · $date';
+  }
+
+  @override
+  String get weeklyAiEmptyHint =>
+      'Tap the button to analyze your last 7 days. Results are cached locally so reopening this tab uses zero tokens.';
+
+  @override
+  String get weeklyAiNoWorkoutsHint =>
+      'No strength sessions logged in the last 7 days; the analysis will focus on recovery and a smooth restart.';
+
+  @override
+  String get weeklyAiBlock1Title => '1. Week summary';
+
+  @override
+  String get weeklyAiBlock2Title => '2. Watch items & plateaus';
+
+  @override
+  String get weeklyAiBlock3Title => '3. Suggested adjustments';
+
+  @override
+  String get weeklyAiBlock4Title => '4. Focus for next week';
+
+  @override
+  String weeklyAiErrorPrefix(String reason) {
+    return 'Could not generate analysis: $reason';
+  }
+
+  @override
+  String get weeklyAiAdvisoryNote =>
+      'This analysis interprets your local metrics for informational guidance only; it does not edit your routines or substitute professional medical advice.';
 }

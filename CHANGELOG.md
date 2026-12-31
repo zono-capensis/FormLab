@@ -2,6 +2,13 @@
 
 All notable changes to **FormLab** are documented in this file.
 
+## [1.8.4] - 2026-12-30
+
+### Added
+- **Local Weekly Training Summary Builder (`WeeklyTrainingSummaryBuilder`):** Aggregates anonymized last-7-day SQLite metrics into a structured JSON summary: completed vs. planned strength sessions, total duration, streak, total & per-muscle volume (formatted in the user's selected `kg`/`lb` unit via `WeightUnitFormatter`), weekly e1RM personal records, stalled exercises detected by `ProgressionEngineService`, and readiness/sleep/muscle recovery averages—strictly omitting private photos, names, emails, personal notes, and API keys.
+- **Structured Weekly Analysis in `GeminiCoachService`:** Added `generateWeeklyAnalysis(WeeklyTrainingSummary, locale: ...)` reusing the existing `flutter_secure_storage` BYOK key (`x-goog-api-key` header), configured Gemini model, fallback/timeout handling, and a 4-block structured prompt (**Week summary**, **Watch items & plateaus**, **Suggested adjustments**, and **Focus for next week**). Gemini only interprets local progression/recovery signals and never modifies routines or prescribes loads autonomously.
+- **Progress Tab Integration & Local Cache (`WeeklyAiAnalysisCard`, `WeeklyAnalysisCacheRepository`):** Added the **"Weekly AI Analysis"** card in **Progress** with direct shortcut to **Settings → AI Coach** when no API key is configured, a **"View sent data"** privacy transparency modal showing the exact JSON payload, clear loading/error states, discreet medical disclaimer, and local caching of the latest analysis to avoid redundant token usage.
+
 ## [1.8.3] - 2026-12-30
 
 ### Added

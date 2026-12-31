@@ -4826,6 +4826,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Program \"{name}\" activated with {swaps} low-impact substitutions.'**
   String presetProgramActivatedWithSwapsMsg(String name, int swaps);
+
+  /// No description provided for @weeklyAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly AI Analysis'**
+  String get weeklyAiTitle;
+
+  /// No description provided for @weeklyAiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Interprets your 7-day volume, recovery, PRs, and plateaus.'**
+  String get weeklyAiSubtitle;
+
+  /// No description provided for @weeklyAiNoKeyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure your personal Gemini API Key in Settings to receive a structured weekly review from your local metrics (no photos or personal data sent).'**
+  String get weeklyAiNoKeyDesc;
+
+  /// No description provided for @weeklyAiOpenSettingsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings → AI Coach'**
+  String get weeklyAiOpenSettingsBtn;
+
+  /// No description provided for @weeklyAiGenerateBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate weekly analysis'**
+  String get weeklyAiGenerateBtn;
+
+  /// No description provided for @weeklyAiRefreshBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh analysis'**
+  String get weeklyAiRefreshBtn;
+
+  /// No description provided for @weeklyAiGeneratingBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing week...'**
+  String get weeklyAiGeneratingBtn;
+
+  /// No description provided for @weeklyAiPreviewDataBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'View sent data'**
+  String get weeklyAiPreviewDataBtn;
+
+  /// No description provided for @weeklyAiPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sent to Gemini'**
+  String get weeklyAiPreviewTitle;
+
+  /// No description provided for @weeklyAiPreviewPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this anonymized training and recovery metrics summary is sent. Private photos, names, emails, personal notes, and API keys are never included.'**
+  String get weeklyAiPreviewPrivacyNote;
+
+  /// No description provided for @weeklyAiCachedMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached locally · {model} · {date}'**
+  String weeklyAiCachedMeta(String model, String date);
+
+  /// No description provided for @weeklyAiEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button to analyze your last 7 days. Results are cached locally so reopening this tab uses zero tokens.'**
+  String get weeklyAiEmptyHint;
+
+  /// No description provided for @weeklyAiNoWorkoutsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No strength sessions logged in the last 7 days; the analysis will focus on recovery and a smooth restart.'**
+  String get weeklyAiNoWorkoutsHint;
+
+  /// No description provided for @weeklyAiBlock1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Week summary'**
+  String get weeklyAiBlock1Title;
+
+  /// No description provided for @weeklyAiBlock2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Watch items & plateaus'**
+  String get weeklyAiBlock2Title;
+
+  /// No description provided for @weeklyAiBlock3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Suggested adjustments'**
+  String get weeklyAiBlock3Title;
+
+  /// No description provided for @weeklyAiBlock4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'4. Focus for next week'**
+  String get weeklyAiBlock4Title;
+
+  /// No description provided for @weeklyAiErrorPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not generate analysis: {reason}'**
+  String weeklyAiErrorPrefix(String reason);
+
+  /// No description provided for @weeklyAiAdvisoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This analysis interprets your local metrics for informational guidance only; it does not edit your routines or substitute professional medical advice.'**
+  String get weeklyAiAdvisoryNote;
 }
 
 class _AppLocalizationsDelegate

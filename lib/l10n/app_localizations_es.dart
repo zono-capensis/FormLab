@@ -2771,4 +2771,71 @@ class AppLocalizationsEs extends AppLocalizations {
   String presetProgramActivatedWithSwapsMsg(String name, int swaps) {
     return 'Programa \"$name\" activado con $swaps sustituciones de bajo impacto.';
   }
+
+  @override
+  String get weeklyAiTitle => 'Análisis semanal con IA';
+
+  @override
+  String get weeklyAiSubtitle =>
+      'Interpreta tu volumen, recuperación, PRs y estancamientos de los últimos 7 días.';
+
+  @override
+  String get weeklyAiNoKeyDesc =>
+      'Configura tu API Key personal de Gemini en Ajustes para recibir un análisis semanal estructurado con tus métricas locales (sin enviar fotos ni datos personales).';
+
+  @override
+  String get weeklyAiOpenSettingsBtn => 'Ir a Ajustes → Coach IA';
+
+  @override
+  String get weeklyAiGenerateBtn => 'Generar análisis semanal';
+
+  @override
+  String get weeklyAiRefreshBtn => 'Actualizar análisis';
+
+  @override
+  String get weeklyAiGeneratingBtn => 'Analizando semana...';
+
+  @override
+  String get weeklyAiPreviewDataBtn => 'Ver datos enviados';
+
+  @override
+  String get weeklyAiPreviewTitle => 'Datos que se enviarán a Gemini';
+
+  @override
+  String get weeklyAiPreviewPrivacyNote =>
+      'Solo se envía este resumen anónimo de métricas de entrenamiento y recuperación. Nunca se incluyen fotos privadas, nombres, correos, notas personales ni claves API.';
+
+  @override
+  String weeklyAiCachedMeta(String model, String date) {
+    return 'Guardado localmente · $model · $date';
+  }
+
+  @override
+  String get weeklyAiEmptyHint =>
+      'Pulsa el botón para analizar tus últimos 7 días. El resultado se guarda localmente para no gastar tokens al volver.';
+
+  @override
+  String get weeklyAiNoWorkoutsHint =>
+      'No hay sesiones de fuerza registradas en los últimos 7 días; el análisis se enfocará en recuperación y reinicio gradual.';
+
+  @override
+  String get weeklyAiBlock1Title => '1. Resumen de la semana';
+
+  @override
+  String get weeklyAiBlock2Title => '2. Puntos de atención / Estancamientos';
+
+  @override
+  String get weeklyAiBlock3Title => '3. Ajustes sugeridos';
+
+  @override
+  String get weeklyAiBlock4Title => '4. Enfoque para la próxima semana';
+
+  @override
+  String weeklyAiErrorPrefix(String reason) {
+    return 'No se pudo generar el análisis: $reason';
+  }
+
+  @override
+  String get weeklyAiAdvisoryNote =>
+      'Este análisis es orientativo a partir de tus métricas locales y no modifica tus rutinas ni sustituye la asesoría médica profesional.';
 }

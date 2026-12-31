@@ -251,6 +251,8 @@ void main() {
           -250,
           scrollable: mainScroll,
         );
+        await tester.ensureVisible(find.text('Registrar medidas'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Registrar medidas'));
         await tester.pumpAndSettle();
 
@@ -268,6 +270,8 @@ void main() {
         expect(savedMeasurements.first.weightKg, closeTo(78.02, 0.1));
 
         // Switch to Private Photos sub-view.
+        await tester.ensureVisible(find.text('Fotos privadas'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Fotos privadas'));
         await tester.pumpAndSettle();
         expect(find.textContaining('carpeta privada interna'), findsOneWidget);

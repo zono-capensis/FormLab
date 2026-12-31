@@ -2,14 +2,19 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ai/ai_settings_repository.dart';
+import '../../../core/ai/gemini_coach_service.dart';
+import '../../../core/ai/weekly_analysis_cache_repository.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/preferences/training_preferences_repository.dart';
 import '../../../core/profile/user_body_profile.dart';
 import '../../../core/profile/user_profile_repository.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/units/weight_unit_formatter.dart';
 import '../../../core/widgets/section_card.dart';
+import '../../settings/presentation/settings_page.dart';
 import '../../workout/data/exercise_seed.dart';
 import '../../workout/domain/exercise.dart';
 import '../data/body_tracking_repository.dart';
@@ -17,11 +22,13 @@ import '../data/progress_repository.dart';
 import '../domain/body_measurement.dart';
 import '../domain/muscle_recovery_service.dart';
 import '../domain/progress_analytics.dart';
+import '../domain/weekly_training_summary.dart';
 import 'widgets/body_recovery_map_widget.dart';
 import 'widgets/body_tracking_section.dart';
 import 'widgets/exercise_progression_chart.dart';
 import 'widgets/muscle_distribution_card.dart';
 import 'widgets/sleep_performance_card.dart';
+import 'widgets/weekly_ai_analysis_card.dart';
 import 'widgets/weekly_volume_chart.dart';
 
 typedef ProgressPhotoSourcePicker = Future<String?> Function(
@@ -35,7 +42,12 @@ class ProgressPage extends StatefulWidget {
     this.repository,
     this.userProfileRepository,
     this.bodyTrackingRepository,
+    this.aiSettingsRepository,
+    this.geminiCoachService,
+    this.weeklyAnalysisCacheRepository,
+    this.weeklySummaryBuilder = const WeeklyTrainingSummaryBuilder(),
     this.photoPathPicker,
+    this.onOpenAiSettings,
     this.recoveryService = const MuscleRecoveryService(),
     this.now,
   });
@@ -43,7 +55,12 @@ class ProgressPage extends StatefulWidget {
   final ProgressRepository? repository;
   final UserProfileRepository? userProfileRepository;
   final BodyTrackingRepository? bodyTrackingRepository;
+  final AiSettingsRepository? aiSettingsRepository;
+  final GeminiCoachService? geminiCoachService;
+  final WeeklyAnalysisCacheRepository? weeklyAnalysisCacheRepository;
+  final WeeklyTrainingSummaryBuilder weeklySummaryBuilder;
   final ProgressPhotoSourcePicker? photoPathPicker;
+  final VoidCallback? onOpenAiSettings;
   final MuscleRecoveryService recoveryService;
   final DateTime? now;
 
@@ -55,6 +72,9 @@ class _ProgressPageState extends State<ProgressPage> {
   late final ProgressRepository _repository;
   late final UserProfileRepository _userProfileRepository;
   late final BodyTrackingRepository _bodyTrackingRepository;
+  late final AiSettingsRepository _aiSettingsRepository;
+  late final WeeklyAnalysisCacheRepository _weeklyAnalysisCacheRepository;
+  GeminiCoachService? _geminiCoachService;
   final ImagePicker _imagePicker = ImagePicker();
 
   ProgressTimeRange _selectedRange = ProgressTimeRange.days30;
@@ -69,6 +89,10 @@ class _ProgressPageState extends State<ProgressPage> {
   List<BodyMeasurement> _measurements = const <BodyMeasurement>[];
   List<ProgressPhoto> _photos = const <ProgressPhoto>[];
   Exercise? _selectedExercise;
+  bool _hasGeminiApiKey = false;
+  WeeklyAiAnalysis? _cachedWeeklyAnalysis;
+  bool _generatingWeeklyAnalysis = false;
+  String? _weeklyAnalysisError;
   bool _isLoading = true;
 
   @override
@@ -79,6 +103,11 @@ class _ProgressPageState extends State<ProgressPage> {
         widget.userProfileRepository ?? UserProfileRepository();
     _bodyTrackingRepository =
         widget.bodyTrackingRepository ?? BodyTrackingRepository();
+    _aiSettingsRepository =
+        widget.aiSettingsRepository ?? AiSettingsRepository();
+    _geminiCoachService = widget.geminiCoachService;
+    _weeklyAnalysisCacheRepository =
+        widget.weeklyAnalysisCacheRepository ?? WeeklyAnalysisCacheRepository();
     _loadData();
   }
 
@@ -111,6 +140,78 @@ class _ProgressPageState extends State<ProgressPage> {
         snapshot.exerciseHistoryCounts,
       );
       _isLoading = false;
+    });
+
+    // Carga no bloqueante de API key cifrada y caché local de análisis IA.
+    _loadAiState();
+  }
+
+  Future<void> _loadAiState() async {
+    final hasApiKey = await _aiSettingsRepository.hasGeminiApiKey();
+    final cachedAnalysis = await _weeklyAnalysisCacheRepository
+        .loadCachedAnalysis();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _hasGeminiApiKey = hasApiKey;
+      _cachedWeeklyAnalysis = cachedAnalysis;
+    });
+  }
+
+  Future<void> _openAiSettings() async {
+    if (widget.onOpenAiSettings != null) {
+      widget.onOpenAiSettings!();
+      return;
+    }
+    await Navigator.of(context)
+        .pushNamed(AppRoutes.settings, arguments: SettingsSection.integrations);
+    if (mounted) {
+      await _loadData();
+    }
+  }
+
+  Future<void> _generateWeeklyAnalysis(
+    WeeklyTrainingSummary summary,
+    String languageCode,
+  ) async {
+    if (_generatingWeeklyAnalysis) {
+      return;
+    }
+    setState(() {
+      _generatingWeeklyAnalysis = true;
+      _weeklyAnalysisError = null;
+    });
+
+    final coachService = _geminiCoachService ??= GeminiCoachService(
+      settingsRepository: _aiSettingsRepository,
+    );
+    final result = await coachService.generateWeeklyAnalysis(
+      summary,
+      locale: languageCode,
+      now: widget.now,
+    );
+    if (!mounted) {
+      return;
+    }
+
+    if (result.success && result.analysis != null) {
+      await _weeklyAnalysisCacheRepository.saveAnalysis(result.analysis!);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _cachedWeeklyAnalysis = result.analysis;
+        _generatingWeeklyAnalysis = false;
+        _weeklyAnalysisError = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _generatingWeeklyAnalysis = false;
+      _hasGeminiApiKey = !result.missingApiKey;
+      _weeklyAnalysisError = result.errorReason;
     });
   }
 
@@ -275,6 +376,20 @@ class _ProgressPageState extends State<ProgressPage> {
     return ValueListenableBuilder<WeightUnit>(
       valueListenable: TrainingPreferencesRepository.weightUnitNotifier,
       builder: (context, weightUnit, _) {
+        final langCode = Localizations.localeOf(context).languageCode;
+        final weeklyAiSummary = widget.weeklySummaryBuilder.build(
+          workoutSessions: _dataset.workoutSessions,
+          cardioSessions: _dataset.cardioSessions,
+          checkins: _dataset.checkins,
+          mobilityLogs: _dataset.mobilityLogs,
+          catalog: _dataset.catalog,
+          routines: _dataset.routines,
+          activeMesocycle: _dataset.activeMesocycle,
+          weightUnit: weightUnit,
+          languageCode: langCode,
+          now: widget.now,
+        );
+
         return RefreshIndicator(
           onRefresh: _loadData,
           child: ListView(
@@ -428,6 +543,17 @@ class _ProgressPageState extends State<ProgressPage> {
                   onDeleteMeasurement: _deleteMeasurement,
                   onImportPhoto: _importPrivatePhoto,
                   onDeletePhoto: _deletePrivatePhoto,
+                ),
+                const SizedBox(height: 16),
+                WeeklyAiAnalysisCard(
+                  hasApiKey: _hasGeminiApiKey,
+                  summary: weeklyAiSummary,
+                  cachedAnalysis: _cachedWeeklyAnalysis,
+                  isGenerating: _generatingWeeklyAnalysis,
+                  errorReason: _weeklyAnalysisError,
+                  onGenerate: () =>
+                      _generateWeeklyAnalysis(weeklyAiSummary, langCode),
+                  onOpenAiSettings: _openAiSettings,
                 ),
               ],
             ],
