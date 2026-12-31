@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/profile/user_body_profile.dart';
 import '../../../core/profile/user_profile_repository.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widget/home_widget_sync_service.dart';
 import '../../../core/widgets/section_card.dart';
 import '../data/exercise_repository.dart';
 import '../data/exercise_seed.dart';
@@ -27,6 +30,7 @@ class PresetProgramsPage extends StatefulWidget {
     this.routineRepository,
     this.mesocycleRepository,
     this.userProfileRepository,
+    this.homeWidgetSyncService,
     this.programService = const PresetProgramService(),
   });
 
@@ -34,6 +38,7 @@ class PresetProgramsPage extends StatefulWidget {
   final RoutineRepository? routineRepository;
   final MesocycleRepository? mesocycleRepository;
   final UserProfileRepository? userProfileRepository;
+  final HomeWidgetSyncService? homeWidgetSyncService;
   final PresetProgramService programService;
 
   @override
@@ -113,6 +118,13 @@ class _PresetProgramsPageState extends State<PresetProgramsPage> {
     if (result != null && mounted) {
       final l10n = context.l10n;
       final langCode = Localizations.localeOf(context).languageCode;
+      if (widget.homeWidgetSyncService != null ||
+          widget.routineRepository == null) {
+        unawaited(
+          (widget.homeWidgetSyncService ?? HomeWidgetSyncService.instance)
+              .syncFromLocalData(languageCode: langCode),
+        );
+      }
       final programName = program.localizedName(langCode);
       final msg = result.substitutionsCount > 0
           ? l10n.presetProgramActivatedWithSwapsMsg(

@@ -4940,6 +4940,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This analysis interprets your local metrics for informational guidance only; it does not edit your routines or substitute professional medical advice.'**
   String get weeklyAiAdvisoryNote;
+
+  /// No description provided for @homeWidgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Workout'**
+  String get homeWidgetTitle;
+
+  /// No description provided for @homeWidgetRestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get homeWidgetRestDay;
+
+  /// No description provided for @homeWidgetReadyStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get homeWidgetReadyStatus;
+
+  /// No description provided for @homeWidgetDoneTodayStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get homeWidgetDoneTodayStatus;
+
+  /// No description provided for @homeWidgetGoalMetStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal met'**
+  String get homeWidgetGoalMetStatus;
+
+  /// No description provided for @homeWidgetTrainCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Train'**
+  String get homeWidgetTrainCta;
 }
 
 class _AppLocalizationsDelegate

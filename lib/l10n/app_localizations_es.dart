@@ -2838,4 +2838,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get weeklyAiAdvisoryNote =>
       'Este análisis es orientativo a partir de tus métricas locales y no modifica tus rutinas ni sustituye la asesoría médica profesional.';
+
+  @override
+  String get homeWidgetTitle => 'Entreno de hoy';
+
+  @override
+  String get homeWidgetRestDay => 'Día de descanso';
+
+  @override
+  String get homeWidgetReadyStatus => 'Listo';
+
+  @override
+  String get homeWidgetDoneTodayStatus => 'Hecho hoy';
+
+  @override
+  String get homeWidgetGoalMetStatus => 'Meta lograda';
+
+  @override
+  String get homeWidgetTrainCta => 'Entrenar';
 }

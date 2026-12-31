@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="formlab_widget_label">FormLab · Today\'s Workout</string>
+    <string name="formlab_widget_description">Shows today\'s routine, active program week, weekly streak, and a quick workout shortcut.</string>
+    <string name="formlab_widget_default_title">Ready to train</string>
+    <string name="formlab_widget_default_status">FormLab</string>
+    <string name="formlab_widget_default_cta">Train</string>
+</resources>

@@ -1496,5 +1496,11 @@
       "reason": { "type": "String" }
     }
   },
-  "weeklyAiAdvisoryNote": "This analysis interprets your local metrics for informational guidance only; it does not edit your routines or substitute professional medical advice."
+  "weeklyAiAdvisoryNote": "This analysis interprets your local metrics for informational guidance only; it does not edit your routines or substitute professional medical advice.",
+  "homeWidgetTitle": "Today's Workout",
+  "homeWidgetRestDay": "Rest day",
+  "homeWidgetReadyStatus": "Ready",
+  "homeWidgetDoneTodayStatus": "Done today",
+  "homeWidgetGoalMetStatus": "Goal met",
+  "homeWidgetTrainCta": "Train"
 }

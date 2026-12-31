@@ -804,5 +804,11 @@
   "weeklyAiBlock3Title": "3. Ajustes sugeridos",
   "weeklyAiBlock4Title": "4. Enfoque para la próxima semana",
   "weeklyAiErrorPrefix": "No se pudo generar el análisis: {reason}",
-  "weeklyAiAdvisoryNote": "Este análisis es orientativo a partir de tus métricas locales y no modifica tus rutinas ni sustituye la asesoría médica profesional."
+  "weeklyAiAdvisoryNote": "Este análisis es orientativo a partir de tus métricas locales y no modifica tus rutinas ni sustituye la asesoría médica profesional.",
+  "homeWidgetTitle": "Entreno de hoy",
+  "homeWidgetRestDay": "Día de descanso",
+  "homeWidgetReadyStatus": "Listo",
+  "homeWidgetDoneTodayStatus": "Hecho hoy",
+  "homeWidgetGoalMetStatus": "Meta lograda",
+  "homeWidgetTrainCta": "Entrenar"
 }

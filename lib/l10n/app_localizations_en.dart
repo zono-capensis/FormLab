@@ -2818,4 +2818,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get weeklyAiAdvisoryNote =>
       'This analysis interprets your local metrics for informational guidance only; it does not edit your routines or substitute professional medical advice.';
+
+  @override
+  String get homeWidgetTitle => 'Today\'s Workout';
+
+  @override
+  String get homeWidgetRestDay => 'Rest day';
+
+  @override
+  String get homeWidgetReadyStatus => 'Ready';
+
+  @override
+  String get homeWidgetDoneTodayStatus => 'Done today';
+
+  @override
+  String get homeWidgetGoalMetStatus => 'Goal met';
+
+  @override
+  String get homeWidgetTrainCta => 'Train';
 }

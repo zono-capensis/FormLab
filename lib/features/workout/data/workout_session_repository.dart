@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/logging/app_logger.dart';
+import '../../../core/widget/home_widget_sync_service.dart';
 import '../domain/active_workout_draft.dart';
 import '../domain/workout_session.dart';
 
@@ -75,7 +78,11 @@ class WorkoutSessionRepository {
       );
       return assignedId;
     }
-    return _database.saveWorkoutSession(session, sets);
+    final id = await _database.saveWorkoutSession(session, sets);
+    unawaited(
+      HomeWidgetSyncService.instance.syncFromLocalData(database: _database),
+    );
+    return id;
   }
 
   Future<List<WorkoutSession>> getRecentSessions({int limit = 20}) async {

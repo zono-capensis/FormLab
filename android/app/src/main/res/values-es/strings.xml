@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="formlab_widget_label">FormLab · Entreno de hoy</string>
+    <string name="formlab_widget_description">Muestra tu rutina de hoy, semana del programa activo, racha semanal y acceso directo al entreno.</string>
+    <string name="formlab_widget_default_title">Listo para entrenar</string>
+    <string name="formlab_widget_default_status">FormLab</string>
+    <string name="formlab_widget_default_cta">Entrenar</string>
+</resources>

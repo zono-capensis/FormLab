@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../logging/app_logger.dart';
+import '../widget/home_widget_sync_service.dart';
 
 /// Preferencia de idioma elegible por el usuario en Ajustes.
 enum AppLocaleOption {
@@ -81,5 +84,11 @@ class LocaleController extends ChangeNotifier {
     } catch (e, st) {
       logAppError('LocaleController.setLocaleOption', e, st);
     }
+
+    unawaited(
+      HomeWidgetSyncService.instance.syncFromLocalData(
+        languageCode: next.toLocale()?.languageCode,
+      ),
+    );
   }
 }

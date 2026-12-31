@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:home_widget/home_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/mobility/presentation/mobility_page.dart';
@@ -13,6 +16,7 @@ import '../l10n/locale_controller.dart';
 import '../profile/body_composition_ui_helper.dart';
 import '../profile/user_profile_repository.dart';
 import '../theme/theme_controller.dart';
+import '../widget/home_widget_sync_service.dart';
 
 /// Contenedor principal con AppBar, Drawer, IndexedStack y NavigationBar de 5 pestañas:
 /// Hoy, Entreno, Movilidad, Progreso y Ajustes.
@@ -38,11 +42,13 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  static const int _workoutTabIndex = 1;
   static const int _settingsTabIndex = 4;
 
   late final MacroLabProfileSyncService _profileSyncService;
   late final UserProfileRepository _userProfileRepository;
   late final WorkoutSessionRepository _sessionRepository;
+  StreamSubscription<Uri?>? _homeWidgetClickSubscription;
   int _selectedIndex = 0;
   SettingsSection _settingsSection = SettingsSection.all;
   int _profileSyncGeneration = 0;
@@ -56,9 +62,26 @@ class _MainShellState extends State<MainShell> {
         widget.userProfileRepository ?? UserProfileRepository();
     _sessionRepository = widget.sessionRepository ?? WorkoutSessionRepository();
     _initIncomingDeepLinks();
+    _initHomeWidgetLaunchListener();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkUnfinishedWorkoutDraft();
     });
+  }
+
+  Future<void> _initHomeWidgetLaunchListener() async {
+    try {
+      final initialUri = await HomeWidget.initiallyLaunchedFromHomeWidget();
+      if (mounted && HomeWidgetSyncService.isWorkoutLaunchUri(initialUri)) {
+        setState(() => _selectedIndex = _workoutTabIndex);
+      }
+      _homeWidgetClickSubscription = HomeWidget.widgetClicked.listen((uri) {
+        if (mounted && HomeWidgetSyncService.isWorkoutLaunchUri(uri)) {
+          setState(() => _selectedIndex = _workoutTabIndex);
+        }
+      });
+    } catch (_) {
+      // Ignora en entornos sin plugin nativo (ej. pruebas de widget / desktop).
+    }
   }
 
   Future<void> _checkUnfinishedWorkoutDraft() async {
@@ -123,6 +146,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   void dispose() {
+    _homeWidgetClickSubscription?.cancel();
     _profileSyncService.setDeepLinkHandler(null);
     super.dispose();
   }

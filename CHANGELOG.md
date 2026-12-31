@@ -2,6 +2,12 @@
 
 All notable changes to **FormLab** are documented in this file.
 
+## [1.8.5] - 2026-12-30
+
+### Added
+- **Android Home Screen Widget (`home_widget`, `FormLabHomeWidgetProvider`):** Added a native Android Kotlin `AppWidgetProvider` and compact dark-theme layout (`formlab_home_widget.xml` / `formlab_home_widget_info.xml`) displaying today's scheduled routine (or rest-day indicator), active program/mesocycle week, weekly sessions & streak progress, localized status badge (ES/EN), and a direct tap shortcut (`formlab://workout`) opening FormLab straight into the **Workout** tab.
+- **Automatic Widget Synchronization (`HomeWidgetSyncService`):** Automatically syncs widget data on app startup, when finishing/saving a workout session, when activating a preset training program, and when switching the app language.
+
 ## [1.8.4] - 2026-12-30
 
 ### Added
